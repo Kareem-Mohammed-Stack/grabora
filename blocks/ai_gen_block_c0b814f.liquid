@@ -1,0 +1,96 @@
+{% doc %}
+  @prompt
+    Create a NEW full-width cinematic product showcase section inspired by this visual composition: a wide midnight-purple starfield, a subtle violet glow rising from the bottom, a slim dark stage along the bottom edge, a compact centered heading and buttons near the top, and a large lineup of product images anchored across the lower half. Recreate the composition with editable elements, not a screenshot as the entire section. All customer-facing copy must be English. Heading: 'Bring the night to life.' Supporting line: 'Discover a different atmosphere for your space.' Primary button label 'Explore the collection' with editable link, do not invent a destination and hide until a link is set. Use a restrained warm-yellow accent on the primary button. Provide up to four independent image-picker product slots with editable image size and placement, plus optional product pickers and links. Use actual selected store product images only; do NOT invent projector models or show products the store does not sell. Default to the currently previewed product image where accessible, and hide unused slots gracefully without placeholders. Do not use previous USB lamp imagery unless that is the currently selected product. Preserve image proportions with contain, no cutting off products. Use a subtle static starfield and navy-to-purple gradient behind the lineup, keeping the product images and text highly visible. Desktop should feel panoramic, with roughly a 2.3:1 proportion and balanced space between compact header and product lineup; mobile should retain legible text and show selected products in a responsive grid without horizontal overflow or tiny products. Make heading, supporting copy, buttons, links, star density, stage visibility, gradient colors, section height, padding, and each product image editable. No invented reviews, ratings, technical claims or sleep benefits. No animation. Validate all range defaults and steps. Add this as a new alternative section without modifying existing sections.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign preview_product = product %}
+{% style %}
+  .ai-night-showcase-{{ ai_gen_id }} { display:block; width:100%; max-width:100%; box-sizing:border-box; overflow:hidden; position:relative; padding:{{ block.settings.padding_vertical }}px {{ block.settings.padding_horizontal }}px; min-height:{{ block.settings.section_height }}px; color:{{ block.settings.text_color }}; background:radial-gradient(ellipse at 50% 100%, {{ block.settings.glow_color }} 0%, transparent 58%),linear-gradient(180deg, {{ block.settings.top_color }} 0%, {{ block.settings.bottom_color }} 100%); }
+  .ai-night-showcase-{{ ai_gen_id }}::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:{{ block.settings.star_density | divided_by: 100.0 }}; background-image:radial-gradient(1px 1px at 7% 18%,#fff 95%,transparent),radial-gradient(1.5px 1.5px at 23% 54%,#fff 95%,transparent),radial-gradient(1px 1px at 39% 28%,#fff 95%,transparent),radial-gradient(1px 1px at 54% 68%,#fff 95%,transparent),radial-gradient(1.5px 1.5px at 71% 20%,#fff 95%,transparent),radial-gradient(1px 1px at 88% 47%,#fff 95%,transparent),radial-gradient(1px 1px at 94% 12%,#fff 95%,transparent),radial-gradient(1px 1px at 16% 82%,#fff 95%,transparent),radial-gradient(1px 1px at 62% 38%,#fff 95%,transparent),radial-gradient(1px 1px at 81% 77%,#fff 95%,transparent); background-size:300px 220px; }
+  .ai-night-showcase-{{ ai_gen_id }}__inner { position:relative; z-index:1; width:{{ block.settings.desktop_width_percent }}%; max-width:100%; min-height:inherit; margin:0 auto; display:flex; flex-direction:column; align-items:center; }
+  .ai-night-showcase-{{ ai_gen_id }}__header { text-align:center; max-width:700px; margin:0 auto 20px; }
+  .ai-night-showcase-{{ ai_gen_id }}__title { color:inherit; font-size:clamp(26px,3.2vw,{{ block.settings.heading_size }}px); line-height:1.1; margin:0 0 10px; }
+  .ai-night-showcase-{{ ai_gen_id }}__copy { color:{{ block.settings.text_color }}; opacity:.9; margin:0; font-size:{{ block.settings.copy_size }}px; line-height:1.5; }
+  .ai-night-showcase-{{ ai_gen_id }}__actions { display:flex; justify-content:center; gap:12px; margin-top:17px; flex-wrap:wrap; }
+  .ai-night-showcase-{{ ai_gen_id }}__button { display:inline-flex; align-items:center; justify-content:center; padding:12px 22px; border-radius:3px; background:{{ block.settings.button_color }}; color:{{ block.settings.button_text_color }}; text-decoration:none; font-weight:650; font-size:14px; line-height:1.2; }
+  .ai-night-showcase-{{ ai_gen_id }}__button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+  .ai-night-showcase-{{ ai_gen_id }}__stage { display:flex; width:100%; margin-top:auto; padding:28px 22px 10px; align-items:flex-end; justify-content:center; gap:{{ block.settings.product_gap }}px; min-height:{{ block.settings.stage_height }}px; background:linear-gradient(180deg,rgba(8,7,22,0) 0%,rgba(8,7,22,{{ block.settings.stage_visibility | divided_by: 100.0 }}) 50%,rgba(5,5,16,{{ block.settings.stage_visibility | divided_by: 100.0 }}) 100%); box-sizing:border-box; }
+  .ai-night-showcase-{{ ai_gen_id }}__item { flex:1 1 0; max-width:{{ block.settings.image_size }}px; height:{{ block.settings.image_size }}px; display:flex; align-items:flex-end; justify-content:center; position:relative; }
+  .ai-night-showcase-{{ ai_gen_id }}__item img { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+  .ai-night-showcase-{{ ai_gen_id }}__item--offset-1 { transform:translateY({{ block.settings.slot_1_offset }}px); }
+  .ai-night-showcase-{{ ai_gen_id }}__item--offset-2 { transform:translateY({{ block.settings.slot_2_offset }}px); }
+  .ai-night-showcase-{{ ai_gen_id }}__item--offset-3 { transform:translateY({{ block.settings.slot_3_offset }}px); }
+  .ai-night-showcase-{{ ai_gen_id }}__item--offset-4 { transform:translateY({{ block.settings.slot_4_offset }}px); }
+  @media(max-width:749px) { .ai-night-showcase-{{ ai_gen_id }} { padding:{{ block.settings.mobile_padding }}px 16px; min-height:0; } .ai-night-showcase-{{ ai_gen_id }}__inner { width:100%; min-height:0; } .ai-night-showcase-{{ ai_gen_id }}__header { margin-bottom:20px; } .ai-night-showcase-{{ ai_gen_id }}__copy { font-size:14px; } .ai-night-showcase-{{ ai_gen_id }}__stage { margin-top:0; padding:20px 8px 8px; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:18px 10px; } .ai-night-showcase-{{ ai_gen_id }}__item { width:100%; max-width:none; height:{{ block.settings.mobile_image_size }}px; min-width:0; } }
+{% endstyle %}
+<div class="ai-night-showcase-{{ ai_gen_id }}" style="width:{{ block.settings.desktop_width_percent }}%;" {{ block.shopify_attributes }}>
+  <div class="ai-night-showcase-{{ ai_gen_id }}__inner">
+    <div class="ai-night-showcase-{{ ai_gen_id }}__header">
+      {% if block.settings.heading != blank %}<h2 class="ai-night-showcase-{{ ai_gen_id }}__title">{{ block.settings.heading | escape }}</h2>{% endif %}
+      {% if block.settings.supporting_line != blank %}<p class="ai-night-showcase-{{ ai_gen_id }}__copy">{{ block.settings.supporting_line | escape }}</p>{% endif %}
+      {% if block.settings.primary_link != blank %}<div class="ai-night-showcase-{{ ai_gen_id }}__actions"><a class="ai-night-showcase-{{ ai_gen_id }}__button" href="{{ block.settings.primary_link }}">{{ block.settings.primary_label | escape }}</a></div>{% endif %}
+    </div>
+    <div class="ai-night-showcase-{{ ai_gen_id }}__stage">
+      {% for i in (1..4) %}
+        {% liquid
+          assign image_key = 'slot_' | append: i | append: '_image'
+          assign product_key = 'slot_' | append: i | append: '_product'
+          assign link_key = 'slot_' | append: i | append: '_link'
+          assign image = block.settings[image_key]
+          assign selected_product = block.settings[product_key]
+          assign slot_link = block.settings[link_key]
+          if image == blank and selected_product != blank
+            assign image = selected_product.featured_image
+          endif
+          if image == blank and i == 1 and preview_product != blank
+            assign image = preview_product.featured_image
+          endif
+        %}
+        {% if image != blank %}<div class="ai-night-showcase-{{ ai_gen_id }}__item ai-night-showcase-{{ ai_gen_id }}__item--offset-{{ i }}">{% if slot_link != blank %}<a href="{{ slot_link }}" aria-label="{{ selected_product.title | default: image.alt | escape }}" style="display:block;width:100%;height:100%">{% endif %}<img src="{{ image | image_url: width:1200 }}" alt="{{ image.alt | default: selected_product.title | escape }}" loading="lazy" width="{{ image.width }}" height="{{ image.height }}">{% if slot_link != blank %}</a>{% endif %}</div>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name":"Cinematic product stage",
+  "settings":[
+    {"type":"header","content":"Content"},
+    {"type":"text","id":"heading","label":"Heading","default":"Bring the night to life."},
+    {"type":"text","id":"supporting_line","label":"Supporting line","default":"Discover a different atmosphere for your space."},
+    {"type":"text","id":"primary_label","label":"Button label","default":"Explore the collection"},
+    {"type":"url","id":"primary_link","label":"Button link"},
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"header","content":"Backdrop and layout"},
+    {"type":"color","id":"top_color","label":"Top gradient color","default":"#090B27"},
+    {"type":"color","id":"bottom_color","label":"Bottom gradient color","default":"#261047"},
+    {"type":"color","id":"glow_color","label":"Violet glow color","default":"#6B35A8"},
+    {"type":"color","id":"text_color","label":"Text color","default":"#FFFFFF"},
+    {"type":"color","id":"button_color","label":"Button color","default":"#E8C65A"},
+    {"type":"color","id":"button_text_color","label":"Button text color","default":"#201A0B"},
+    {"type":"range","id":"section_height","label":"Section height","min":350,"max":900,"step":50,"unit":"px","default":600},
+    {"type":"range","id":"padding_vertical","label":"Vertical padding","min":0,"max":100,"step":5,"unit":"px","default":40},
+    {"type":"range","id":"padding_horizontal","label":"Horizontal padding","min":0,"max":100,"step":5,"unit":"px","default":30},
+    {"type":"range","id":"mobile_padding","label":"Mobile padding","min":10,"max":60,"step":5,"unit":"px","default":25},
+    {"type":"range","id":"heading_size","label":"Heading size","min":24,"max":64,"step":2,"unit":"px","default":42},
+    {"type":"range","id":"copy_size","label":"Supporting text size","min":12,"max":24,"step":1,"unit":"px","default":16},
+    {"type":"range","id":"star_density","label":"Star density","min":0,"max":100,"step":10,"unit":"%","default":60},
+    {"type":"range","id":"stage_visibility","label":"Stage visibility","min":0,"max":100,"step":10,"unit":"%","default":50},
+    {"type":"range","id":"stage_height","label":"Stage height","min":100,"max":400,"step":25,"unit":"px","default":250},
+    {"type":"range","id":"product_gap","label":"Product spacing","min":0,"max":60,"step":5,"unit":"px","default":20},
+    {"type":"range","id":"image_size","label":"Desktop image size","min":100,"max":500,"step":25,"unit":"px","default":300},
+    {"type":"range","id":"mobile_image_size","label":"Mobile image size","min":100,"max":300,"step":20,"unit":"px","default":180},
+    {"type":"header","content":"Product slot 1"},
+    {"type":"image_picker","id":"slot_1_image","label":"Image"},{"type":"product","id":"slot_1_product","label":"Product"},{"type":"url","id":"slot_1_link","label":"Image link"},{"type":"range","id":"slot_1_offset","label":"Vertical placement","min":-50,"max":50,"step":10,"unit":"px","default":0},
+    {"type":"header","content":"Product slot 2"},
+    {"type":"image_picker","id":"slot_2_image","label":"Image"},{"type":"product","id":"slot_2_product","label":"Product"},{"type":"url","id":"slot_2_link","label":"Image link"},{"type":"range","id":"slot_2_offset","label":"Vertical placement","min":-50,"max":50,"step":10,"unit":"px","default":0},
+    {"type":"header","content":"Product slot 3"},
+    {"type":"image_picker","id":"slot_3_image","label":"Image"},{"type":"product","id":"slot_3_product","label":"Product"},{"type":"url","id":"slot_3_link","label":"Image link"},{"type":"range","id":"slot_3_offset","label":"Vertical placement","min":-50,"max":50,"step":10,"unit":"px","default":0},
+    {"type":"header","content":"Product slot 4"},
+    {"type":"image_picker","id":"slot_4_image","label":"Image"},{"type":"product","id":"slot_4_product","label":"Product"},{"type":"url","id":"slot_4_link","label":"Image link"},{"type":"range","id":"slot_4_offset","label":"Vertical placement","min":-50,"max":50,"step":10,"unit":"px","default":0}
+  ],
+  "presets":[{"name":"Cinematic product stage"}],
+  "tag":null,
+  "class":"cinematic-product-stage"
+}
+{% endschema %}

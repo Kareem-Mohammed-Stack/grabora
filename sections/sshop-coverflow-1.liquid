@@ -1,0 +1,1045 @@
+{% liquid
+
+%}
+{% comment %}
+  Coverflow 1
+  A leaning deck of cards: one in the centre, its neighbours fanned out behind
+  it and shrinking with distance. Every card carries a signed offset from the
+  centre as a CSS custom property, and one transform rule reads it — so moving
+  the deck is a matter of rewriting numbers, not rebuilding markup.
+
+  The offsets are worked out server-side too, so the fan is already symmetric at
+  first paint rather than snapping into place when the script runs. With one
+  card it renders as a plain image, with no chrome and no script.
+{% endcomment %}
+
+{%- liquid
+  assign rotate = section.settings.rotate | plus: 0
+  assign aspect = section.settings.aspect_ratio | default: '5 / 7'
+  assign centre_w = section.settings.card_width | plus: 0
+  assign centre_w_m = section.settings.mobile_card_width | plus: 0
+  assign each_side = section.settings.each_side | plus: 0
+  assign step = section.settings.card_spacing | plus: 0
+  assign side_raw = section.settings.neighbour_size | plus: 0
+  assign side_scale = side_raw | divided_by: 100.0
+  assign title_spot = section.settings.title_position | default: 'bottom-center'
+  assign loop = section.settings.loop
+
+  assign overlay_color = section.settings.overlay_color | default: '#141009'
+  assign overlay_raw = section.settings.overlay_opacity | plus: 0
+  assign overlay = overlay_raw | divided_by: 100.0
+  assign title_shadow = section.settings.title_shadow
+
+  assign show_arrows = section.settings.show_arrows
+  assign show_dots = section.settings.show_dots
+
+  assign title_size = section.settings.title_size | plus: 0
+  assign bg = section.settings.bg_color | default: '#ECEAE4'
+  assign ink = section.settings.title_color | default: '#FFFFFF'
+  assign accent = section.settings.accent_color | default: '#FFFFFF'
+  assign btn_ink = section.settings.button_color | default: '#FFFFFF'
+  assign btn_fill_ink = section.settings.button_hover_text | default: '#171410'
+  assign arrow_bg = section.settings.arrow_bg | default: '#FFFFFF'
+  assign arrow_ink = section.settings.arrow_color | default: '#1B1A17'
+
+  assign width_mode = section.settings.section_width | default: 'full'
+  assign radius = section.settings.border_radius | plus: 0
+  assign pad_top = section.settings.padding_top | plus: 0
+  assign pad_bottom = section.settings.padding_bottom | plus: 0
+
+  # The stage has to reserve its height before anything loads, so the card
+  # proportions are turned into a real pixel height here rather than left to
+  # aspect-ratio on an absolutely positioned child.
+  case aspect
+    when '3 / 4'
+      assign factor = 1.3333
+    when '4 / 5'
+      assign factor = 1.25
+    when '1 / 1'
+      assign factor = 1.0
+    when '4 / 3'
+      assign factor = 0.75
+    when '16 / 9'
+      assign factor = 0.5625
+    else
+      assign factor = 1.4
+  endcase
+  assign centre_h = centre_w | times: factor | round
+  assign centre_h_m = centre_w_m | times: factor | round
+
+  # One knob drives three tiers of shrinking, so a merchant sets "how much
+  # smaller" once instead of tuning three numbers that have to stay in order.
+  assign sc1 = side_scale
+  assign sc2 = side_scale | minus: 0.14
+  assign sc3 = side_scale | minus: 0.26
+
+  assign total = section.blocks.size
+  assign is_deck = false
+  if total > 1
+    assign is_deck = true
+  endif
+
+  assign nav_arrows = false
+  assign nav_dots = false
+  if is_deck
+    if show_arrows
+      assign nav_arrows = true
+    endif
+    if show_dots
+      assign nav_dots = true
+    endif
+  endif
+
+  assign root = 'ss-cflow1 ss-cflow1--pos-' | append: title_spot
+  if width_mode == 'boxed'
+    assign root = root | append: ' ss-cflow1--boxed'
+  endif
+  if title_shadow
+    assign root = root | append: ' ss-cflow1--shadowed'
+  endif
+  unless is_deck
+    assign root = root | append: ' ss-cflow1--single'
+  endunless
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-cflow1{
+    --sscf1-bg: {{ bg }};
+    --sscf1-ink: {{ ink }};
+    --sscf1-accent: {{ accent }};
+    --sscf1-btn: {{ btn_ink }};
+    --sscf1-btn-fill-ink: {{ btn_fill_ink }};
+    --sscf1-arrow-bg: {{ arrow_bg }};
+    --sscf1-arrow-ink: {{ arrow_ink }};
+    --sscf1-ov: {{ overlay_color }};
+    --sscf1-ov-op: {{ overlay }};
+    --sscf1-rot: {{ rotate }};
+    --sscf1-w: {{ centre_w_m }}px;
+    --sscf1-h: {{ centre_h_m }}px;
+    --sscf1-step: {{ step }}%;
+    --sscf1-sc1: {{ sc1 }};
+    --sscf1-sc2: {{ sc2 }};
+    --sscf1-sc3: {{ sc3 }};
+    --sscf1-title: {{ title_size }}px;
+    --sscf1-radius: {{ radius }}px;
+    box-sizing: border-box;
+    display: block;
+    background: var(--sscf1-bg);
+    padding: {{ pad_top }}px 16px {{ pad_bottom }}px;
+    /* The fan is deliberately wider than the screen, and on a phone the far
+       cards reach past the right edge. Without this the page itself scrolls
+       sideways — the deck has to clip against the section, not the document. */
+    overflow: hidden;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1 *,
+  #shopify-section-{{ section.id }} .ss-cflow1 *::before,
+  #shopify-section-{{ section.id }} .ss-cflow1 *::after{ box-sizing: border-box; }
+
+  @media screen and (min-width: 750px){
+    #shopify-section-{{ section.id }} .ss-cflow1{
+      --sscf1-w: {{ centre_w }}px;
+      --sscf1-h: {{ centre_h }}px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .ss-cflow1--boxed{
+    max-width: 1360px;
+    margin: 0 auto;
+    border-radius: var(--sscf1-radius);
+  }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__stage{
+    position: relative;
+    height: var(--sscf1-h);
+    perspective: 1600px;
+    outline-offset: 6px;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__track{
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  /* One rule reads the offset every card carries, so navigating is a matter of
+     rewriting a number rather than moving any markup. */
+  #shopify-section-{{ section.id }} .ss-cflow1__card{
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--sscf1-w);
+    height: var(--sscf1-h);
+    margin-left: calc(var(--sscf1-w) / -2);
+    transform:
+      translate3d(calc(var(--off) * var(--sscf1-step)), 0, 0)
+      rotateY(calc(var(--off) * var(--sscf1-rot) * -1deg))
+      scale(var(--tier-scale, 1));
+    transition: transform .5s cubic-bezier(.32,.72,.35,1), opacity .4s ease;
+    z-index: 1;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__card[data-tier="0"]{ --tier-scale: 1; z-index: 6; }
+  #shopify-section-{{ section.id }} .ss-cflow1__card[data-tier="1"]{ --tier-scale: var(--sscf1-sc1); z-index: 5; }
+  #shopify-section-{{ section.id }} .ss-cflow1__card[data-tier="2"]{ --tier-scale: var(--sscf1-sc2); z-index: 4; }
+  #shopify-section-{{ section.id }} .ss-cflow1__card[data-tier="3"]{ --tier-scale: var(--sscf1-sc3); z-index: 3; }
+  #shopify-section-{{ section.id }} .ss-cflow1__card[data-hidden="1"]{
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__media{
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 22px 50px rgba(0,0,0,.26);
+    background: #00000010;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+  #shopify-section-{{ section.id }} .ss-cflow1__scrim{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--sscf1-ov) 0%, transparent 72%);
+    opacity: var(--sscf1-ov-op);
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__body{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    color: var(--sscf1-ink);
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1--pos-bottom-left .ss-cflow1__body{ align-items: flex-start; text-align: left; }
+  #shopify-section-{{ section.id }} .ss-cflow1--pos-middle-center .ss-cflow1__body{ inset: 0; justify-content: center; }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__title{
+    margin: 0;
+    font-size: var(--sscf1-title);
+    line-height: 1.15;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__title b,
+  #shopify-section-{{ section.id }} .ss-cflow1__title strong{ color: var(--sscf1-accent); }
+  #shopify-section-{{ section.id }} .ss-cflow1--shadowed .ss-cflow1__title{ text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__btn{
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--sscf1-btn);
+    color: var(--sscf1-btn);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__btn:hover{ background: var(--sscf1-btn); color: var(--sscf1-btn-fill-ink); }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__arrow{
+    position: absolute;
+    top: 50%;
+    z-index: 8;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sscf1-arrow-bg);
+    color: var(--sscf1-arrow-ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__arrow svg{ width: 18px; height: 18px; display: block; }
+  #shopify-section-{{ section.id }} .ss-cflow1__arrow--prev{ left: 8px; }
+  #shopify-section-{{ section.id }} .ss-cflow1__arrow--next{ right: 8px; }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__dots{
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__dot{
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--sscf1-arrow-ink);
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.5;
+  }
+  #shopify-section-{{ section.id }} .ss-cflow1__dot[aria-current="true"]{ background: var(--sscf1-arrow-ink); opacity: 1; }
+
+  #shopify-section-{{ section.id }} .ss-cflow1__sr{
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media screen and (max-width: 749px){
+    #shopify-section-{{ section.id }} .ss-cflow1__arrow{ width: 38px; height: 38px; }
+    #shopify-section-{{ section.id }} .ss-cflow1__title{ font-size: calc(var(--sscf1-title) * 0.78); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #shopify-section-{{ section.id }} .ss-cflow1__card{ transition: none; }
+  }
+{%- endstyle -%}
+
+<div class="{{ root }}">
+  <div
+    class="ss-cflow1__stage"
+    data-ss-stage
+    {% if is_deck %}role="group" aria-roledescription="carousel" aria-label="{{ section.settings.a11y_label | default: 'Featured cards' | escape }}" tabindex="0"{% endif %}
+  >
+    <div class="ss-cflow1__track">
+      {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-1-011d703f96c9.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-2-3704c6e8740e.jpg'
+endif
+when 2
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-3-f8882f7dd6df.jpg'
+endif
+when 3
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-4-9530f50cd592.jpg'
+endif
+endcase
+endif
+%}
+        {%- liquid
+          # Shortest signed distance from the first card, so the fan is already
+          # symmetric server-side instead of snapping into shape on load.
+          assign off = forloop.index0
+          assign doubled = forloop.index0 | times: 2
+          if doubled > total
+            assign off = forloop.index0 | minus: total
+          endif
+          assign away = off
+          if off < 0
+            assign away = 0 | minus: off
+          endif
+          assign tier = away
+          if tier > 3
+            assign tier = 3
+          endif
+          assign hidden = 0
+          if away > each_side
+            assign hidden = 1
+          endif
+
+          assign b_img = sshop_block_image
+          assign b_title = block.settings.title
+          assign b_label = block.settings.button_label
+          assign b_link = block.settings.button_link | default: '#'
+
+          assign mod = forloop.index0 | modulo: 3
+          assign holder = 'lifestyle-1'
+          if mod == 1
+            assign holder = 'lifestyle-2'
+          elsif mod == 2
+            assign holder = 'image'
+          endif
+        -%}
+        <article
+          class="ss-cflow1__card"
+          data-ss-card
+          style="--off:{{ off }};"
+          data-tier="{{ tier }}"
+          data-hidden="{{ hidden }}"
+          role="group"
+          aria-roledescription="slide"
+          aria-label="Card {{ forloop.index }} of {{ total }}"
+          {% if off != 0 %}aria-hidden="true"{% endif %}
+          {{ block.shopify_attributes }}
+        >
+          <div class="ss-cflow1__media">
+            {%- if b_img != blank -%}
+              <img
+                class="ss-cflow1__img"
+                src="{% if b_img.width != blank %}{{ b_img | image_url: width: 900 }}{% else %}{{ b_img | escape }}{% endif %}"
+                srcset="{% if b_img.width != blank %}{{ b_img | image_url: width: 460 }}{% else %}{{ b_img | escape }}{% endif %} 460w, {% if b_img.width != blank %}{{ b_img | image_url: width: 700 }}{% else %}{{ b_img | escape }}{% endif %} 700w, {% if b_img.width != blank %}{{ b_img | image_url: width: 900 }}{% else %}{{ b_img | escape }}{% endif %} 900w"
+                sizes="(max-width: 749px) 80vw, 460px"
+                alt="{{ b_img.alt | escape }}"
+                width="{{ b_img.width }}"
+                height="{{ b_img.height }}"
+                loading="{% if off == 0 %}eager{% else %}lazy{% endif %}"
+                decoding="async"
+              >
+            {%- else -%}
+              {{ holder | placeholder_svg_tag: 'ss-cflow1__img' }}
+            {%- endif -%}
+            <span class="ss-cflow1__scrim" aria-hidden="true"></span>
+
+            {%- if b_title != blank or b_label != blank -%}
+              <div class="ss-cflow1__body">
+                {%- if b_title != blank -%}
+                  <h3 class="ss-cflow1__title">{{ b_title }}</h3>
+                {%- endif -%}
+                {%- if b_label != blank -%}
+                  {%- comment -%} A button on a card that is not in front must not be tabbable. {%- endcomment -%}
+                  <a class="ss-cflow1__btn" href="{{ b_link }}"{% if off != 0 %} tabindex="-1"{% endif %}>{{ b_label | escape }}</a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    {%- if nav_arrows -%}
+      <button class="ss-cflow1__arrow ss-cflow1__arrow--prev" type="button" data-ss-prev aria-label="Previous card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="ss-cflow1__arrow ss-cflow1__arrow--next" type="button" data-ss-next aria-label="Next card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    {%- endif -%}
+
+    {%- if is_deck -%}
+      <span class="ss-cflow1__sr" aria-live="polite" data-ss-live></span>
+    {%- endif -%}
+  </div>
+
+  {%- if nav_dots -%}
+    <div class="ss-cflow1__dots" role="group" aria-label="Choose a card">
+      {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-1-011d703f96c9.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-2-3704c6e8740e.jpg'
+endif
+when 2
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-3-f8882f7dd6df.jpg'
+endif
+when 3
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-4-9530f50cd592.jpg'
+endif
+endcase
+endif
+%}
+        <button class="ss-cflow1__dot" type="button" data-ss-dot data-index="{{ forloop.index0 }}" aria-label="Card {{ forloop.index }} of {{ total }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{%- if is_deck -%}
+  <script>
+    (function () {
+      var root = document.getElementById('shopify-section-{{ section.id }}');
+      if (!root) return;
+      var deck = root.querySelector('.ss-cflow1');
+      var stage = deck && deck.querySelector('[data-ss-stage]');
+      if (!stage) return;
+
+      var cards = stage.querySelectorAll('[data-ss-card]');
+      if (cards.length < 2) return;
+      var dots = deck.querySelectorAll('[data-ss-dot]');
+      var live = stage.querySelector('[data-ss-live]');
+      var total = cards.length;
+      var eachSide = {{ each_side }};
+      var loop = {% if loop %}true{% else %}false{% endif %};
+      var at = 0;
+
+      function place(announce) {
+        for (var i = 0; i < total; i++) {
+          // Shortest signed distance, so the deck wraps the short way round
+          // instead of unspooling all the way back to the start.
+          var off = i - at;
+          if (loop) {
+            if (off > total / 2) off -= total;
+            if (off < -total / 2) off += total;
+          }
+          var away = Math.abs(off);
+          var card = cards[i];
+          card.style.setProperty('--off', off);
+          card.setAttribute('data-tier', String(Math.min(away, 3)));
+          card.setAttribute('data-hidden', away > eachSide ? '1' : '0');
+          if (off === 0) card.removeAttribute('aria-hidden');
+          else card.setAttribute('aria-hidden', 'true');
+          var btn = card.querySelector('.ss-cflow1__btn');
+          if (btn) { if (off === 0) btn.removeAttribute('tabindex'); else btn.setAttribute('tabindex', '-1'); }
+        }
+        for (var j = 0; j < dots.length; j++) {
+          if (j === at) dots[j].setAttribute('aria-current', 'true');
+          else dots[j].removeAttribute('aria-current');
+        }
+        if (announce && live) live.textContent = 'Card ' + (at + 1) + ' of ' + total;
+      }
+
+      function go(next, announce) {
+        if (loop) at = (next + total) % total;
+        else at = Math.max(0, Math.min(total - 1, next));
+        place(announce);
+      }
+
+      var prev = stage.querySelector('[data-ss-prev]');
+      var next = stage.querySelector('[data-ss-next]');
+      if (prev) prev.addEventListener('click', function () { go(at - 1, true); });
+      if (next) next.addEventListener('click', function () { go(at + 1, true); });
+      for (var k = 0; k < dots.length; k++) {
+        (function (dot) {
+          dot.addEventListener('click', function () { go(parseInt(dot.getAttribute('data-index'), 10) || 0, true); });
+        })(dots[k]);
+      }
+      stage.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(at - 1, true); e.preventDefault(); }
+        else if (e.key === 'ArrowRight') { go(at + 1, true); e.preventDefault(); }
+      });
+
+      // A card that is not in front should bring itself forward when clicked,
+      // rather than being a dead area of the deck.
+      stage.addEventListener('click', function (e) {
+        var card = e.target.closest && e.target.closest('[data-ss-card]');
+        if (!card) return;
+        var index = Array.prototype.indexOf.call(cards, card);
+        if (index < 0 || index === at) return;
+        if (e.target.closest('a')) return;
+        go(index, true);
+      });
+
+      place(false);
+    })();
+  </script>
+{%- endif -%}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Coverflow 1",
+  "tag": "section",
+  "class": "sshop-coverflow-1 sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "The deck"
+    },
+    {
+      "type": "range",
+      "id": "rotate",
+      "label": "Lean",
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "unit": "deg",
+      "default": 24,
+      "info": "0 is a flat deck. Turn it up for the classic leaning coverflow."
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Card shape",
+      "default": "5 / 7",
+      "options": [
+        {
+          "value": "5 / 7",
+          "label": "Tall, 5 by 7"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall, 3 by 4"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Tall, 4 by 5"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Wide, 4 by 3"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Wide, 16 by 9"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Front card width on desktop",
+      "min": 260,
+      "max": 620,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_width",
+      "label": "Front card width on mobile",
+      "min": 200,
+      "max": 360,
+      "step": 10,
+      "unit": "px",
+      "default": 260
+    },
+    {
+      "type": "select",
+      "id": "each_side",
+      "label": "Cards showing each side",
+      "default": "2",
+      "info": "How many neighbours stay visible beside the front card.",
+      "options": [
+        {
+          "value": "1",
+          "label": "1, so 3 in view"
+        },
+        {
+          "value": "2",
+          "label": "2, so 5 in view"
+        },
+        {
+          "value": "3",
+          "label": "3, so 7 in view"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_spacing",
+      "label": "Card spacing",
+      "min": 34,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 52,
+      "info": "Lower tucks the neighbours further behind the front card."
+    },
+    {
+      "type": "range",
+      "id": "neighbour_size",
+      "label": "Neighbour size",
+      "min": 60,
+      "max": 95,
+      "step": 1,
+      "unit": "%",
+      "default": 84,
+      "info": "Cards further from the front keep shrinking from here."
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Wrap around at the ends",
+      "default": true,
+      "info": "Keeps the fan even on both sides. Turning it off can leave one side empty."
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Words on the card"
+    },
+    {
+      "type": "select",
+      "id": "title_position",
+      "label": "Where the title sits",
+      "default": "bottom-center",
+      "options": [
+        {
+          "value": "bottom-center",
+          "label": "Bottom, centred"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle, centred"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 44,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "checkbox",
+      "id": "title_shadow",
+      "label": "Soft shadow behind the title",
+      "default": true,
+      "info": "Keeps titles readable over bright or busy photos. Turn it off for a flat, clean title."
+    },
+    {
+      "type": "header",
+      "content": "Veil over the photo",
+      "info": "Darkens the bottom of each card so the title stays readable."
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Veil colour",
+      "default": "#182B30"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Veil strength",
+      "min": 0,
+      "max": 90,
+      "step": 2,
+      "unit": "%",
+      "default": 52
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background behind the deck",
+      "default": "#F6EDD8"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Highlighted words in the title",
+      "default": "#FFFFFF",
+      "info": "Bold a word in a title to paint it this colour. Match it to the title colour for no highlight."
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Card button outline and text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text",
+      "label": "Card button text on hover",
+      "default": "#171410",
+      "info": "The button fills with its outline colour on hover, so this is the text colour once it does."
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg",
+      "label": "Arrow background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow and dots",
+      "default": "#1B1A17"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "boxed",
+          "label": "Contained, with rounded corners"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner rounding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "info": "Used only when the section is contained."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "header",
+      "content": "Accessibility"
+    },
+    {
+      "type": "text",
+      "id": "a11y_label",
+      "label": "Screen reader label for the deck",
+      "default": "Featured cards"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "Falls back to a placeholder until you upload one."
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "info": "Bold a word to paint it in the highlight colour."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button text",
+          "info": "Leave it empty to hide the button."
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "SShop:Coverflow 1",
+      "settings": {
+        "overlay_color": "#182B30",
+        "bg_color": "#F6EDD8",
+        "title_color": "#FFFFFF",
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "title": "The Classic · Black",
+            "button_label": "Explore the collection"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "The Round · Tortoise",
+            "button_label": "Explore the collection"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "The Oval · Burgundy",
+            "button_label": "Explore the collection"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title": "The Square · Champagne",
+            "button_label": "Explore the collection"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

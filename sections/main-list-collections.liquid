@@ -1,0 +1,214 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .lumin-collection-card-{{ section.id }} {
+    background: linear-gradient(148deg, #AB2EFB 0%, #5c3cf6 54%, #0565FB 100%) !important;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .lumin-collection-card-{{ section.id }} img {
+    border-radius: 16px;
+    object-fit: cover;
+  }
+  .lumin-collection-card-{{ section.id }} svg {
+    border-radius: 16px;
+    background: #ffffff;
+  }
+  .collection-list__item .card-wrapper {
+    height: 100%;
+  }
+  .collection-list__item .card__heading {
+    text-align: center;
+    margin-top: 1.2rem;
+  }
+  .collection-list__item .card__heading a {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #111111;
+  }
+</style>
+
+<div class="page-width">
+  <h1 class="title title--primary inline-richtext{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+       {% if section.settings.title_center %}style="text-align: center;"{% endif %}>
+    {{ section.settings.title }}
+  </h1>
+  {%- liquid
+    case section.settings.sort
+      when 'products_high', 'products_low'
+        assign collections = collections | sort: 'all_products_count'
+      when 'date', 'date_reversed'
+        assign collections = collections | sort: 'published_at'
+    endcase
+
+    if section.settings.sort == 'products_high' or section.settings.sort == 'date_reversed' or section.settings.sort == 'alphabetical_reversed'
+      assign collections = collections | reverse
+    endif
+
+    assign moduloResult = 28 | modulo: section.settings.columns_desktop
+    assign paginate_by = 30
+    if moduloResult == 0
+      assign paginate_by = 28
+    endif
+  -%}
+  {%- paginate collections by paginate_by -%}
+    <ul
+      class="collection-list grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down"
+      role="list"
+    >
+      {%- for collection in collections -%}
+        {%- liquid
+          assign placeholder_image_index = forloop.index0 | modulo: 4 | plus: 1
+          assign placeholder_image = 'collection-' | append: placeholder_image_index
+          assign category_asset = ''
+          assign card_key = collection.handle | downcase | append: ' ' | append: collection.title | downcase
+          if card_key contains 'accessor'
+            assign category_asset = 'collection-accessories.jpg'
+          elsif card_key contains 'best'
+            assign category_asset = 'collection-best-sellers.jpg'
+          elsif card_key contains 'cosmetic' or card_key contains 'beauty'
+            assign category_asset = 'collection-cosmetics.jpg'
+          elsif card_key contains 'daily' or card_key contains 'home' or card_key contains 'living'
+            assign category_asset = 'collection-daily.jpg'
+          elsif card_key contains 'electronic' or card_key contains 'gadget'
+            assign category_asset = 'collection-electronics.jpg'
+          elsif card_key contains 'health' or card_key contains 'wellness'
+            assign category_asset = 'collection-health.jpg'
+          elsif card_key contains 'kid' or card_key contains 'baby'
+            assign category_asset = 'collection-kids.jpg'
+          elsif card_key contains 'nutrition'
+            assign category_asset = 'collection-nutritions.jpg'
+          elsif card_key contains 'pet'
+            assign category_asset = 'collection-pets.jpg'
+          endif
+        -%}
+        <li
+          class="collection-list__item grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          {% if settings.animations_reveal_on_scroll %}
+            data-cascade
+            style="--animation-order: {{ forloop.index }};"
+          {% endif %}
+        >
+          {% render 'card-collection',
+            card_collection: collection,
+            custom_image_asset: category_asset,
+            media_aspect_ratio: section.settings.image_ratio,
+            columns: 3,
+            placeholder_image: placeholder_image
+          %}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</div>
+{% schema %}
+{
+  "name": "t:sections.main-list-collections.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:sections.main-list-collections.settings.title.label",
+      "default": "Collections"
+    },
+    {
+      "type": "checkbox",
+      "id": "title_center",
+      "label": "Align to Center",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "sort",
+      "options": [
+        {
+          "value": "alphabetical",
+          "label": "t:sections.main-list-collections.settings.sort.options__1.label"
+        },
+        {
+          "value": "alphabetical_reversed",
+          "label": "t:sections.main-list-collections.settings.sort.options__2.label"
+        },
+        {
+          "value": "date_reversed",
+          "label": "t:sections.main-list-collections.settings.sort.options__3.label"
+        },
+        {
+          "value": "date",
+          "label": "t:sections.main-list-collections.settings.sort.options__4.label"
+        },
+        {
+          "value": "products_high",
+          "label": "t:sections.main-list-collections.settings.sort.options__5.label"
+        },
+        {
+          "value": "products_low",
+          "label": "t:sections.main-list-collections.settings.sort.options__6.label"
+        }
+      ],
+      "default": "alphabetical",
+      "label": "t:sections.main-list-collections.settings.sort.label"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.main-list-collections.settings.image_ratio.label",
+      "info": "t:sections.main-list-collections.settings.image_ratio.info"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "label": "t:sections.main-list-collections.settings.columns_desktop.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "subtitle_center",
+      "label": "Align to Center",
+      "default": false
+    },
+    
+    {
+      "type": "header",
+      "content": "t:sections.main-list-collections.settings.header_mobile.content"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.main-list-collections.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.main-list-collections.settings.columns_mobile.options__2.label"
+        }
+      ],
+      "default": "2",
+      "label": "t:sections.main-list-collections.settings.columns_mobile.label"
+    }
+  ]
+}
+{% endschema %}

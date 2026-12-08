@@ -1,0 +1,223 @@
+{% doc %}
+  @prompt
+    Create a product feature section for the electric toothbrush product page matching this reference composition as closely as possible: a wide edge-to-edge pure black panel with a large photorealistic cutaway sonic toothbrush motor diagonally spanning the right half from bottom-left to top-right, surrounded by glowing violet elliptical magnetic-field rings. The left half has white left-aligned text, a bold compact headline reading 'Magnetic levitation sonic brushless motor' followed by 'Super cleaning power, low noise and shock absorption'. Below is a small paragraph reading '39,600 high-frequency vibrations per minute deliver strong and stable power to effectively remove dental plaque and stains. Shock-absorbing materials help reduce discomfort in your hands.' Below that, show two horizontally aligned specifications: large '39600' with 'times/min' and a small 'motor power' caption; and large '55' with 'dB' and a small 'low noise' caption. Maintain generous black negative space, minimal styling, no borders, buttons or cards, and approximately 1000:452 desktop proportions. Provide an image picker for the motor artwork so the merchant can upload their reference image or a clean motor image; do not invent or substitute unrelated artwork. Make all copy and specification values individually editable, along with background/text colors and spacing. On mobile stack content and image without clipping or unreadable text. Keep the reference's English wording and visual hierarchy.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-motor-feature-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-motor-feature__inner-{{ ai_gen_id }} {
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    min-height: 452px;
+    margin: 0 auto;
+    padding: {{ block.settings.vertical_padding }}px {{ block.settings.horizontal_padding }}px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    align-items: center;
+    gap: clamp(24px, 4vw, 64px);
+    overflow: hidden;
+  }
+
+  .ai-motor-feature__content-{{ ai_gen_id }} {
+    min-width: 0;
+    max-width: 500px;
+    z-index: 1;
+  }
+
+  .ai-motor-feature__title-{{ ai_gen_id }} {
+    color: inherit;
+    font-size: clamp(25px, 3vw, {{ block.settings.heading_size }}px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 750;
+    margin: 0 0 12px;
+  }
+
+  .ai-motor-feature__subtitle-{{ ai_gen_id }} {
+    color: inherit;
+    font-size: clamp(16px, 1.65vw, {{ block.settings.subtitle_size }}px);
+    line-height: 1.35;
+    font-weight: 600;
+    margin: 0 0 20px;
+  }
+
+  .ai-motor-feature__description-{{ ai_gen_id }} {
+    color: inherit;
+    font-size: {{ block.settings.body_size }}px;
+    line-height: 1.65;
+    margin: 0 0 26px;
+    max-width: 450px;
+  }
+
+  .ai-motor-feature__specs-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 390px;
+  }
+
+  .ai-motor-feature__spec-{{ ai_gen_id }} { min-width: 0; }
+
+  .ai-motor-feature__value-line-{{ ai_gen_id }} {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .ai-motor-feature__value-{{ ai_gen_id }} {
+    font-size: clamp(38px, 5vw, {{ block.settings.spec_size }}px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+  }
+
+  .ai-motor-feature__unit-{{ ai_gen_id }} {
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 500;
+  }
+
+  .ai-motor-feature__caption-{{ ai_gen_id }} {
+    margin-top: 7px;
+    font-size: 12px;
+    line-height: 1.4;
+    opacity: 0.82;
+  }
+
+  .ai-motor-feature__visual-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-motor-feature__image-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+  }
+
+  .ai-motor-feature__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    min-height: 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: #111;
+  }
+
+  .ai-motor-feature__placeholder-{{ ai_gen_id }} svg {
+    display: block;
+    width: 100%;
+    height: 330px;
+    color: #444;
+  }
+
+  .ai-motor-feature__empty-{{ ai_gen_id }} {
+    position: absolute;
+    inset: auto 12px 16px;
+    color: #d0d0d0;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-motor-feature__inner-{{ ai_gen_id }} {
+      min-height: 0;
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+      padding: {{ block.settings.mobile_vertical_padding }}px 22px;
+    }
+    .ai-motor-feature__content-{{ ai_gen_id }} { max-width: none; }
+    .ai-motor-feature__title-{{ ai_gen_id }} { font-size: clamp(27px, 8vw, 36px); }
+    .ai-motor-feature__description-{{ ai_gen_id }} { max-width: none; }
+    .ai-motor-feature__specs-{{ ai_gen_id }} { gap: 16px; }
+    .ai-motor-feature__visual-{{ ai_gen_id }} { order: 2; }
+    .ai-motor-feature__image-{{ ai_gen_id }} { max-height: none; }
+    .ai-motor-feature__placeholder-{{ ai_gen_id }} { min-height: 220px; }
+    .ai-motor-feature__placeholder-{{ ai_gen_id }} svg { height: 220px; }
+  }
+{% endstyle %}
+
+<div class="ai-motor-feature-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-motor-feature__inner-{{ ai_gen_id }}">
+    <div class="ai-motor-feature__content-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}<h2 class="ai-motor-feature__title-{{ ai_gen_id }}">{{ block.settings.heading | escape }}</h2>{% endif %}
+      {% if block.settings.subheading != blank %}<p class="ai-motor-feature__subtitle-{{ ai_gen_id }}">{{ block.settings.subheading | escape }}</p>{% endif %}
+      {% if block.settings.description != blank %}<p class="ai-motor-feature__description-{{ ai_gen_id }}">{{ block.settings.description | escape }}</p>{% endif %}
+      <div class="ai-motor-feature__specs-{{ ai_gen_id }}">
+        <div class="ai-motor-feature__spec-{{ ai_gen_id }}">
+          <div class="ai-motor-feature__value-line-{{ ai_gen_id }}"><span class="ai-motor-feature__value-{{ ai_gen_id }}">{{ block.settings.spec_one_value | escape }}</span><span class="ai-motor-feature__unit-{{ ai_gen_id }}">{{ block.settings.spec_one_unit | escape }}</span></div>
+          <div class="ai-motor-feature__caption-{{ ai_gen_id }}">{{ block.settings.spec_one_caption | escape }}</div>
+        </div>
+        <div class="ai-motor-feature__spec-{{ ai_gen_id }}">
+          <div class="ai-motor-feature__value-line-{{ ai_gen_id }}"><span class="ai-motor-feature__value-{{ ai_gen_id }}">{{ block.settings.spec_two_value | escape }}</span><span class="ai-motor-feature__unit-{{ ai_gen_id }}">{{ block.settings.spec_two_unit | escape }}</span></div>
+          <div class="ai-motor-feature__caption-{{ ai_gen_id }}">{{ block.settings.spec_two_caption | escape }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-motor-feature__visual-{{ ai_gen_id }}">
+      {% if block.settings.motor_image != blank %}
+        <img class="ai-motor-feature__image-{{ ai_gen_id }}" src="{{ block.settings.motor_image | image_url: width: 1400 }}" alt="{{ block.settings.motor_image.alt | default: block.settings.heading | escape }}" loading="lazy" width="{{ block.settings.motor_image.width }}" height="{{ block.settings.motor_image.height }}">
+      {% else %}
+        <div class="ai-motor-feature__placeholder-{{ ai_gen_id }}">
+          {{ 'image' | placeholder_svg_tag }}
+          <div class="ai-motor-feature__empty-{{ ai_gen_id }}">Add the motor cutaway artwork to complete this feature panel.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Sonic motor feature",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Magnetic levitation sonic brushless motor" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Super cleaning power, low noise and shock absorption" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "39,600 high-frequency vibrations per minute deliver strong and stable power to effectively remove dental plaque and stains. Shock-absorbing materials help reduce discomfort in your hands." },
+    { "type": "header", "content": "First specification" },
+    { "type": "text", "id": "spec_one_value", "label": "Value", "default": "39600" },
+    { "type": "text", "id": "spec_one_unit", "label": "Unit", "default": "times/min" },
+    { "type": "text", "id": "spec_one_caption", "label": "Caption", "default": "motor power" },
+    { "type": "header", "content": "Second specification" },
+    { "type": "text", "id": "spec_two_value", "label": "Value", "default": "55" },
+    { "type": "text", "id": "spec_two_unit", "label": "Unit", "default": "dB" },
+    { "type": "text", "id": "spec_two_caption", "label": "Caption", "default": "low noise" },
+    { "type": "header", "content": "Artwork and colors" },
+    { "type": "image_picker", "id": "motor_image", "label": "Motor artwork" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#000000" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" },
+    { "type": "header", "content": "Typography and spacing" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 24, "max": 56, "step": 2, "unit": "px", "default": 38 },
+    { "type": "range", "id": "subtitle_size", "label": "Subheading size", "min": 14, "max": 30, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "body_size", "label": "Description size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "spec_size", "label": "Specification size", "min": 36, "max": 80, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "horizontal_padding", "label": "Horizontal spacing", "min": 20, "max": 100, "step": 5, "unit": "px", "default": 60 },
+    { "type": "range", "id": "vertical_padding", "label": "Vertical spacing", "min": 20, "max": 100, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "mobile_vertical_padding", "label": "Mobile vertical spacing", "min": 16, "max": 64, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 }
+  ],
+  "presets": [{ "name": "Sonic motor feature" }],
+  "tag": null,
+  "class": "sonic-motor-feature-block"
+}
+{% endschema %}

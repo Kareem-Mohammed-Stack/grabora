@@ -1,0 +1,2283 @@
+{% liquid
+assign sshop_demo_mode = section.settings.sshop_demo_products
+for block in section.blocks
+if block.type == 'tab' and block.settings.collection != blank
+assign sshop_demo_mode = false
+endif
+if block.type == 'tab' and block.settings.product_list != blank
+assign sshop_demo_mode = false
+endif
+endfor
+%}
+{% if sshop_demo_mode %}
+{% liquid
+
+%}
+{% comment %}
+  Product Slider 7
+  A large lifestyle tile on the left and a swipe row of product cards on the
+  right, with tabs across the top so one section covers new in, dresses and
+  knitwear without stacking three. Size pills on the card update the price and
+  link straight to that size.
+  Self-contained: styles, script and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign show_header = section.settings.show_header
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign align = section.settings.header_align | default: 'center'
+
+  assign tile_width = section.settings.featured_width | plus: 0
+  assign cpv = section.settings.cards_per_view | plus: 0
+  assign shape = section.settings.image_ratio | default: 'square'
+  assign radius = section.settings.card_radius | plus: 0
+
+  assign show_rating = section.settings.show_rating
+  assign show_new = section.settings.show_new_badge
+  assign new_days = section.settings.new_within_days | plus: 0
+  assign show_pills = section.settings.show_size_pills
+  assign want_option = section.settings.pill_option | downcase | strip
+
+  assign surface = section.settings.bg_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.bg_transparent
+    assign bg = 'transparent'
+  endif
+  assign ink = section.settings.text_color | default: '#1C1A17'
+  assign muted = section.settings.muted_color | default: '#857C71'
+  assign accent = section.settings.accent_color | default: '#A8563B'
+  assign star = section.settings.star_color | default: '#B1802A'
+  assign plate = section.settings.plate_color | default: '#F5F2ED'
+
+  # The active tab and the chosen pill fill with `ink`, so their label is
+  # derived against THAT fill and never against the section ground.
+  assign on_ink = '#FFFFFF'
+  assign ink_probe = ink | color_brightness
+  if ink_probe
+    assign iw = ink | color_contrast: '#FFFFFF'
+    assign ib = ink | color_contrast: '#000000'
+    if ib > iw
+      assign on_ink = '#000000'
+    endif
+  endif
+
+  assign hair = ink | color_mix: surface, 16
+  assign track = ink | color_mix: plate, 32
+
+  assign shell_max = '1180px'
+  assign width_mode = section.settings.content_width | default: 'standard'
+  if width_mode == 'wide'
+    assign shell_max = '1420px'
+  endif
+  if width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+  assign boxed = false
+  if section.settings.section_width == 'boxed'
+    assign boxed = true
+  endif
+
+  assign ratio = '1 / 1'
+  case shape
+    when 'portrait'
+      assign ratio = '3 / 4'
+    when 'landscape'
+      assign ratio = '4 / 3'
+  endcase
+
+  assign tabs = section.blocks.size
+
+  # A live storefront with nothing picked renders nothing at all rather than a
+  # row of demo cards nobody can buy. `.size`, never `.count`.
+  assign any_source = false
+  for block in section.blocks
+assign sshop_block_featured_image = block.settings.featured_image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 1
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 2
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+endcase
+endif
+    assign b_list = block.settings.product_list
+    assign b_coll = block.settings.collection
+    if b_list != blank and b_list.size > 0
+      assign any_source = true
+    elsif b_coll != blank and b_coll.products.size > 0
+      assign any_source = true
+    endif
+  endfor
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-pslide7{
+    --ssp7-surface: {{ surface }};
+    --ssp7-ink: {{ ink }};
+    --ssp7-muted: {{ muted }};
+    --ssp7-accent: {{ accent }};
+    --ssp7-star: {{ star }};
+    --ssp7-track: {{ track }};
+    --ssp7-plate: {{ plate }};
+    --ssp7-on-ink: {{ on_ink }};
+    --ssp7-hair: {{ hair }};
+    --ssp7-tile: {{ tile_width }}%;
+    --ssp7-radius: {{ radius }}px;
+    --ssp7-ratio: {{ ratio }};
+    --ssp7-cpv: {{ cpv }};
+    --ssp7-eyebrow: {{ section.settings.eyebrow_size }}px;
+    --ssp7-h: {{ section.settings.heading_size }}px;
+    --ssp7-sub: {{ section.settings.subheading_size }}px;
+    --ssp7-tab: {{ section.settings.tab_size }}px;
+    --ssp7-title: {{ section.settings.title_size }}px;
+    --ssp7-price: {{ section.settings.price_size }}px;
+    --ssp7-max: {{ shell_max }};
+    box-sizing: border-box;
+    background: {{ bg }};
+    color: var(--ssp7-ink);
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    {% if boxed %}border-radius: {{ section.settings.section_outer_radius }}px; margin: 0 16px;{% endif %}
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7 *,
+  #shopify-section-{{ section.id }} .ss-pslide7 *::before,
+  #shopify-section-{{ section.id }} .ss-pslide7 *::after{ box-sizing: border-box; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__shell{ max-width: var(--ssp7-max); margin: 0 auto; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__head{ display: grid; gap: 10px; margin: 0 0 26px; }
+  #shopify-section-{{ section.id }} .ss-pslide7--center .ss-pslide7__head{ text-align: center; justify-items: center; }
+  #shopify-section-{{ section.id }} .ss-pslide7__eyebrow{
+    margin: 0;
+    font-size: var(--ssp7-eyebrow);
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ssp7-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__heading{
+    margin: 0;
+    font-size: var(--ssp7-h);
+    line-height: 1.1;
+    font-weight: 500;
+    max-width: 22ch;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__heading strong,
+  #shopify-section-{{ section.id }} .ss-pslide7__heading b{ font-weight: inherit; color: var(--ssp7-accent); }
+  #shopify-section-{{ section.id }} .ss-pslide7__sub{
+    margin: 0;
+    font-size: var(--ssp7-sub);
+    line-height: 1.6;
+    color: var(--ssp7-muted);
+    max-width: 58ch;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__tabs{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 18px 0 0;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7--center .ss-pslide7__tabs{ justify-content: center; }
+  #shopify-section-{{ section.id }} .ss-pslide7__tab{
+    font: inherit;
+    font-size: var(--ssp7-tab);
+    font-weight: 600;
+    padding: 9px 17px;
+    min-height: 42px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--ssp7-muted);
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tab:hover{ color: var(--ssp7-ink); }
+  #shopify-section-{{ section.id }} .ss-pslide7__tab[aria-selected="true"]{
+    background: var(--ssp7-ink);
+    color: var(--ssp7-on-ink);
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__panel{ margin-top: 26px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__panel[hidden]{ display: none !important; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__body{
+    display: grid;
+    grid-template-columns: var(--ssp7-tile) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px){
+    #shopify-section-{{ section.id }} .ss-pslide7__body{ grid-template-columns: 1fr; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__tile{
+    position: relative;
+    display: block;
+    border-radius: var(--ssp7-radius);
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: var(--ssp7-plate);
+    color: inherit;
+    text-decoration: none;
+  }
+  @media (max-width: 900px){
+    #shopify-section-{{ section.id }} .ss-pslide7__tile{ aspect-ratio: 16 / 10; }
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile img,
+  #shopify-section-{{ section.id }} .ss-pslide7__tile > svg{
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile-cap{
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 34px 20px 20px;
+    display: grid;
+    gap: 5px;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.66));
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile-tag{
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    opacity: .92;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile-title{ font-size: 22px; line-height: 1.15; font-weight: 500; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__railwrap{ min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide7__rail{
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--ssp7-cpv) - 1) * 14px) / var(--ssp7-cpv));
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__rail::-webkit-scrollbar{ display: none; }
+  @media (prefers-reduced-motion: reduce){
+    #shopify-section-{{ section.id }} .ss-pslide7__rail{ scroll-behavior: auto; }
+  }
+  @media (max-width: 900px){
+    #shopify-section-{{ section.id }} .ss-pslide7__rail{ grid-auto-columns: 62%; }
+  }
+  @media (max-width: 520px){
+    #shopify-section-{{ section.id }} .ss-pslide7__rail{ grid-auto-columns: 78%; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__card{ scroll-snap-align: start; min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide7__media{
+    position: relative;
+    aspect-ratio: var(--ssp7-ratio);
+    border-radius: var(--ssp7-radius);
+    overflow: hidden;
+    background: var(--ssp7-plate);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__media img,
+  #shopify-section-{{ section.id }} .ss-pslide7__media svg{
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .5s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__card:hover .ss-pslide7__media img{ transform: scale(1.04); }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__badge{
+    position: absolute;
+    top: 9px; left: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFFFFF;
+    color: #1C1A17;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 5px 9px;
+    border-radius: 999px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__badge svg{ width: 10px; height: 10px; fill: var(--ssp7-star); }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__info{ padding: 11px 2px 0; display: grid; gap: 5px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__title{
+    margin: 0;
+    font-size: var(--ssp7-title);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__title a{ color: inherit; text-decoration: none; }
+  #shopify-section-{{ section.id }} .ss-pslide7__title a:hover{ text-decoration: underline; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__rating{ display: flex; align-items: center; gap: 6px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__stars{ position: relative; display: inline-block; line-height: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide7__stars-fg{
+    position: absolute; inset: 0; overflow: hidden;
+    width: var(--ssp7-fill, 0%); white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__star{ width: 12px; height: 12px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__star--empty{ fill: var(--ssp7-track); }
+  #shopify-section-{{ section.id }} .ss-pslide7__star--full{ fill: var(--ssp7-star); }
+  #shopify-section-{{ section.id }} .ss-pslide7__count{ font-size: 12px; color: var(--ssp7-muted); }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__price{ font-size: var(--ssp7-price); font-weight: 600; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__opt{ margin-top: 4px; display: grid; gap: 5px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__opt-label{
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ssp7-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__pills{ display: flex; flex-wrap: wrap; gap: 5px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__pill{
+    font: inherit;
+    font-size: 12px;
+    min-width: 38px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ssp7-hair);
+    background: transparent;
+    color: var(--ssp7-ink);
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__pill[aria-pressed="true"]{
+    background: var(--ssp7-ink);
+    border-color: var(--ssp7-ink);
+    color: var(--ssp7-on-ink);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__pill[disabled]{
+    opacity: .42;
+    cursor: default;
+    text-decoration: line-through;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__nav{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__bar{
+    flex: 1 1 auto;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ssp7-hair);
+    overflow: hidden;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__thumb{
+    display: block;
+    height: 100%;
+    width: 30%;
+    border-radius: 2px;
+    background: var(--ssp7-ink);
+    transform: translateX(0);
+    transition: transform .18s ease, width .18s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrows{ display: flex; gap: 7px; flex: none; }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrow{
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--ssp7-hair);
+    background: transparent;
+    color: var(--ssp7-ink);
+    cursor: pointer;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrow svg{ width: 16px; height: 16px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrow[disabled]{ opacity: .35; cursor: default; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__hint{
+    margin: 22px 0 0;
+    padding: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ssp7-muted);
+    border: 1px dashed var(--ssp7-hair);
+    border-radius: 12px;
+  }
+{%- endstyle -%}
+<div data-sshop-demo inert aria-label="Sample collection" style="overflow-x:clip;width:100%"><div class="ss-pslide7 sshop-section ss-pslide7--center" data-ss-pslide7>
+    <div class="ss-pslide7__shell"><div class="ss-pslide7__head"><p class="ss-pslide7__eyebrow">{{ section.settings.eyebrow | escape }}</p><h2 class="ss-pslide7__heading">{{ section.settings.heading }}</h2><p class="ss-pslide7__sub">{{ section.settings.subheading | escape }}</p></div><div class="ss-pslide7__tabs" role="tablist" aria-label="Product collections"><button
+              type="button"
+              role="tab"
+              class="ss-pslide7__tab"
+              id="s{{ section.id }}-tab-{{ section.id }}-0"
+              aria-controls="s{{ section.id }}-panel-{{ section.id }}-0"
+              aria-selected="true"
+              tabindex="0"
+              data-ss-tab="0"
+              
+            >The collection</button><button
+              type="button"
+              role="tab"
+              class="ss-pslide7__tab"
+              id="s{{ section.id }}-tab-{{ section.id }}-1"
+              aria-controls="s{{ section.id }}-panel-{{ section.id }}-1"
+              aria-selected="false"
+              tabindex="-1"
+              data-ss-tab="1"
+              
+            >Best sellers</button><button
+              type="button"
+              role="tab"
+              class="ss-pslide7__tab"
+              id="s{{ section.id }}-tab-{{ section.id }}-2"
+              aria-controls="s{{ section.id }}-panel-{{ section.id }}-2"
+              aria-selected="false"
+              tabindex="-1"
+              data-ss-tab="2"
+              
+            >New arrivals</button></div><div
+          class="ss-pslide7__panel"
+          id="s{{ section.id }}-panel-{{ section.id }}-0"
+          role="tabpanel" aria-labelledby="s{{ section.id }}-tab-{{ section.id }}-0"
+          data-ss-panel="0"
+          
+        >
+          <div class="ss-pslide7__body"><a class="ss-pslide7__tile" aria-disabled="true" aria-label="Time, beautifully designed."><img
+                  src="{% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %}"
+                  srcset="{% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 600w, {% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 900w, {% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 1300w"
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  alt="Time, beautifully designed."
+                  width="1122"
+                  height="1402"
+                  loading="eager"
+                  decoding="async"
+                ><span class="ss-pslide7__tile-cap"><span class="ss-pslide7__tile-tag">{{ section.settings.eyebrow | escape }}</span><span class="ss-pslide7__tile-title">{{ section.settings.heading }}</span>
+                </span></a><div class="ss-pslide7__railwrap">
+              <div class="ss-pslide7__rail" data-ss-rail tabindex="0" role="group" aria-label="Time, beautifully designed. products"><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Modern Cuckoo Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Modern Cuckoo Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Modern Cuckoo Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$109.90</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Cercle Wall Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Cercle Wall Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Cercle Wall Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$139.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Natural Wood Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Natural Wood Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Natural Wood Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$79.90</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Sculptural Ring Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Sculptural Ring Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Sculptural Ring Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$159.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Nordic Wood Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Nordic Wood Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Nordic Wood Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$129.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Geometric Wall Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Geometric Wall Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Geometric Wall Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$190.00</span></div>
+                    </article></div>
+
+              <div class="ss-pslide7__nav">
+                <span class="ss-pslide7__bar" aria-hidden="true"><span class="ss-pslide7__thumb" data-ss-thumb></span></span>
+                <div class="ss-pslide7__arrows">
+                  <button type="button" class="ss-pslide7__arrow" data-ss-prev aria-label="Previous products" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="ss-pslide7__arrow" data-ss-next aria-label="Next products">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+                  </button>
+                </div>
+              </div></div>
+
+          </div>
+        </div><div
+          class="ss-pslide7__panel"
+          id="s{{ section.id }}-panel-{{ section.id }}-1"
+          role="tabpanel" aria-labelledby="s{{ section.id }}-tab-{{ section.id }}-1"
+          data-ss-panel="1"
+          hidden
+        >
+          <div class="ss-pslide7__body"><a class="ss-pslide7__tile" aria-disabled="true" aria-label="Time, beautifully designed."><img
+                  src="{% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %}"
+                  srcset="{% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 600w, {% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 900w, {% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 1300w"
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  alt="Time, beautifully designed."
+                  width="1122"
+                  height="1402"
+                  loading="lazy"
+                  decoding="async"
+                ><span class="ss-pslide7__tile-cap"><span class="ss-pslide7__tile-tag">{{ section.settings.eyebrow | escape }}</span><span class="ss-pslide7__tile-title">{{ section.settings.heading }}</span>
+                </span></a><div class="ss-pslide7__railwrap">
+              <div class="ss-pslide7__rail" data-ss-rail tabindex="0" role="group" aria-label="Time, beautifully designed. products"><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Modern Cuckoo Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Modern Cuckoo Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Modern Cuckoo Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$109.90</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Cercle Wall Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Cercle Wall Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Cercle Wall Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$139.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Natural Wood Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Natural Wood Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Natural Wood Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$79.90</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Sculptural Ring Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Sculptural Ring Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Sculptural Ring Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$159.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Nordic Wood Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Nordic Wood Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Nordic Wood Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$129.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Geometric Wall Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Geometric Wall Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Geometric Wall Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$190.00</span></div>
+                    </article></div>
+
+              <div class="ss-pslide7__nav">
+                <span class="ss-pslide7__bar" aria-hidden="true"><span class="ss-pslide7__thumb" data-ss-thumb></span></span>
+                <div class="ss-pslide7__arrows">
+                  <button type="button" class="ss-pslide7__arrow" data-ss-prev aria-label="Previous products" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="ss-pslide7__arrow" data-ss-next aria-label="Next products">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+                  </button>
+                </div>
+              </div></div>
+
+          </div>
+        </div><div
+          class="ss-pslide7__panel"
+          id="s{{ section.id }}-panel-{{ section.id }}-2"
+          role="tabpanel" aria-labelledby="s{{ section.id }}-tab-{{ section.id }}-2"
+          data-ss-panel="2"
+          hidden
+        >
+          <div class="ss-pslide7__body"><a class="ss-pslide7__tile" aria-disabled="true" aria-label="Time, beautifully designed."><img
+                  src="{% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %}"
+                  srcset="{% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 600w, {% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 900w, {% if section.blocks[0].settings.featured_image != blank %}{{ section.blocks[0].settings.featured_image | image_url: width: 1800 }}{% elsif section.settings.sshop_demo_images %}https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg{% endif %} 1300w"
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  alt="Time, beautifully designed."
+                  width="1122"
+                  height="1402"
+                  loading="lazy"
+                  decoding="async"
+                ><span class="ss-pslide7__tile-cap"><span class="ss-pslide7__tile-tag">{{ section.settings.eyebrow | escape }}</span><span class="ss-pslide7__tile-title">{{ section.settings.heading }}</span>
+                </span></a><div class="ss-pslide7__railwrap">
+              <div class="ss-pslide7__rail" data-ss-rail tabindex="0" role="group" aria-label="Time, beautifully designed. products"><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Modern Cuckoo Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-1-1-e89435f813b6.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Modern Cuckoo Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Modern Cuckoo Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$109.90</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Cercle Wall Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-2-1-5bfe51e56f82.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Cercle Wall Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Cercle Wall Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$139.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Natural Wood Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-3-1-844b2dc12bea.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Natural Wood Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Natural Wood Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$79.90</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Sculptural Ring Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-4-1-3741ddf418b1.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Sculptural Ring Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Sculptural Ring Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$159.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Nordic Wood Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-5-1-f0a9a1c56e03.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Nordic Wood Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Nordic Wood Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$129.00</span></div>
+                    </article><article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a aria-disabled="true" aria-label="Geometric Wall Clock" tabindex="-1" aria-hidden="true"><img
+                              src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg"
+                              srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 320w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 600w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-6-1-091d1dde3ad3.jpg 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="Geometric Wall Clock"
+                              width="1000"
+                              height="1000"
+                              loading="lazy"
+                              decoding="async"
+                            ></a></div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a aria-disabled="true">Geometric Wall Clock</a></h3><span class="ss-pslide7__price" data-ss-price>$190.00</span></div>
+                    </article></div>
+
+              <div class="ss-pslide7__nav">
+                <span class="ss-pslide7__bar" aria-hidden="true"><span class="ss-pslide7__thumb" data-ss-thumb></span></span>
+                <div class="ss-pslide7__arrows">
+                  <button type="button" class="ss-pslide7__arrow" data-ss-prev aria-label="Previous products" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="ss-pslide7__arrow" data-ss-next aria-label="Next products">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+                  </button>
+                </div>
+              </div></div>
+
+          </div>
+        </div></div>
+  </div>
+
+  
+</div>
+{% if request.design_mode %}<p style="padding:12px;text-align:center;font:13px sans-serif">Sample collection — select your products or collection in this section’s settings.</p>{% endif %}
+{% else %}
+{% liquid
+
+%}
+{% comment %}
+  Product Slider 7
+  A large lifestyle tile on the left and a swipe row of product cards on the
+  right, with tabs across the top so one section covers new in, dresses and
+  knitwear without stacking three. Size pills on the card update the price and
+  link straight to that size.
+  Self-contained: styles, script and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign show_header = section.settings.show_header
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign align = section.settings.header_align | default: 'center'
+
+  assign tile_width = section.settings.featured_width | plus: 0
+  assign cpv = section.settings.cards_per_view | plus: 0
+  assign shape = section.settings.image_ratio | default: 'square'
+  assign radius = section.settings.card_radius | plus: 0
+
+  assign show_rating = section.settings.show_rating
+  assign show_new = section.settings.show_new_badge
+  assign new_days = section.settings.new_within_days | plus: 0
+  assign show_pills = section.settings.show_size_pills
+  assign want_option = section.settings.pill_option | downcase | strip
+
+  assign surface = section.settings.bg_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.bg_transparent
+    assign bg = 'transparent'
+  endif
+  assign ink = section.settings.text_color | default: '#1C1A17'
+  assign muted = section.settings.muted_color | default: '#857C71'
+  assign accent = section.settings.accent_color | default: '#A8563B'
+  assign star = section.settings.star_color | default: '#B1802A'
+  assign plate = section.settings.plate_color | default: '#F5F2ED'
+
+  # The active tab and the chosen pill fill with `ink`, so their label is
+  # derived against THAT fill and never against the section ground.
+  assign on_ink = '#FFFFFF'
+  assign ink_probe = ink | color_brightness
+  if ink_probe
+    assign iw = ink | color_contrast: '#FFFFFF'
+    assign ib = ink | color_contrast: '#000000'
+    if ib > iw
+      assign on_ink = '#000000'
+    endif
+  endif
+
+  assign hair = ink | color_mix: surface, 16
+  assign track = ink | color_mix: plate, 32
+
+  assign shell_max = '1180px'
+  assign width_mode = section.settings.content_width | default: 'standard'
+  if width_mode == 'wide'
+    assign shell_max = '1420px'
+  endif
+  if width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+  assign boxed = false
+  if section.settings.section_width == 'boxed'
+    assign boxed = true
+  endif
+
+  assign ratio = '1 / 1'
+  case shape
+    when 'portrait'
+      assign ratio = '3 / 4'
+    when 'landscape'
+      assign ratio = '4 / 3'
+  endcase
+
+  assign tabs = section.blocks.size
+
+  # A live storefront with nothing picked renders nothing at all rather than a
+  # row of demo cards nobody can buy. `.size`, never `.count`.
+  assign any_source = false
+  for block in section.blocks
+assign sshop_block_featured_image = block.settings.featured_image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 1
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 2
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+endcase
+endif
+    assign b_list = block.settings.product_list
+    assign b_coll = block.settings.collection
+    if b_list != blank and b_list.size > 0
+      assign any_source = true
+    elsif b_coll != blank and b_coll.products.size > 0
+      assign any_source = true
+    endif
+  endfor
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-pslide7{
+    --ssp7-surface: {{ surface }};
+    --ssp7-ink: {{ ink }};
+    --ssp7-muted: {{ muted }};
+    --ssp7-accent: {{ accent }};
+    --ssp7-star: {{ star }};
+    --ssp7-track: {{ track }};
+    --ssp7-plate: {{ plate }};
+    --ssp7-on-ink: {{ on_ink }};
+    --ssp7-hair: {{ hair }};
+    --ssp7-tile: {{ tile_width }}%;
+    --ssp7-radius: {{ radius }}px;
+    --ssp7-ratio: {{ ratio }};
+    --ssp7-cpv: {{ cpv }};
+    --ssp7-eyebrow: {{ section.settings.eyebrow_size }}px;
+    --ssp7-h: {{ section.settings.heading_size }}px;
+    --ssp7-sub: {{ section.settings.subheading_size }}px;
+    --ssp7-tab: {{ section.settings.tab_size }}px;
+    --ssp7-title: {{ section.settings.title_size }}px;
+    --ssp7-price: {{ section.settings.price_size }}px;
+    --ssp7-max: {{ shell_max }};
+    box-sizing: border-box;
+    background: {{ bg }};
+    color: var(--ssp7-ink);
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    {% if boxed %}border-radius: {{ section.settings.section_outer_radius }}px; margin: 0 16px;{% endif %}
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7 *,
+  #shopify-section-{{ section.id }} .ss-pslide7 *::before,
+  #shopify-section-{{ section.id }} .ss-pslide7 *::after{ box-sizing: border-box; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__shell{ max-width: var(--ssp7-max); margin: 0 auto; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__head{ display: grid; gap: 10px; margin: 0 0 26px; }
+  #shopify-section-{{ section.id }} .ss-pslide7--center .ss-pslide7__head{ text-align: center; justify-items: center; }
+  #shopify-section-{{ section.id }} .ss-pslide7__eyebrow{
+    margin: 0;
+    font-size: var(--ssp7-eyebrow);
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ssp7-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__heading{
+    margin: 0;
+    font-size: var(--ssp7-h);
+    line-height: 1.1;
+    font-weight: 500;
+    max-width: 22ch;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__heading strong,
+  #shopify-section-{{ section.id }} .ss-pslide7__heading b{ font-weight: inherit; color: var(--ssp7-accent); }
+  #shopify-section-{{ section.id }} .ss-pslide7__sub{
+    margin: 0;
+    font-size: var(--ssp7-sub);
+    line-height: 1.6;
+    color: var(--ssp7-muted);
+    max-width: 58ch;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__tabs{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 18px 0 0;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7--center .ss-pslide7__tabs{ justify-content: center; }
+  #shopify-section-{{ section.id }} .ss-pslide7__tab{
+    font: inherit;
+    font-size: var(--ssp7-tab);
+    font-weight: 600;
+    padding: 9px 17px;
+    min-height: 42px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--ssp7-muted);
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tab:hover{ color: var(--ssp7-ink); }
+  #shopify-section-{{ section.id }} .ss-pslide7__tab[aria-selected="true"]{
+    background: var(--ssp7-ink);
+    color: var(--ssp7-on-ink);
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__panel{ margin-top: 26px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__panel[hidden]{ display: none !important; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__body{
+    display: grid;
+    grid-template-columns: var(--ssp7-tile) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px){
+    #shopify-section-{{ section.id }} .ss-pslide7__body{ grid-template-columns: 1fr; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__tile{
+    position: relative;
+    display: block;
+    border-radius: var(--ssp7-radius);
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: var(--ssp7-plate);
+    color: inherit;
+    text-decoration: none;
+  }
+  @media (max-width: 900px){
+    #shopify-section-{{ section.id }} .ss-pslide7__tile{ aspect-ratio: 16 / 10; }
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile img,
+  #shopify-section-{{ section.id }} .ss-pslide7__tile > svg{
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile-cap{
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 34px 20px 20px;
+    display: grid;
+    gap: 5px;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.66));
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile-tag{
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    opacity: .92;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__tile-title{ font-size: 22px; line-height: 1.15; font-weight: 500; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__railwrap{ min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide7__rail{
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--ssp7-cpv) - 1) * 14px) / var(--ssp7-cpv));
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__rail::-webkit-scrollbar{ display: none; }
+  @media (prefers-reduced-motion: reduce){
+    #shopify-section-{{ section.id }} .ss-pslide7__rail{ scroll-behavior: auto; }
+  }
+  @media (max-width: 900px){
+    #shopify-section-{{ section.id }} .ss-pslide7__rail{ grid-auto-columns: 62%; }
+  }
+  @media (max-width: 520px){
+    #shopify-section-{{ section.id }} .ss-pslide7__rail{ grid-auto-columns: 78%; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__card{ scroll-snap-align: start; min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide7__media{
+    position: relative;
+    aspect-ratio: var(--ssp7-ratio);
+    border-radius: var(--ssp7-radius);
+    overflow: hidden;
+    background: var(--ssp7-plate);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__media img,
+  #shopify-section-{{ section.id }} .ss-pslide7__media svg{
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .5s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__card:hover .ss-pslide7__media img{ transform: scale(1.04); }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__badge{
+    position: absolute;
+    top: 9px; left: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFFFFF;
+    color: #1C1A17;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 5px 9px;
+    border-radius: 999px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__badge svg{ width: 10px; height: 10px; fill: var(--ssp7-star); }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__info{ padding: 11px 2px 0; display: grid; gap: 5px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__title{
+    margin: 0;
+    font-size: var(--ssp7-title);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__title a{ color: inherit; text-decoration: none; }
+  #shopify-section-{{ section.id }} .ss-pslide7__title a:hover{ text-decoration: underline; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__rating{ display: flex; align-items: center; gap: 6px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__stars{ position: relative; display: inline-block; line-height: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide7__stars-fg{
+    position: absolute; inset: 0; overflow: hidden;
+    width: var(--ssp7-fill, 0%); white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__star{ width: 12px; height: 12px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__star--empty{ fill: var(--ssp7-track); }
+  #shopify-section-{{ section.id }} .ss-pslide7__star--full{ fill: var(--ssp7-star); }
+  #shopify-section-{{ section.id }} .ss-pslide7__count{ font-size: 12px; color: var(--ssp7-muted); }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__price{ font-size: var(--ssp7-price); font-weight: 600; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__opt{ margin-top: 4px; display: grid; gap: 5px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__opt-label{
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ssp7-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__pills{ display: flex; flex-wrap: wrap; gap: 5px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__pill{
+    font: inherit;
+    font-size: 12px;
+    min-width: 38px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ssp7-hair);
+    background: transparent;
+    color: var(--ssp7-ink);
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__pill[aria-pressed="true"]{
+    background: var(--ssp7-ink);
+    border-color: var(--ssp7-ink);
+    color: var(--ssp7-on-ink);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__pill[disabled]{
+    opacity: .42;
+    cursor: default;
+    text-decoration: line-through;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__nav{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__bar{
+    flex: 1 1 auto;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ssp7-hair);
+    overflow: hidden;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__thumb{
+    display: block;
+    height: 100%;
+    width: 30%;
+    border-radius: 2px;
+    background: var(--ssp7-ink);
+    transform: translateX(0);
+    transition: transform .18s ease, width .18s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrows{ display: flex; gap: 7px; flex: none; }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrow{
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--ssp7-hair);
+    background: transparent;
+    color: var(--ssp7-ink);
+    cursor: pointer;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrow svg{ width: 16px; height: 16px; }
+  #shopify-section-{{ section.id }} .ss-pslide7__arrow[disabled]{ opacity: .35; cursor: default; }
+
+  #shopify-section-{{ section.id }} .ss-pslide7__hint{
+    margin: 22px 0 0;
+    padding: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ssp7-muted);
+    border: 1px dashed var(--ssp7-hair);
+    border-radius: 12px;
+  }
+{%- endstyle -%}
+
+{%- if any_source or request.design_mode -%}
+  {%- liquid
+    assign root = 'ss-pslide7 sshop-section ss-pslide7--' | append: align
+  -%}
+  <div class="{{ root }}" data-ss-pslide7>
+    <div class="ss-pslide7__shell">
+
+      {%- if show_header -%}
+        {%- if eyebrow != blank or heading != blank or subheading != blank -%}
+          <div class="ss-pslide7__head">
+            {%- if eyebrow != blank -%}<p class="ss-pslide7__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+            {%- if heading != blank -%}<h2 class="ss-pslide7__heading">{{ heading }}</h2>{%- endif -%}
+            {%- if subheading != blank -%}<p class="ss-pslide7__sub">{{ subheading | escape }}</p>{%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if tabs > 1 -%}
+        <div class="ss-pslide7__tabs" role="tablist" aria-label="Product collections">
+          {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_featured_image = block.settings.featured_image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 1
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 2
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+endcase
+endif
+%}
+            {%- liquid
+              assign label = block.settings.label
+              if label == blank
+                assign label = block.settings.collection.title
+              endif
+              if label == blank
+                assign label = 'Collection'
+              endif
+            -%}
+            <button
+              type="button"
+              role="tab"
+              class="ss-pslide7__tab"
+              id="ss7-tab-{{ section.id }}-{{ forloop.index0 }}"
+              aria-controls="ss7-panel-{{ section.id }}-{{ forloop.index0 }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              data-ss-tab="{{ forloop.index0 }}"
+              {{ block.shopify_attributes }}
+            >{{ label | escape }}</button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_featured_image = block.settings.featured_image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 1
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+when 2
+assign sshop_block_featured_image = block.settings.featured_image
+if sshop_block_featured_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_featured_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-clocks-feature-a47ac49ce38a.jpg'
+endif
+endcase
+endif
+%}
+        {%- liquid
+          assign coll = block.settings.collection
+          assign picked = block.settings.product_list
+          assign want = block.settings.products_count | default: 6
+
+          assign items = nil
+          assign cap = want
+          if picked != blank and picked.size > 0
+            assign items = picked
+            assign cap = picked.size
+          elsif coll != blank and coll.products.size > 0
+            assign items = coll.products
+          endif
+
+          assign tile_img = sshop_block_featured_image
+          assign tile_tag = block.settings.featured_tag
+          assign tile_title = block.settings.featured_heading
+          assign tile_link = block.settings.featured_link
+          if tile_link == blank
+            assign tile_link = coll.url
+          endif
+          assign tile_name = tile_title
+          if tile_name == blank
+            assign tile_name = block.settings.label
+          endif
+          if tile_name == blank
+            assign tile_name = 'Featured'
+          endif
+        -%}
+        <div
+          class="ss-pslide7__panel"
+          id="ss7-panel-{{ section.id }}-{{ forloop.index0 }}"
+          {% if tabs > 1 %}role="tabpanel" aria-labelledby="ss7-tab-{{ section.id }}-{{ forloop.index0 }}"{% endif %}
+          data-ss-panel="{{ forloop.index0 }}"
+          {% unless forloop.first %}hidden{% endunless %}
+        >
+          <div class="ss-pslide7__body">
+
+            {%- capture tile_inner -%}
+              {%- if tile_img != blank -%}
+                <img
+                  src="{% if tile_img.width != blank %}{{ tile_img | image_url: width: 900 }}{% else %}{{ tile_img | escape }}{% endif %}"
+                  srcset="{% if tile_img.width != blank %}{{ tile_img | image_url: width: 600 }}{% else %}{{ tile_img | escape }}{% endif %} 600w, {% if tile_img.width != blank %}{{ tile_img | image_url: width: 900 }}{% else %}{{ tile_img | escape }}{% endif %} 900w, {% if tile_img.width != blank %}{{ tile_img | image_url: width: 1300 }}{% else %}{{ tile_img | escape }}{% endif %} 1300w"
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  alt="{{ tile_img.alt | default: tile_name | escape }}"
+                  width="{{ tile_img.width }}"
+                  height="{{ tile_img.height }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  decoding="async"
+                >
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'ss-pslide7__ph' }}
+              {%- endif -%}
+              {%- if tile_title != blank -%}
+                <span class="ss-pslide7__tile-cap">
+                  {%- if tile_tag != blank -%}<span class="ss-pslide7__tile-tag">{{ tile_tag | escape }}</span>{%- endif -%}
+                  <span class="ss-pslide7__tile-title">{{ tile_title | escape }}</span>
+                </span>
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- if tile_link != blank -%}
+              <a class="ss-pslide7__tile" href="{{ tile_link }}" aria-label="{{ tile_name | escape }}">{{ tile_inner }}</a>
+            {%- else -%}
+              <div class="ss-pslide7__tile">{{ tile_inner }}</div>
+            {%- endif -%}
+
+            <div class="ss-pslide7__railwrap">
+              <div class="ss-pslide7__rail" data-ss-rail tabindex="0" role="group" aria-label="{{ tile_name | escape }} products">
+                {%- if items != nil -%}
+                  {%- for product in items limit: cap -%}
+                    {%- liquid
+                      assign img = product.featured_image
+
+                      assign is_new = false
+                      if show_new and product.published_at != blank
+                        assign now_s = 'now' | date: '%s' | plus: 0
+                        assign pub_s = product.published_at | date: '%s' | plus: 0
+                        assign age = now_s | minus: pub_s | divided_by: 86400
+                        if age <= new_days
+                          assign is_new = true
+                        endif
+                      endif
+
+                      # Normalised to a 5 scale, so a 10-point score cannot
+                      # overflow the star fill.
+                      assign has_rating = false
+                      assign fill = 0
+                      assign disp = 0
+                      assign cnt = 0
+                      if show_rating
+                        assign rmf = product.metafields.reviews.rating
+                        if rmf != blank
+                          assign raw = rmf.value.rating | default: rmf.value | plus: 0.0
+                          assign scale = rmf.value.scale_max | default: 5 | plus: 0.0
+                          if scale > 0
+                            assign val = raw | times: 5.0 | divided_by: scale
+                            if val > 5
+                              assign val = 5
+                            endif
+                            if val > 0
+                              assign has_rating = true
+                              assign fill = val | times: 20
+                              assign disp = val | times: 10 | round | divided_by: 10.0
+                            endif
+                          endif
+                          assign cnt = product.metafields.reviews.rating_count.value | default: 0
+                        endif
+                      endif
+
+                      # Pills only render when EXACTLY ONE option has several
+                      # values. With two such options a pill maps to more than
+                      # one variant, so the price it shows would be a guess.
+                      assign multi_opts = 0
+                      for opt in product.options_with_values
+                        if opt.values.size > 1
+                          assign multi_opts = multi_opts | plus: 1
+                        endif
+                      endfor
+
+                      assign target = nil
+                      assign target_pos = 0
+                      if want_option != blank
+                        for opt in product.options_with_values
+                          assign oh = opt.name | downcase | strip
+                          if target == nil and oh == want_option and opt.values.size > 1
+                            assign target = opt
+                            assign target_pos = forloop.index
+                          endif
+                        endfor
+                      endif
+                      if target == nil
+                        for opt in product.options_with_values
+                          if target == nil and opt.values.size > 1
+                            assign target = opt
+                            assign target_pos = forloop.index
+                          endif
+                        endfor
+                      endif
+
+                      assign pills = false
+                      if show_pills and multi_opts == 1 and target != nil
+                        assign pills = true
+                      endif
+
+                      assign opener = product.selected_or_first_available_variant
+                      assign opener_value = ''
+                      if pills
+                        case target_pos
+                          when 1
+                            assign opener_value = opener.option1
+                          when 2
+                            assign opener_value = opener.option2
+                          when 3
+                            assign opener_value = opener.option3
+                        endcase
+                      endif
+
+                      assign card_url = product.url
+                      if pills
+                        assign card_url = product.url | append: '?variant=' | append: opener.id
+                      endif
+
+                      if pills
+                        assign price_text = opener.price | money
+                      elsif product.price_varies
+                        # Format the money FIRST, then prepend. Filters chain
+                        # left to right, so `'From ' | append: cents | money`
+                        # runs money on a STRING, which Shopify coerces to 0 —
+                        # a multi-size product silently priced at nothing.
+                        assign money_str = product.price_min | money
+                        assign price_text = money_str | prepend: 'From '
+                      else
+                        assign price_text = product.price | money
+                      endif
+                    -%}
+                    <article class="ss-pslide7__card">
+                      <div class="ss-pslide7__media">
+                        <a href="{{ card_url }}" aria-label="{{ product.title | escape }}" tabindex="-1" aria-hidden="true">
+                          {%- if img != blank -%}
+                            <img
+                              src="{% if img.width != blank %}{{ img | image_url: width: 600 }}{% else %}{{ img | escape }}{% endif %}"
+                              srcset="{% if img.width != blank %}{{ img | image_url: width: 320 }}{% else %}{{ img | escape }}{% endif %} 320w, {% if img.width != blank %}{{ img | image_url: width: 600 }}{% else %}{{ img | escape }}{% endif %} 600w, {% if img.width != blank %}{{ img | image_url: width: 900 }}{% else %}{{ img | escape }}{% endif %} 900w"
+                              sizes="(max-width: 520px) 78vw, (max-width: 900px) 62vw, 22vw"
+                              alt="{{ img.alt | default: product.title | escape }}"
+                              width="{{ img.width }}"
+                              height="{{ img.height }}"
+                              loading="lazy"
+                              decoding="async"
+                            >
+                          {%- else -%}
+                            {%- assign ph = forloop.index0 | modulo: 6 | plus: 1 -%}
+                            {{ 'product-' | append: ph | placeholder_svg_tag: 'ss-pslide7__ph' }}
+                          {%- endif -%}
+                        </a>
+                        {%- if is_new -%}
+                          <span class="ss-pslide7__badge">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3.2 14.7,9.1 21.1,9.9 16.4,14.3 17.6,20.6 12,17.5 6.4,20.6 7.6,14.3 2.9,9.9 9.3,9.1"/></svg>
+                            New in
+                          </span>
+                        {%- endif -%}
+                      </div>
+
+                      <div class="ss-pslide7__info">
+                        <h3 class="ss-pslide7__title"><a href="{{ card_url }}">{{ product.title | escape }}</a></h3>
+
+                        {%- if has_rating -%}
+                          <span class="ss-pslide7__rating">
+                            <span class="ss-pslide7__stars" role="img" aria-label="Rated {{ disp }} out of 5{% if cnt > 0 %} from {{ cnt }} reviews{% endif %}">
+                              <span aria-hidden="true">{%- for i in (1..5) -%}<svg class="ss-pslide7__star ss-pslide7__star--empty" viewBox="0 0 24 24" focusable="false"><polygon points="12,3.2 14.7,9.1 21.1,9.9 16.4,14.3 17.6,20.6 12,17.5 6.4,20.6 7.6,14.3 2.9,9.9 9.3,9.1"/></svg>{%- endfor -%}</span>
+                              <span class="ss-pslide7__stars-fg" style="--ssp7-fill: {{ fill }}%;" aria-hidden="true">{%- for i in (1..5) -%}<svg class="ss-pslide7__star ss-pslide7__star--full" viewBox="0 0 24 24" focusable="false"><polygon points="12,3.2 14.7,9.1 21.1,9.9 16.4,14.3 17.6,20.6 12,17.5 6.4,20.6 7.6,14.3 2.9,9.9 9.3,9.1"/></svg>{%- endfor -%}</span>
+                            </span>
+                            {%- if cnt > 0 -%}<span class="ss-pslide7__count">({{ cnt }})</span>{%- endif -%}
+                          </span>
+                        {%- endif -%}
+
+                        <span class="ss-pslide7__price" data-ss-price>{{ price_text }}</span>
+
+                        {%- if pills -%}
+                          <div class="ss-pslide7__opt">
+                            <span class="ss-pslide7__opt-label">{{ target.name | escape }}</span>
+                            <div class="ss-pslide7__pills" role="group" aria-label="{{ target.name | escape }}, {{ product.title | escape }}">
+                              {%- for value in target.values -%}
+                                {%- liquid
+                                  assign match = nil
+                                  for v in product.variants
+                                    assign vv = ''
+                                    case target_pos
+                                      when 1
+                                        assign vv = v.option1
+                                      when 2
+                                        assign vv = v.option2
+                                      when 3
+                                        assign vv = v.option3
+                                    endcase
+                                    if vv == value and match == nil
+                                      assign match = v
+                                    endif
+                                  endfor
+                                  assign chosen = false
+                                  if value == opener_value
+                                    assign chosen = true
+                                  endif
+                                -%}
+                                {%- if match != nil and match.available -%}
+                                  <button
+                                    type="button"
+                                    class="ss-pslide7__pill"
+                                    data-ss-pill
+                                    data-price="{{ match.price | money | strip_html | escape }}"
+                                    data-url="{{ product.url }}?variant={{ match.id }}"
+                                    aria-pressed="{% if chosen %}true{% else %}false{% endif %}"
+                                  >{{ value | escape }}</button>
+                                {%- else -%}
+                                  <button type="button" class="ss-pslide7__pill" disabled aria-disabled="true">{{ value | escape }}</button>
+                                {%- endif -%}
+                              {%- endfor -%}
+                            </div>
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    </article>
+                  {%- endfor -%}
+                {%- endif -%}
+              </div>
+
+              <div class="ss-pslide7__nav">
+                <span class="ss-pslide7__bar" aria-hidden="true"><span class="ss-pslide7__thumb" data-ss-thumb></span></span>
+                <div class="ss-pslide7__arrows">
+                  <button type="button" class="ss-pslide7__arrow" data-ss-prev aria-label="Previous products" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="ss-pslide7__arrow" data-ss-next aria-label="Next products">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              {%- if items == nil and request.design_mode -%}
+                <p class="ss-pslide7__hint">
+                  Only you can see this. This tab has no collection or products yet — pick one and the row fills in.
+                </p>
+              {%- endif -%}
+            </div>
+
+          </div>
+        </div>
+      {%- endfor -%}
+
+      {%- if tabs == 0 and request.design_mode -%}
+        <p class="ss-pslide7__hint">Add a Tab block, pick a collection and choose a photo for the large tile.</p>
+      {%- endif -%}
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.querySelector('#shopify-section-{{ section.id }} [data-ss-pslide7]');
+      if (!root) return;
+
+      var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-ss-tab]'));
+      var panels = Array.prototype.slice.call(root.querySelectorAll('[data-ss-panel]'));
+
+      function show(i) {
+        tabs.forEach(function (t, n) {
+          var on = n === i;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+        });
+        // `hidden` is toggled as a property, never as a display style, so the
+        // panel keeps whatever layout its own rules give it when it comes back.
+        panels.forEach(function (p, n) { p.hidden = n !== i; });
+        var live = panels[i];
+        if (live) gauge(live);
+      }
+
+      root.addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-ss-tab]');
+        if (tab) { show(tabs.indexOf(tab)); return; }
+
+        var pill = e.target.closest('[data-ss-pill]');
+        if (pill) {
+          var card = pill.closest('.ss-pslide7__card');
+          if (!card) return;
+          card.querySelectorAll('[data-ss-pill]').forEach(function (p) {
+            p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
+          });
+          // Liquid pre-rendered every price string, so nothing here formats
+          // money — a theme's own money formatter is not safe to call.
+          var price = card.querySelector('[data-ss-price]');
+          if (price && pill.dataset.price) price.textContent = pill.dataset.price;
+          card.querySelectorAll('a[href]').forEach(function (a) {
+            if (pill.dataset.url) a.setAttribute('href', pill.dataset.url);
+          });
+          return;
+        }
+
+        var arrow = e.target.closest('[data-ss-prev], [data-ss-next]');
+        if (!arrow) return;
+        var rail = arrow.closest('.ss-pslide7__railwrap').querySelector('[data-ss-rail]');
+        if (!rail) return;
+        var step = rail.clientWidth * 0.85;
+        rail.scrollBy({ left: arrow.hasAttribute('data-ss-next') ? step : -step, behavior: 'smooth' });
+      });
+
+      // Arrow keys move between tabs, which is what a tablist is expected to do.
+      root.addEventListener('keydown', function (e) {
+        var tab = e.target.closest('[data-ss-tab]');
+        if (!tab) return;
+        var i = tabs.indexOf(tab);
+        var next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+        if (next < 0 || next > tabs.length - 1) return;
+        e.preventDefault();
+        show(next);
+        tabs[next].focus();
+      });
+
+      function gauge(panel) {
+        var rail = panel.querySelector('[data-ss-rail]');
+        var thumb = panel.querySelector('[data-ss-thumb]');
+        var prev = panel.querySelector('[data-ss-prev]');
+        var next = panel.querySelector('[data-ss-next]');
+        if (!rail) return;
+        var span = rail.scrollWidth - rail.clientWidth;
+        if (thumb) {
+          var frac = rail.clientWidth / Math.max(rail.scrollWidth, 1);
+          thumb.style.width = Math.max(frac * 100, 12) + '%';
+          var pos = span > 0 ? rail.scrollLeft / span : 0;
+          thumb.style.transform = 'translateX(' + (pos * (100 / Math.max(frac, 0.12) - 100)) + '%)';
+        }
+        if (prev) prev.disabled = rail.scrollLeft <= 2;
+        if (next) next.disabled = rail.scrollLeft >= span - 2;
+      }
+
+      panels.forEach(function (panel) {
+        var rail = panel.querySelector('[data-ss-rail]');
+        if (!rail) return;
+        rail.addEventListener('scroll', function () { gauge(panel); }, { passive: true });
+      });
+      window.addEventListener('resize', function () {
+        panels.forEach(function (p) { if (!p.hidden) gauge(p); });
+      });
+
+      if (panels[0]) gauge(panels[0]);
+    })();
+  </script>
+{%- endif -%}
+
+
+
+{% endif %}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Product Slider 7",
+  "tag": "section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_products",
+      "label": "Show sample collection until configured",
+      "default": true,
+      "info": "A non-purchasable example of this layout. Select your collection or products to replace it automatically."
+    },
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show a heading above the tabs",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label above the heading",
+      "default": "WALL CLOCKS"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Time, beautifully designed.",
+      "info": "Bold a word to set it in your accent colour."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Supporting line",
+      "default": "Wall clocks with a character all their own."
+    },
+    {
+      "type": "select",
+      "id": "header_align",
+      "label": "Heading position",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Small label size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Supporting line size",
+      "min": 13,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "tab_size",
+      "label": "Tab text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "info": "Tabs only appear once you have more than one Tab block."
+    },
+    {
+      "type": "header",
+      "content": "The large tile"
+    },
+    {
+      "type": "range",
+      "id": "featured_width",
+      "label": "How much width the tile takes",
+      "min": 30,
+      "max": 52,
+      "step": 2,
+      "unit": "%",
+      "default": 38,
+      "info": "The product row fills whatever is left."
+    },
+    {
+      "type": "header",
+      "content": "The product row"
+    },
+    {
+      "type": "select",
+      "id": "cards_per_view",
+      "label": "Products on screen at once",
+      "default": "3",
+      "options": [
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Photo shape",
+      "default": "portrait",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Corner rounding",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star ratings",
+      "default": false,
+      "info": "Reads the rating your review app writes to the product. A product with no reviews simply shows none — nothing is invented."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_new_badge",
+      "label": "Show a New in badge",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "new_within_days",
+      "label": "Counts as new for",
+      "min": 7,
+      "max": 90,
+      "step": 1,
+      "unit": "day",
+      "default": 30,
+      "info": "Only used when the New in badge is on."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_size_pills",
+      "label": "Show size buttons on the card",
+      "default": true,
+      "info": "Picking one updates the price and links to that size. Only appears when a product has exactly one thing to choose — with two, a button could mean more than one size and the price would be a guess."
+    },
+    {
+      "type": "text",
+      "id": "pill_option",
+      "label": "Which option to show",
+      "info": "Optional. Type Size, or Colour, to force one. Leave empty and the section picks the product's only multi-value option itself."
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Product name size",
+      "min": 13,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "bg_transparent",
+      "label": "Let the page colour show through",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#EDF3F1",
+      "info": "Ignored when the page colour shows through."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1C1A17",
+      "info": "Also fills the open tab and the chosen size button. Their labels are coloured for contrast automatically."
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Supporting text",
+      "default": "#857C71"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#345E50"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Stars",
+      "default": "#B1802A"
+    },
+    {
+      "type": "color",
+      "id": "plate_color",
+      "label": "Colour behind photos",
+      "default": "#F5F2ED"
+    },
+    {
+      "type": "header",
+      "content": "Shape and spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Full width"
+        },
+        {
+          "value": "boxed",
+          "label": "Inset with rounded corners"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "section_outer_radius",
+      "label": "Outer corner rounding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 26,
+      "info": "Only used when the section is inset."
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "How wide the content runs",
+      "default": "standard",
+      "info": "Only used when the section is full width.",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Edge to edge"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tab name",
+          "info": "Falls back to the collection's own name."
+        },
+        {
+          "type": "header",
+          "content": "The large tile on the left"
+        },
+        {
+          "type": "image_picker",
+          "id": "featured_image",
+          "label": "Tile photo",
+          "info": "The editorial shot. Shows a placeholder until you set one."
+        },
+        {
+          "type": "url",
+          "id": "featured_link",
+          "label": "Where the tile goes",
+          "info": "Optional. Falls back to the collection."
+        },
+        {
+          "type": "text",
+          "id": "featured_tag",
+          "label": "Small label on the tile"
+        },
+        {
+          "type": "text",
+          "id": "featured_heading",
+          "label": "Caption on the tile",
+          "info": "Leave empty for a clean photo with nothing over it."
+        },
+        {
+          "type": "header",
+          "content": "The products on the right"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "product_list",
+          "id": "product_list",
+          "label": "Or pick the products yourself",
+          "limit": 12,
+          "info": "Overrides the collection. All your picks show, so the count below is ignored."
+        },
+        {
+          "type": "range",
+          "id": "products_count",
+          "label": "How many to show",
+          "min": 2,
+          "max": 12,
+          "step": 1,
+          "default": 6
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Product Slider 7",
+      "settings": {
+        "eyebrow": "WALL CLOCKS",
+        "heading": "Time, beautifully designed.",
+        "subheading": "Wall clocks with a character all their own.",
+        "show_rating": false,
+        "bg_color": "#EDF3F1",
+        "accent_color": "#345E50",
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "sshop_demo_images": true,
+        "sshop_demo_products": true
+      },
+      "blocks": [
+        {
+          "type": "tab",
+          "settings": {
+            "label": "The collection",
+            "featured_tag": "WALL CLOCKS",
+            "featured_heading": "Time, beautifully designed.",
+            "products_count": 6
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "label": "Best sellers",
+            "featured_tag": "WALL CLOCKS",
+            "featured_heading": "Time, beautifully designed.",
+            "products_count": 6
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "label": "New arrivals",
+            "featured_tag": "WALL CLOCKS",
+            "featured_heading": "Time, beautifully designed.",
+            "products_count": 6
+          }
+        }
+      ]
+    }
+  ],
+  "class": "sshop-section"
+}
+{% endschema %}

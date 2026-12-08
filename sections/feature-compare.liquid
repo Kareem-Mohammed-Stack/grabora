@@ -1,0 +1,247 @@
+<div class="feature-compare section-{{ section.id }}">
+  <div class="feature-compare__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2>{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    <div class="feature-compare__grid">
+      <div class="feature-compare__cell feature-compare__label feature-compare__label--head"></div>
+      <div class="feature-compare__cell feature-compare__ours feature-compare__ours--head">
+        <span class="feature-compare__brand">Grabora</span>
+      </div>
+      <div class="feature-compare__cell feature-compare__others feature-compare__others--head">
+        {{ section.settings.others_label }}
+      </div>
+
+      {%- for block in section.blocks -%}
+        <div class="feature-compare__cell feature-compare__label{% if forloop.last %} is-last{% endif %}" {{ block.shopify_attributes }}>
+          {{ block.settings.label }}
+        </div>
+        <div class="feature-compare__cell feature-compare__ours{% if forloop.last %} is-last{% endif %}">
+          {%- if block.settings.ours -%}
+            <svg viewBox="0 0 32 32" aria-label="Yes"><circle cx="16" cy="16" r="12" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M10 16.5 14 20.5 22 12" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {%- else -%}
+            <svg viewBox="0 0 32 32" aria-label="No"><path d="M11 11 21 21M21 11 11 21" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg>
+          {%- endif -%}
+        </div>
+        <div class="feature-compare__cell feature-compare__others{% if forloop.last %} is-last{% endif %}">
+          {%- if block.settings.others -%}
+            <svg viewBox="0 0 32 32" aria-label="Yes"><circle cx="16" cy="16" r="12" fill="none" stroke="#1f1d24" stroke-width="2"/><path d="M10 16.5 14 20.5 22 12" fill="none" stroke="#1f1d24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {%- else -%}
+            <svg viewBox="0 0 32 32" aria-label="No"><path d="M11 11 21 21M21 11 11 21" fill="none" stroke="#9aa3ad" stroke-width="2.2" stroke-linecap="round"/></svg>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+<style>
+  .section-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 16px {{ section.settings.padding_bottom }}px;
+    color: #1f1d24;
+  }
+
+  .section-{{ section.id }} .feature-compare__inner {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .section-{{ section.id }} h2 {
+    margin: 0 0 2.8rem;
+    text-align: center;
+    font-size: calc(var(--font-heading-scale) * 2.8rem);
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .feature-compare__grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.95fr 0.85fr;
+  }
+
+  .section-{{ section.id }} .feature-compare__cell {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+  }
+
+  .section-{{ section.id }} .feature-compare__label {
+    justify-content: flex-start;
+    padding: 12px 12px 12px 14px;
+    background: #f4f7fb;
+    color: #4b6775;
+    border-bottom: 1px solid #c7d6ea;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .section-{{ section.id }} .feature-compare__label--head {
+    background: transparent;
+    border-bottom: 0;
+    min-height: 0;
+  }
+
+  .section-{{ section.id }} .feature-compare__ours {
+    justify-content: center;
+    background: {{ section.settings.accent_color }};
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .section-{{ section.id }} .feature-compare__ours--head {
+    border-radius: 8px 8px 0 0;
+    min-height: 92px;
+    padding: 16px 8px 12px;
+    border-bottom: 0;
+  }
+
+  .section-{{ section.id }} .feature-compare__brand {
+    color: #ffffff;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .section-{{ section.id }} .feature-compare__others {
+    justify-content: center;
+    background: #f4f7fb;
+    border-bottom: 1px solid #c7d6ea;
+  }
+
+  .section-{{ section.id }} .feature-compare__others--head {
+    align-items: flex-end;
+    min-height: 92px;
+    padding: 8px 6px 14px;
+    background: transparent;
+    border-bottom: 0;
+    color: #1f1d24;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .section-{{ section.id }} .feature-compare__cell.is-last {
+    border-bottom: 0;
+  }
+
+  .section-{{ section.id }} .feature-compare__ours svg:not(.feature-compare__logo),
+  .section-{{ section.id }} .feature-compare__others svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }} h2 {
+      font-size: calc(var(--font-heading-scale) * 3.4rem);
+      line-height: 1.15;
+    }
+
+    .section-{{ section.id }} .feature-compare__label {
+      padding-left: 22px;
+      font-size: 1.4rem;
+    }
+
+    .section-{{ section.id }} .feature-compare__others--head {
+      font-size: 1.35rem;
+    }
+
+    .section-{{ section.id }} .feature-compare__brand {
+      font-size: 2rem;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Feature compare",
+  "tag": "section",
+  "class": "feature-compare-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pulse Massage And Relief In One Step"
+    },
+    {
+      "type": "text",
+      "id": "others_label",
+      "label": "Other column label",
+      "default": "Other Foot Pads"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Our column color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Feature",
+          "default": "EMS pulse massage"
+        },
+        {
+          "type": "checkbox",
+          "id": "ours",
+          "label": "Included with Grabora",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "others",
+          "label": "Included with others",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature compare"
+    }
+  ]
+}
+{% endschema %}

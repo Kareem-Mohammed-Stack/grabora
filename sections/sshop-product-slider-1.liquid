@@ -1,0 +1,2144 @@
+{% liquid
+assign sshop_demo_mode = section.settings.sshop_demo_products
+if section.settings.collection != blank
+assign sshop_demo_mode = false
+endif
+for block in section.blocks
+if block.type == 'product_item' and block.settings.product != blank
+assign sshop_demo_mode = false
+endif
+endfor
+%}
+{% if sshop_demo_mode %}
+{% comment %}
+  Product Slider 1
+  A swipeable rail of product cards with a quick-look panel. Pulls a collection,
+  or a hand-picked list of products when no collection is set.
+  Self-contained: styles, script and every icon are scoped inline. No slider
+  library — the rail is native scroll-snap, which costs nothing to load.
+{% endcomment %}
+
+{%- liquid
+  # ─── Source: a collection wins, otherwise the picked blocks.
+  assign picked = section.settings.collection
+  assign from_collection = false
+  if picked != blank and picked.products.size > 0
+    assign from_collection = true
+  endif
+
+  assign show_count = section.settings.products_to_show | default: 8
+
+  # ─── Header
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+
+  assign has_header = false
+  if eyebrow != blank or heading != blank
+    assign has_header = true
+  endif
+
+  # ─── Rail
+  # A select, never a decimal-step range: (4.2 - 2) / 0.1 is not an exact
+  # integer in Ruby floats and Shopify fails the install-time step check on it.
+  assign per_view = section.settings.cards_per_view | plus: 0
+  assign per_view_m = section.settings.cards_per_view_mobile | plus: 0
+  assign per_view_t = per_view
+  if per_view_t > 2.4
+    assign per_view_t = 2.4
+  endif
+
+  # ─── Palette
+  assign surface = section.settings.bg_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.bg_transparent
+    assign bg = 'transparent'
+  elsif section.settings.use_gradient
+    assign angle = section.settings.bg_gradient_angle | default: 180
+    assign second = section.settings.bg_gradient_color | default: '#F7F3EE'
+    assign bg = 'linear-gradient(' | append: angle | append: 'deg, ' | append: surface | append: ' 0%, ' | append: second | append: ' 100%)'
+  endif
+
+  # The sale badge is a fill the merchant picks, so its label is measured
+  # against THAT fill. color_brightness returns nil on an unset pick and would
+  # poison color_contrast, so probe before trusting it.
+  assign badge_bg = section.settings.badge_bg | default: '#8E3B2F'
+  assign badge_ink = section.settings.badge_text_color | default: '#FFFFFF'
+  assign probe = badge_bg | color_brightness
+  if probe
+    assign ink_probe = badge_ink | color_brightness
+    assign badge_c = 0
+    if ink_probe
+      assign badge_c = badge_bg | color_contrast: badge_ink
+    endif
+    if badge_c < 4.5
+      assign c_white = badge_bg | color_contrast: '#FFFFFF'
+      assign c_black = badge_bg | color_contrast: '#000000'
+      assign badge_ink = '#000000'
+      if c_white > c_black
+        assign badge_ink = '#FFFFFF'
+      endif
+    endif
+  endif
+
+  # ─── Shell
+  assign shell_max = '1400px'
+  assign container_w = section.settings.container_width | default: 'wide'
+  if container_w == 'standard'
+    assign shell_max = '1200px'
+  elsif container_w == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-pslide1 ss-pslide1--width-' | append: section.settings.section_width
+  assign root_class = root_class | append: ' ss-pslide1--fit-' | append: section.settings.image_fit
+  if section.settings.card_shadow
+    assign root_class = root_class | append: ' ss-pslide1--shadow'
+  endif
+
+  # ─── Placeholder copy for the editor before anything is picked.
+  # Fashion, so the preview reads like a real womenswear shop rather than
+  # "Product Title". The prices are plain: a FABRICATED strikethrough on a live
+  # storefront is a pricing claim nobody can honour, so the compare-at demo is
+  # gated on design mode further down.
+  assign demo_names = 'Silk Slip Dress,Linen Wrap Dress,Ribbed Knit Midi,Pleated Tea Dress,Boxy Cropped Blazer,Satin Midi Skirt' | split: ','
+  assign demo_vendors = 'Atelier Rive,Atelier Rive,Maison Lente,Atelier Rive,Maison Lente,Atelier Rive' | split: ','
+  assign demo_prices = '$248.00,$186.00,$154.00,$212.00,$268.00,$168.00' | split: ','
+  assign demo_was = '$310.00,~,~,~,$320.00,~' | split: ','
+-%}
+
+{%- capture ic_prev -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>{%- endcapture -%}
+{%- capture ic_next -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>{%- endcapture -%}
+{%- capture ic_look -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>{%- endcapture -%}
+{%- capture ic_close -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>{%- endcapture -%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-pslide1 {
+    --ssp1-bg: {{ bg }};
+    --ssp1-surface: {{ surface }};
+    --ssp1-ink: {{ section.settings.text_color | default: '#1A1714' }};
+    --ssp1-muted: {{ section.settings.muted_color | default: '#8A8078' }};
+    --ssp1-accent: {{ section.settings.accent_color | default: '#8E3B2F' }};
+    --ssp1-card-bg: {{ section.settings.card_bg | default: '#FFFFFF' }};
+    --ssp1-media-bg: {{ section.settings.media_bg | default: '#F2EEE8' }};
+    --ssp1-badge-bg: {{ badge_bg }};
+    --ssp1-badge-ink: {{ badge_ink }};
+    --ssp1-arrow-bg: {{ section.settings.arrow_bg | default: '#FFFFFF' }};
+    --ssp1-arrow-ink: {{ section.settings.arrow_color | default: '#1A1714' }};
+
+    --ssp1-shell: {{ shell_max }};
+    --ssp1-cpv: {{ per_view }};
+    --ssp1-cpv-t: {{ per_view_t }};
+    --ssp1-cpv-m: {{ per_view_m }};
+    --ssp1-gap: {{ section.settings.card_gap | default: 20 }}px;
+    --ssp1-radius: {{ section.settings.card_radius | default: 10 }}px;
+    --ssp1-ratio: {{ section.settings.image_ratio | default: '3 / 4' }};
+    --ssp1-head-size: {{ section.settings.heading_size | default: 46 }}px;
+    --ssp1-title-size: {{ section.settings.title_size | default: 15 }}px;
+    --ssp1-price-size: {{ section.settings.price_size | default: 15 }}px;
+    --ssp1-arrow-size: {{ section.settings.arrow_size | default: 44 }}px;
+
+    background: var(--ssp1-bg);
+    color: var(--ssp1-ink);
+    padding-block: {{ section.settings.padding_top | default: 72 }}px {{ section.settings.padding_bottom | default: 76 }}px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1--width-boxed {
+    margin-inline: {{ section.settings.section_margin | default: 20 }}px;
+    border-radius: {{ section.settings.section_outer_radius | default: 0 }}px;
+    overflow: hidden;
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-pslide1 {
+      --ssp1-head-size: {{ section.settings.heading_size_mobile | default: 30 }}px;
+      --ssp1-cpv: var(--ssp1-cpv-m);
+    }
+  }
+  @media (min-width: 750px) and (max-width: 1023px) {
+    #shopify-section-{{ section.id }} .ss-pslide1 { --ssp1-cpv: var(--ssp1-cpv-t); }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__shell {
+    max-width: var(--ssp1-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.padding_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+
+  /* ── Header ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin: 0 0 32px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__eyebrow {
+    margin: 0 0 10px; font-size: 12px; letter-spacing: .2em;
+    text-transform: uppercase; font-weight: 600; color: var(--ssp1-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__heading {
+    margin: 0; max-width: 18ch;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 400 }};
+    font-size: var(--ssp1-head-size); line-height: 1.08;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__heading em,
+  #shopify-section-{{ section.id }} .ss-pslide1__heading strong {
+    color: var(--ssp1-accent); font-weight: inherit; font-style: italic;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrows { display: flex; gap: 8px; flex: 0 0 auto; }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow {
+    width: var(--ssp1-arrow-size); height: var(--ssp1-arrow-size);
+    padding: 0; cursor: pointer; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ssp1-arrow-bg); color: var(--ssp1-arrow-ink);
+    border: 1px solid {{ section.settings.arrow_color | default: '#1A1714' | color_modify: 'alpha', 0.2 }};
+    transition: background .25s ease, color .25s ease, opacity .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow:not([disabled]):hover {
+    background: var(--ssp1-arrow-ink); color: var(--ssp1-arrow-bg);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow[disabled] { opacity: .32; cursor: default; }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow svg { width: 16px; height: 16px; }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-pslide1__arrows { display: none; }
+    #shopify-section-{{ section.id }} .ss-pslide1__header { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* ── Rail ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__rail {
+    display: flex; gap: var(--ssp1-gap);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding-block: 4px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card {
+    flex: 0 0 calc((100% - (var(--ssp1-cpv) - 1) * var(--ssp1-gap)) / var(--ssp1-cpv));
+    scroll-snap-align: start; min-width: 0;
+    display: flex; flex-direction: column;
+    background: var(--ssp1-card-bg);
+    border-radius: var(--ssp1-radius); overflow: hidden;
+    transition: box-shadow .35s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1--shadow .ss-pslide1__card:hover {
+    box-shadow: 0 18px 40px -22px rgba(26,23,20,.34);
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__media {
+    position: relative; overflow: hidden;
+    aspect-ratio: var(--ssp1-ratio);
+    background: var(--ssp1-media-bg);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    transition: transform .6s cubic-bezier(.25,1,.5,1), opacity .4s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1--fit-cover .ss-pslide1__img { object-fit: cover; }
+  #shopify-section-{{ section.id }} .ss-pslide1--fit-contain .ss-pslide1__img { object-fit: contain; padding: 8%; box-sizing: border-box; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__img--main { transform: scale(1.04); }
+  #shopify-section-{{ section.id }} .ss-pslide1__img--alt { opacity: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__img--alt { opacity: 1; }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__badge {
+    position: absolute; top: 14px; left: 14px; z-index: 4;
+    padding: 5px 10px; border-radius: 5px; line-height: 1;
+    background: var(--ssp1-badge-bg); color: var(--ssp1-badge-ink);
+    font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__badge--out { background: var(--ssp1-muted); color: #fff; }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__look {
+    position: absolute; top: 14px; right: 14px; z-index: 5;
+    width: 40px; height: 40px; padding: 0; cursor: pointer;
+    border: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: #1A1714;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.25,1,.5,1);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__look svg { width: 17px; height: 17px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__look,
+  #shopify-section-{{ section.id }} .ss-pslide1__card:focus-within .ss-pslide1__look { opacity: 1; transform: none; }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__add {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5;
+    padding: 13px 18px; cursor: pointer; border: 0; border-radius: 999px;
+    background: #fff; color: #1A1714; text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.25,1,.5,1), background .2s ease, color .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__add,
+  #shopify-section-{{ section.id }} .ss-pslide1__card:focus-within .ss-pslide1__add { opacity: 1; transform: none; }
+  #shopify-section-{{ section.id }} .ss-pslide1__add:not([disabled]):hover { background: var(--ssp1-ink); color: var(--ssp1-card-bg); }
+  #shopify-section-{{ section.id }} .ss-pslide1__add[disabled] { cursor: default; opacity: .7; }
+  #shopify-section-{{ section.id }} .ss-pslide1__add.is-added { background: #1E7A46; color: #fff; }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-pslide1__add,
+    #shopify-section-{{ section.id }} .ss-pslide1__look { opacity: 1; transform: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 4px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__vendor {
+    margin: 0; font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+    font-weight: 500; color: var(--ssp1-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__title {
+    margin: 0; font-size: var(--ssp1-title-size); font-weight: 500; line-height: 1.35;
+    color: var(--ssp1-ink); text-decoration: none; overflow-wrap: anywhere;
+  }
+  #shopify-section-{{ section.id }} a.ss-pslide1__title:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__price {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    margin: 4px 0 0; font-size: var(--ssp1-price-size);
+    font-variant-numeric: tabular-nums;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__now { font-weight: 600; }
+  #shopify-section-{{ section.id }} .ss-pslide1__was { font-size: .88em; color: var(--ssp1-muted); text-decoration: line-through; }
+  #shopify-section-{{ section.id }} .ss-pslide1__from { font-size: .84em; color: var(--ssp1-muted); }
+
+  /* ── Progress ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__track {
+    height: 2px; margin-top: 28px; border-radius: 2px; overflow: hidden;
+    background: {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.13 }};
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__thumb {
+    display: block; height: 100%; width: 30%; border-radius: 2px;
+    background: var(--ssp1-ink);
+    transition: width .2s ease, transform .2s ease;
+  }
+
+  /* ── Quick look ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__modal {
+    position: fixed; inset: 0; z-index: 9999;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__modal.is-open { display: flex; }
+  #shopify-section-{{ section.id }} .ss-pslide1__veil {
+    position: absolute; inset: 0;
+    background: rgba(20,16,12,.5); backdrop-filter: blur(4px);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 820px; max-height: 90vh; overflow: auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--ssp1-card-bg); color: var(--ssp1-ink);
+    border-radius: 14px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-media { background: var(--ssp1-media-bg); position: relative; }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-body {
+    padding: clamp(24px, 3vw, 38px); display: flex; flex-direction: column; gap: 12px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-vendor {
+    margin: 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ssp1-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-title {
+    margin: 0;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-size: clamp(22px, 2.4vw, 30px); font-weight: 400; line-height: 1.15;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-price {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    font-size: 22px; font-weight: 600;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-price s { font-size: 15px; font-weight: 400; color: var(--ssp1-muted); }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-note { margin: 0; font-size: 12px; color: var(--ssp1-muted); }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-stock {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dot { width: 8px; height: 8px; border-radius: 50%; background: #2D8A4E; }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-desc {
+    margin: 0; font-size: 14px; line-height: 1.6; color: var(--ssp1-muted);
+    max-height: 140px; overflow: auto;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty-row { display: flex; gap: 12px; align-items: stretch; margin-top: 4px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty {
+    display: flex; align-items: center; flex: 0 0 auto;
+    border: 1px solid {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.2 }};
+    border-radius: 999px; overflow: hidden;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty button {
+    width: 38px; height: 44px; border: 0; background: transparent; cursor: pointer;
+    font-size: 17px; color: inherit;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty input {
+    width: 40px; text-align: center; border: 0; background: transparent;
+    font: inherit; font-size: 14px; font-weight: 500;
+    -moz-appearance: textfield;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty input::-webkit-outer-spin-button,
+  #shopify-section-{{ section.id }} .ss-pslide1__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide1__bag {
+    flex: 1 1 auto; padding: 14px 22px; cursor: pointer; border-radius: 999px;
+    background: transparent; color: inherit;
+    border: 1px solid {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.24 }};
+    font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    transition: background .2s ease, color .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__bag:not([disabled]):hover { background: var(--ssp1-ink); color: var(--ssp1-card-bg); }
+  #shopify-section-{{ section.id }} .ss-pslide1__bag.is-added { background: #1E7A46; border-color: #1E7A46; color: #fff; }
+  #shopify-section-{{ section.id }} .ss-pslide1__buy {
+    display: block; text-align: center; text-decoration: none;
+    padding: 16px; border-radius: 999px;
+    background: var(--ssp1-ink); color: var(--ssp1-card-bg);
+    font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__details {
+    display: block; text-align: center; margin-top: 2px;
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ssp1-muted); text-decoration: underline; text-underline-offset: 3px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__close {
+    position: absolute; top: 14px; right: 14px; z-index: 3;
+    width: 36px; height: 36px; padding: 0; cursor: pointer; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: #1A1714;
+    border: 1px solid rgba(0,0,0,.1);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__close svg { width: 16px; height: 16px; }
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .ss-pslide1__dialog { grid-template-columns: 1fr; }
+    #shopify-section-{{ section.id }} .ss-pslide1__dialog-media { aspect-ratio: 4 / 3; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__hint {
+    margin: 0; padding: 26px; text-align: center;
+    border: 1px dashed {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.26 }};
+    border-radius: 12px; font-size: 14px; color: var(--ssp1-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .ss-pslide1 *,
+    #shopify-section-{{ section.id }} .ss-pslide1 *::before { transition: none !important; }
+    #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__img--main { transform: none; }
+  }
+
+  /* The photo sends you to the product. It is a link laid over the image
+     rather than one wrapped around it, because the images are absolutely
+     positioned and an anchor around them would collapse to nothing. z-index 1
+     keeps it under the badge, the quick look and the add button. */
+  #shopify-section-{{ section.id }} .ss-pslide1__imglink{ position: absolute; inset: 0; z-index: 1; }
+
+{%- endstyle -%}
+<div data-sshop-demo inert aria-label="Sample collection" style="overflow-x:clip;width:100%"><div class="ss-pslide1 ss-pslide1--width-page ss-pslide1--fit-contain ss-pslide1--shadow" data-ss-pslide1>
+  <div class="ss-pslide1__shell"><div class="ss-pslide1__header">
+        <div><p class="ss-pslide1__eyebrow">{{ section.settings.eyebrow | escape }}</p><h2 class="ss-pslide1__heading">{{ section.settings.heading }}</h2></div>
+        <div class="ss-pslide1__arrows">
+          <button class="ss-pslide1__arrow" type="button" data-ss-prev aria-label="Previous products" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <button class="ss-pslide1__arrow" type="button" data-ss-next aria-label="Next products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button>
+        </div>
+      </div><div class="ss-pslide1__rail" data-ss-rail><article class="ss-pslide1__card"
+            data-ss-card
+            data-title="Chrome Bottle · 1L"
+            data-vendor="frank green North America"
+            data-url="/products/item-1"
+            data-image="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-1-1-79c7021aef9b.jpg"
+            data-price="$52.95"
+            data-was=""
+            data-off="0"
+            data-desc="A considered addition to your everyday."
+            data-available="true"
+           
+            data-one-variant="true">
+            <div class="ss-pslide1__media"><a class="ss-pslide1__imglink" aria-disabled="true" tabindex="-1" aria-hidden="true"></a><img class="ss-pslide1__img ss-pslide1__img--main"
+                  src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-1-1-79c7021aef9b.jpg"
+                  srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-1-1-79c7021aef9b.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-1-1-79c7021aef9b.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-1-1-79c7021aef9b.jpg 1000w"
+                  sizes="(max-width: 749px) 78vw, 25vw"
+                  alt="Chrome Bottle · 1L"
+                  width="2400" height="3000"
+                  loading="eager"><img class="ss-pslide1__img ss-pslide1__img--alt"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-1-1-79c7021aef9b.jpg"
+                    alt="" aria-hidden="true"
+                    width="2400" height="3000" loading="lazy"><button class="ss-pslide1__look" type="button" data-ss-look aria-label="Quick look at Chrome Bottle · 1L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="ss-pslide1__add" type="button" data-ss-add
+                    data-added="Added">Add to bag</button></div>
+            <div class="ss-pslide1__body"><p class="ss-pslide1__vendor">frank green North America</p><a class="ss-pslide1__title" aria-disabled="true">Chrome Bottle · 1L</a>
+              <p class="ss-pslide1__price"><span class="ss-pslide1__now">$52.95</span></p>
+            </div>
+          </article><article class="ss-pslide1__card"
+            data-ss-card
+            data-title="Flip Straw Bottle · 1L"
+            data-vendor="frank green"
+            data-url="/products/item-2"
+            data-image="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-2-1-dfed2b3afcdc.jpg"
+            data-price="$44.95"
+            data-was=""
+            data-off="0"
+            data-desc="A considered addition to your everyday."
+            data-available="true"
+           
+            data-one-variant="true">
+            <div class="ss-pslide1__media"><a class="ss-pslide1__imglink" aria-disabled="true" tabindex="-1" aria-hidden="true"></a><img class="ss-pslide1__img ss-pslide1__img--main"
+                  src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-2-1-dfed2b3afcdc.jpg"
+                  srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-2-1-dfed2b3afcdc.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-2-1-dfed2b3afcdc.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-2-1-dfed2b3afcdc.jpg 1000w"
+                  sizes="(max-width: 749px) 78vw, 25vw"
+                  alt="Flip Straw Bottle · 1L"
+                  width="2400" height="3000"
+                  loading="eager"><img class="ss-pslide1__img ss-pslide1__img--alt"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-2-1-dfed2b3afcdc.jpg"
+                    alt="" aria-hidden="true"
+                    width="2400" height="3000" loading="lazy"><button class="ss-pslide1__look" type="button" data-ss-look aria-label="Quick look at Flip Straw Bottle · 1L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="ss-pslide1__add" type="button" data-ss-add
+                    data-added="Added">Add to bag</button></div>
+            <div class="ss-pslide1__body"><p class="ss-pslide1__vendor">frank green</p><a class="ss-pslide1__title" aria-disabled="true">Flip Straw Bottle · 1L</a>
+              <p class="ss-pslide1__price"><span class="ss-pslide1__now">$44.95</span></p>
+            </div>
+          </article><article class="ss-pslide1__card"
+            data-ss-card
+            data-title="Straw Bottle · 595ml"
+            data-vendor="frank green"
+            data-url="/products/item-3"
+            data-image="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-3-1-2397fe87063a.jpg"
+            data-price="$39.95"
+            data-was=""
+            data-off="0"
+            data-desc="A considered addition to your everyday."
+            data-available="true"
+           
+            data-one-variant="true">
+            <div class="ss-pslide1__media"><a class="ss-pslide1__imglink" aria-disabled="true" tabindex="-1" aria-hidden="true"></a><img class="ss-pslide1__img ss-pslide1__img--main"
+                  src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-3-1-2397fe87063a.jpg"
+                  srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-3-1-2397fe87063a.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-3-1-2397fe87063a.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-3-1-2397fe87063a.jpg 1000w"
+                  sizes="(max-width: 749px) 78vw, 25vw"
+                  alt="Straw Bottle · 595ml"
+                  width="2400" height="3000"
+                  loading="eager"><img class="ss-pslide1__img ss-pslide1__img--alt"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-3-1-2397fe87063a.jpg"
+                    alt="" aria-hidden="true"
+                    width="2400" height="3000" loading="lazy"><button class="ss-pslide1__look" type="button" data-ss-look aria-label="Quick look at Straw Bottle · 595ml"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="ss-pslide1__add" type="button" data-ss-add
+                    data-added="Added">Add to bag</button></div>
+            <div class="ss-pslide1__body"><p class="ss-pslide1__vendor">frank green</p><a class="ss-pslide1__title" aria-disabled="true">Straw Bottle · 595ml</a>
+              <p class="ss-pslide1__price"><span class="ss-pslide1__now">$39.95</span></p>
+            </div>
+          </article><article class="ss-pslide1__card"
+            data-ss-card
+            data-title="Grip Lid Bottle · 1L"
+            data-vendor="frank green"
+            data-url="/products/item-4"
+            data-image="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-4-1-36c9d7950965.jpg"
+            data-price="$44.95"
+            data-was=""
+            data-off="0"
+            data-desc="A considered addition to your everyday."
+            data-available="true"
+           
+            data-one-variant="true">
+            <div class="ss-pslide1__media"><a class="ss-pslide1__imglink" aria-disabled="true" tabindex="-1" aria-hidden="true"></a><img class="ss-pslide1__img ss-pslide1__img--main"
+                  src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-4-1-36c9d7950965.jpg"
+                  srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-4-1-36c9d7950965.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-4-1-36c9d7950965.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-4-1-36c9d7950965.jpg 1000w"
+                  sizes="(max-width: 749px) 78vw, 25vw"
+                  alt="Grip Lid Bottle · 1L"
+                  width="2400" height="3000"
+                  loading="eager"><img class="ss-pslide1__img ss-pslide1__img--alt"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bottles-4-1-36c9d7950965.jpg"
+                    alt="" aria-hidden="true"
+                    width="2400" height="3000" loading="lazy"><button class="ss-pslide1__look" type="button" data-ss-look aria-label="Quick look at Grip Lid Bottle · 1L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="ss-pslide1__add" type="button" data-ss-add
+                    data-added="Added">Add to bag</button></div>
+            <div class="ss-pslide1__body"><p class="ss-pslide1__vendor">frank green</p><a class="ss-pslide1__title" aria-disabled="true">Grip Lid Bottle · 1L</a>
+              <p class="ss-pslide1__price"><span class="ss-pslide1__now">$44.95</span></p>
+            </div>
+          </article></div><div class="ss-pslide1__track" aria-hidden="true"><span class="ss-pslide1__thumb" data-ss-thumb></span></div></div><div class="ss-pslide1__modal" data-ss-modal role="dialog" aria-modal="true" aria-label="Product quick look">
+      <div class="ss-pslide1__veil" data-ss-close></div>
+      <div class="ss-pslide1__dialog">
+        <button class="ss-pslide1__close" type="button" data-ss-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <div class="ss-pslide1__dialog-media"><img data-ss-m-img src="" alt="" width="600" height="700"></div>
+        <div class="ss-pslide1__dialog-body">
+          <p class="ss-pslide1__dialog-vendor" data-ss-m-vendor></p>
+          <h3 class="ss-pslide1__dialog-title" data-ss-m-title></h3>
+          <div class="ss-pslide1__dialog-price">
+            <span data-ss-m-price></span><s data-ss-m-was></s>
+          </div>
+          <p class="ss-pslide1__dialog-note">Shipping calculated at checkout.</p>
+          <div class="ss-pslide1__dialog-stock">
+            <span class="ss-pslide1__dot" data-ss-m-dot></span><span data-ss-m-stock></span>
+          </div>
+          <p class="ss-pslide1__dialog-desc" data-ss-m-desc></p>
+          <div class="ss-pslide1__qty-row">
+            <div class="ss-pslide1__qty">
+              <button type="button" data-ss-minus aria-label="Decrease quantity">&minus;</button>
+              <input type="number" value="1" min="1" max="99" data-ss-qty aria-label="Quantity">
+              <button type="button" data-ss-plus aria-label="Increase quantity">+</button>
+            </div>
+            <button class="ss-pslide1__bag" type="button" data-ss-bag>Add to bag</button>
+          </div>
+          <a class="ss-pslide1__buy" aria-disabled="true" data-ss-buy>Buy it now</a>
+          <a class="ss-pslide1__details" aria-disabled="true" data-ss-details>View full details</a>
+        </div>
+      </div>
+    </div></div>
+</div>
+{% if request.design_mode %}<p style="padding:12px;text-align:center;font:13px sans-serif">Sample collection — select your products or collection in this section’s settings.</p>{% endif %}
+{% else %}
+{% comment %}
+  Product Slider 1
+  A swipeable rail of product cards with a quick-look panel. Pulls a collection,
+  or a hand-picked list of products when no collection is set.
+  Self-contained: styles, script and every icon are scoped inline. No slider
+  library — the rail is native scroll-snap, which costs nothing to load.
+{% endcomment %}
+
+{%- liquid
+  # ─── Source: a collection wins, otherwise the picked blocks.
+  assign picked = section.settings.collection
+  assign from_collection = false
+  if picked != blank and picked.products.size > 0
+    assign from_collection = true
+  endif
+
+  assign show_count = section.settings.products_to_show | default: 8
+
+  # ─── Header
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+
+  assign has_header = false
+  if eyebrow != blank or heading != blank
+    assign has_header = true
+  endif
+
+  # ─── Rail
+  # A select, never a decimal-step range: (4.2 - 2) / 0.1 is not an exact
+  # integer in Ruby floats and Shopify fails the install-time step check on it.
+  assign per_view = section.settings.cards_per_view | plus: 0
+  assign per_view_m = section.settings.cards_per_view_mobile | plus: 0
+  assign per_view_t = per_view
+  if per_view_t > 2.4
+    assign per_view_t = 2.4
+  endif
+
+  # ─── Palette
+  assign surface = section.settings.bg_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.bg_transparent
+    assign bg = 'transparent'
+  elsif section.settings.use_gradient
+    assign angle = section.settings.bg_gradient_angle | default: 180
+    assign second = section.settings.bg_gradient_color | default: '#F7F3EE'
+    assign bg = 'linear-gradient(' | append: angle | append: 'deg, ' | append: surface | append: ' 0%, ' | append: second | append: ' 100%)'
+  endif
+
+  # The sale badge is a fill the merchant picks, so its label is measured
+  # against THAT fill. color_brightness returns nil on an unset pick and would
+  # poison color_contrast, so probe before trusting it.
+  assign badge_bg = section.settings.badge_bg | default: '#8E3B2F'
+  assign badge_ink = section.settings.badge_text_color | default: '#FFFFFF'
+  assign probe = badge_bg | color_brightness
+  if probe
+    assign ink_probe = badge_ink | color_brightness
+    assign badge_c = 0
+    if ink_probe
+      assign badge_c = badge_bg | color_contrast: badge_ink
+    endif
+    if badge_c < 4.5
+      assign c_white = badge_bg | color_contrast: '#FFFFFF'
+      assign c_black = badge_bg | color_contrast: '#000000'
+      assign badge_ink = '#000000'
+      if c_white > c_black
+        assign badge_ink = '#FFFFFF'
+      endif
+    endif
+  endif
+
+  # ─── Shell
+  assign shell_max = '1400px'
+  assign container_w = section.settings.container_width | default: 'wide'
+  if container_w == 'standard'
+    assign shell_max = '1200px'
+  elsif container_w == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-pslide1 ss-pslide1--width-' | append: section.settings.section_width
+  assign root_class = root_class | append: ' ss-pslide1--fit-' | append: section.settings.image_fit
+  if section.settings.card_shadow
+    assign root_class = root_class | append: ' ss-pslide1--shadow'
+  endif
+
+  # ─── Placeholder copy for the editor before anything is picked.
+  # Fashion, so the preview reads like a real womenswear shop rather than
+  # "Product Title". The prices are plain: a FABRICATED strikethrough on a live
+  # storefront is a pricing claim nobody can honour, so the compare-at demo is
+  # gated on design mode further down.
+  assign demo_names = 'Silk Slip Dress,Linen Wrap Dress,Ribbed Knit Midi,Pleated Tea Dress,Boxy Cropped Blazer,Satin Midi Skirt' | split: ','
+  assign demo_vendors = 'Atelier Rive,Atelier Rive,Maison Lente,Atelier Rive,Maison Lente,Atelier Rive' | split: ','
+  assign demo_prices = '$248.00,$186.00,$154.00,$212.00,$268.00,$168.00' | split: ','
+  assign demo_was = '$310.00,~,~,~,$320.00,~' | split: ','
+-%}
+
+{%- capture ic_prev -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>{%- endcapture -%}
+{%- capture ic_next -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>{%- endcapture -%}
+{%- capture ic_look -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>{%- endcapture -%}
+{%- capture ic_close -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>{%- endcapture -%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-pslide1 {
+    --ssp1-bg: {{ bg }};
+    --ssp1-surface: {{ surface }};
+    --ssp1-ink: {{ section.settings.text_color | default: '#1A1714' }};
+    --ssp1-muted: {{ section.settings.muted_color | default: '#8A8078' }};
+    --ssp1-accent: {{ section.settings.accent_color | default: '#8E3B2F' }};
+    --ssp1-card-bg: {{ section.settings.card_bg | default: '#FFFFFF' }};
+    --ssp1-media-bg: {{ section.settings.media_bg | default: '#F2EEE8' }};
+    --ssp1-badge-bg: {{ badge_bg }};
+    --ssp1-badge-ink: {{ badge_ink }};
+    --ssp1-arrow-bg: {{ section.settings.arrow_bg | default: '#FFFFFF' }};
+    --ssp1-arrow-ink: {{ section.settings.arrow_color | default: '#1A1714' }};
+
+    --ssp1-shell: {{ shell_max }};
+    --ssp1-cpv: {{ per_view }};
+    --ssp1-cpv-t: {{ per_view_t }};
+    --ssp1-cpv-m: {{ per_view_m }};
+    --ssp1-gap: {{ section.settings.card_gap | default: 20 }}px;
+    --ssp1-radius: {{ section.settings.card_radius | default: 10 }}px;
+    --ssp1-ratio: {{ section.settings.image_ratio | default: '3 / 4' }};
+    --ssp1-head-size: {{ section.settings.heading_size | default: 46 }}px;
+    --ssp1-title-size: {{ section.settings.title_size | default: 15 }}px;
+    --ssp1-price-size: {{ section.settings.price_size | default: 15 }}px;
+    --ssp1-arrow-size: {{ section.settings.arrow_size | default: 44 }}px;
+
+    background: var(--ssp1-bg);
+    color: var(--ssp1-ink);
+    padding-block: {{ section.settings.padding_top | default: 72 }}px {{ section.settings.padding_bottom | default: 76 }}px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1--width-boxed {
+    margin-inline: {{ section.settings.section_margin | default: 20 }}px;
+    border-radius: {{ section.settings.section_outer_radius | default: 0 }}px;
+    overflow: hidden;
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-pslide1 {
+      --ssp1-head-size: {{ section.settings.heading_size_mobile | default: 30 }}px;
+      --ssp1-cpv: var(--ssp1-cpv-m);
+    }
+  }
+  @media (min-width: 750px) and (max-width: 1023px) {
+    #shopify-section-{{ section.id }} .ss-pslide1 { --ssp1-cpv: var(--ssp1-cpv-t); }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__shell {
+    max-width: var(--ssp1-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.padding_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+
+  /* ── Header ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin: 0 0 32px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__eyebrow {
+    margin: 0 0 10px; font-size: 12px; letter-spacing: .2em;
+    text-transform: uppercase; font-weight: 600; color: var(--ssp1-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__heading {
+    margin: 0; max-width: 18ch;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 400 }};
+    font-size: var(--ssp1-head-size); line-height: 1.08;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__heading em,
+  #shopify-section-{{ section.id }} .ss-pslide1__heading strong {
+    color: var(--ssp1-accent); font-weight: inherit; font-style: italic;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrows { display: flex; gap: 8px; flex: 0 0 auto; }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow {
+    width: var(--ssp1-arrow-size); height: var(--ssp1-arrow-size);
+    padding: 0; cursor: pointer; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ssp1-arrow-bg); color: var(--ssp1-arrow-ink);
+    border: 1px solid {{ section.settings.arrow_color | default: '#1A1714' | color_modify: 'alpha', 0.2 }};
+    transition: background .25s ease, color .25s ease, opacity .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow:not([disabled]):hover {
+    background: var(--ssp1-arrow-ink); color: var(--ssp1-arrow-bg);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow[disabled] { opacity: .32; cursor: default; }
+  #shopify-section-{{ section.id }} .ss-pslide1__arrow svg { width: 16px; height: 16px; }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-pslide1__arrows { display: none; }
+    #shopify-section-{{ section.id }} .ss-pslide1__header { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* ── Rail ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__rail {
+    display: flex; gap: var(--ssp1-gap);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding-block: 4px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card {
+    flex: 0 0 calc((100% - (var(--ssp1-cpv) - 1) * var(--ssp1-gap)) / var(--ssp1-cpv));
+    scroll-snap-align: start; min-width: 0;
+    display: flex; flex-direction: column;
+    background: var(--ssp1-card-bg);
+    border-radius: var(--ssp1-radius); overflow: hidden;
+    transition: box-shadow .35s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1--shadow .ss-pslide1__card:hover {
+    box-shadow: 0 18px 40px -22px rgba(26,23,20,.34);
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__media {
+    position: relative; overflow: hidden;
+    aspect-ratio: var(--ssp1-ratio);
+    background: var(--ssp1-media-bg);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    transition: transform .6s cubic-bezier(.25,1,.5,1), opacity .4s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1--fit-cover .ss-pslide1__img { object-fit: cover; }
+  #shopify-section-{{ section.id }} .ss-pslide1--fit-contain .ss-pslide1__img { object-fit: contain; padding: 8%; box-sizing: border-box; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__img--main { transform: scale(1.04); }
+  #shopify-section-{{ section.id }} .ss-pslide1__img--alt { opacity: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__img--alt { opacity: 1; }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__badge {
+    position: absolute; top: 14px; left: 14px; z-index: 4;
+    padding: 5px 10px; border-radius: 5px; line-height: 1;
+    background: var(--ssp1-badge-bg); color: var(--ssp1-badge-ink);
+    font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__badge--out { background: var(--ssp1-muted); color: #fff; }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__look {
+    position: absolute; top: 14px; right: 14px; z-index: 5;
+    width: 40px; height: 40px; padding: 0; cursor: pointer;
+    border: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: #1A1714;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.25,1,.5,1);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__look svg { width: 17px; height: 17px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__look,
+  #shopify-section-{{ section.id }} .ss-pslide1__card:focus-within .ss-pslide1__look { opacity: 1; transform: none; }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__add {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5;
+    padding: 13px 18px; cursor: pointer; border: 0; border-radius: 999px;
+    background: #fff; color: #1A1714; text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.25,1,.5,1), background .2s ease, color .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__add,
+  #shopify-section-{{ section.id }} .ss-pslide1__card:focus-within .ss-pslide1__add { opacity: 1; transform: none; }
+  #shopify-section-{{ section.id }} .ss-pslide1__add:not([disabled]):hover { background: var(--ssp1-ink); color: var(--ssp1-card-bg); }
+  #shopify-section-{{ section.id }} .ss-pslide1__add[disabled] { cursor: default; opacity: .7; }
+  #shopify-section-{{ section.id }} .ss-pslide1__add.is-added { background: #1E7A46; color: #fff; }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-pslide1__add,
+    #shopify-section-{{ section.id }} .ss-pslide1__look { opacity: 1; transform: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 4px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__vendor {
+    margin: 0; font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+    font-weight: 500; color: var(--ssp1-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__title {
+    margin: 0; font-size: var(--ssp1-title-size); font-weight: 500; line-height: 1.35;
+    color: var(--ssp1-ink); text-decoration: none; overflow-wrap: anywhere;
+  }
+  #shopify-section-{{ section.id }} a.ss-pslide1__title:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__price {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    margin: 4px 0 0; font-size: var(--ssp1-price-size);
+    font-variant-numeric: tabular-nums;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__now { font-weight: 600; }
+  #shopify-section-{{ section.id }} .ss-pslide1__was { font-size: .88em; color: var(--ssp1-muted); text-decoration: line-through; }
+  #shopify-section-{{ section.id }} .ss-pslide1__from { font-size: .84em; color: var(--ssp1-muted); }
+
+  /* ── Progress ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__track {
+    height: 2px; margin-top: 28px; border-radius: 2px; overflow: hidden;
+    background: {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.13 }};
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__thumb {
+    display: block; height: 100%; width: 30%; border-radius: 2px;
+    background: var(--ssp1-ink);
+    transition: width .2s ease, transform .2s ease;
+  }
+
+  /* ── Quick look ── */
+  #shopify-section-{{ section.id }} .ss-pslide1__modal {
+    position: fixed; inset: 0; z-index: 9999;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__modal.is-open { display: flex; }
+  #shopify-section-{{ section.id }} .ss-pslide1__veil {
+    position: absolute; inset: 0;
+    background: rgba(20,16,12,.5); backdrop-filter: blur(4px);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 820px; max-height: 90vh; overflow: auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--ssp1-card-bg); color: var(--ssp1-ink);
+    border-radius: 14px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-media { background: var(--ssp1-media-bg); position: relative; }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-body {
+    padding: clamp(24px, 3vw, 38px); display: flex; flex-direction: column; gap: 12px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-vendor {
+    margin: 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ssp1-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-title {
+    margin: 0;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-size: clamp(22px, 2.4vw, 30px); font-weight: 400; line-height: 1.15;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-price {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    font-size: 22px; font-weight: 600;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-price s { font-size: 15px; font-weight: 400; color: var(--ssp1-muted); }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-note { margin: 0; font-size: 12px; color: var(--ssp1-muted); }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-stock {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__dot { width: 8px; height: 8px; border-radius: 50%; background: #2D8A4E; }
+  #shopify-section-{{ section.id }} .ss-pslide1__dialog-desc {
+    margin: 0; font-size: 14px; line-height: 1.6; color: var(--ssp1-muted);
+    max-height: 140px; overflow: auto;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty-row { display: flex; gap: 12px; align-items: stretch; margin-top: 4px; }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty {
+    display: flex; align-items: center; flex: 0 0 auto;
+    border: 1px solid {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.2 }};
+    border-radius: 999px; overflow: hidden;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty button {
+    width: 38px; height: 44px; border: 0; background: transparent; cursor: pointer;
+    font-size: 17px; color: inherit;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty input {
+    width: 40px; text-align: center; border: 0; background: transparent;
+    font: inherit; font-size: 14px; font-weight: 500;
+    -moz-appearance: textfield;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__qty input::-webkit-outer-spin-button,
+  #shopify-section-{{ section.id }} .ss-pslide1__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #shopify-section-{{ section.id }} .ss-pslide1__bag {
+    flex: 1 1 auto; padding: 14px 22px; cursor: pointer; border-radius: 999px;
+    background: transparent; color: inherit;
+    border: 1px solid {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.24 }};
+    font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    transition: background .2s ease, color .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__bag:not([disabled]):hover { background: var(--ssp1-ink); color: var(--ssp1-card-bg); }
+  #shopify-section-{{ section.id }} .ss-pslide1__bag.is-added { background: #1E7A46; border-color: #1E7A46; color: #fff; }
+  #shopify-section-{{ section.id }} .ss-pslide1__buy {
+    display: block; text-align: center; text-decoration: none;
+    padding: 16px; border-radius: 999px;
+    background: var(--ssp1-ink); color: var(--ssp1-card-bg);
+    font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__details {
+    display: block; text-align: center; margin-top: 2px;
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ssp1-muted); text-decoration: underline; text-underline-offset: 3px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__close {
+    position: absolute; top: 14px; right: 14px; z-index: 3;
+    width: 36px; height: 36px; padding: 0; cursor: pointer; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: #1A1714;
+    border: 1px solid rgba(0,0,0,.1);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide1__close svg { width: 16px; height: 16px; }
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .ss-pslide1__dialog { grid-template-columns: 1fr; }
+    #shopify-section-{{ section.id }} .ss-pslide1__dialog-media { aspect-ratio: 4 / 3; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide1__hint {
+    margin: 0; padding: 26px; text-align: center;
+    border: 1px dashed {{ section.settings.text_color | default: '#1A1714' | color_modify: 'alpha', 0.26 }};
+    border-radius: 12px; font-size: 14px; color: var(--ssp1-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .ss-pslide1 *,
+    #shopify-section-{{ section.id }} .ss-pslide1 *::before { transition: none !important; }
+    #shopify-section-{{ section.id }} .ss-pslide1__card:hover .ss-pslide1__img--main { transform: none; }
+  }
+
+  /* The photo sends you to the product. It is a link laid over the image
+     rather than one wrapped around it, because the images are absolutely
+     positioned and an anchor around them would collapse to nothing. z-index 1
+     keeps it under the badge, the quick look and the add button. */
+  #shopify-section-{{ section.id }} .ss-pslide1__imglink{ position: absolute; inset: 0; z-index: 1; }
+
+{%- endstyle -%}
+
+<div class="{{ root_class }}" data-ss-pslide1>
+  <div class="ss-pslide1__shell">
+
+    {%- if has_header -%}
+      <div class="ss-pslide1__header">
+        <div>
+          {%- if eyebrow != blank -%}
+            <p class="ss-pslide1__eyebrow">{{ eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if heading != blank -%}
+            <h2 class="ss-pslide1__heading">{{ heading }}</h2>
+          {%- endif -%}
+        </div>
+        <div class="ss-pslide1__arrows">
+          <button class="ss-pslide1__arrow" type="button" data-ss-prev aria-label="Previous products" disabled>{{ ic_prev }}</button>
+          <button class="ss-pslide1__arrow" type="button" data-ss-next aria-label="Next products">{{ ic_next }}</button>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- assign rendered = 0 -%}
+    <div class="ss-pslide1__rail" data-ss-rail>
+      {%- if from_collection -%}
+        {%- for product in picked.products limit: show_count -%}
+          {%- liquid
+            assign variant = product.selected_or_first_available_variant
+            assign img_main = product.featured_image
+            assign img_alt = null
+            if section.settings.second_image_hover and product.images.size > 1
+              assign img_alt = product.images[1]
+            endif
+
+            assign on_sale = false
+            assign off_pct = 0
+            unless product.price_varies
+              if product.compare_at_price > product.price
+                assign on_sale = true
+                # times: 100.0 — a float, or integer division truncates to zero.
+                assign ratio = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price
+                assign off_pct = ratio | round
+              endif
+            endunless
+
+            assign sold_out = false
+            unless product.available
+              assign sold_out = true
+            endunless
+
+            # has_only_default_variant is about OPTIONS, not count: one option
+            # with one value returns false. The real question is whether there
+            # is a choice to make.
+            assign one_variant = false
+            if product.variants.size == 1
+              assign one_variant = true
+            endif
+
+            assign price_now = product.price | money
+            if product.price_varies
+              assign price_now = product.price_min | money
+            endif
+            assign price_was = ''
+            if on_sale
+              assign price_was = product.compare_at_price | money
+            endif
+            assign blurb = product.description | strip_html | truncatewords: 34
+            assign slot = forloop.index0 | modulo: 6 | plus: 1
+            assign ph = 'product-' | append: slot
+            assign rendered = rendered | plus: 1
+          -%}
+          <article class="ss-pslide1__card"
+            data-ss-card
+            data-title="{{ product.title | escape }}"
+            data-vendor="{{ product.vendor | escape }}"
+            data-url="{{ product.url }}"
+            data-image="{% if img_main != blank %}{{ img_main | image_url: width: 900 }}{% endif %}"
+            data-price="{{ price_now | escape }}"
+            data-was="{{ price_was | escape }}"
+            data-off="{{ off_pct }}"
+            data-desc="{{ blurb | escape }}"
+            data-available="{% if sold_out %}false{% else %}true{% endif %}"
+            data-variant="{% unless sold_out %}{{ variant.id }}{% endunless %}"
+            data-one-variant="{% if one_variant %}true{% else %}false{% endif %}">
+            <div class="ss-pslide1__media">
+              {%- if product.url != blank -%}<a class="ss-pslide1__imglink" href="{{ product.url }}" tabindex="-1" aria-hidden="true"></a>{%- endif -%}
+              {%- if img_main != blank -%}
+                <img class="ss-pslide1__img ss-pslide1__img--main"
+                  src="{{ img_main | image_url: width: 700 }}"
+                  srcset="{{ img_main | image_url: width: 350 }} 350w, {{ img_main | image_url: width: 700 }} 700w, {{ img_main | image_url: width: 1000 }} 1000w"
+                  sizes="(max-width: 749px) 78vw, 25vw"
+                  alt="{{ img_main.alt | default: product.title | escape }}"
+                  width="{{ img_main.width }}" height="{{ img_main.height }}"
+                  loading="{% if forloop.index0 < 4 %}eager{% else %}lazy{% endif %}">
+                {%- if img_alt != blank -%}
+                  <img class="ss-pslide1__img ss-pslide1__img--alt"
+                    src="{{ img_alt | image_url: width: 700 }}"
+                    alt="" aria-hidden="true"
+                    width="{{ img_alt.width }}" height="{{ img_alt.height }}" loading="lazy">
+                {%- endif -%}
+              {%- else -%}
+                {{ ph | placeholder_svg_tag: 'ss-pslide1__img ss-pslide1__img--main' }}
+              {%- endif -%}
+
+              {%- if sold_out -%}
+                <span class="ss-pslide1__badge ss-pslide1__badge--out">{{ section.settings.soldout_label | escape }}</span>
+              {%- elsif on_sale and off_pct > 0 -%}
+                <span class="ss-pslide1__badge">-{{ off_pct }}%</span>
+              {%- endif -%}
+
+              {%- if section.settings.show_quick_look -%}
+                <button class="ss-pslide1__look" type="button" data-ss-look aria-label="Quick look at {{ product.title | escape }}">{{ ic_look }}</button>
+              {%- endif -%}
+
+              {%- if section.settings.show_add -%}
+                {%- if sold_out -%}
+                  <button class="ss-pslide1__add" type="button" disabled>{{ section.settings.soldout_label | escape }}</button>
+                {%- elsif one_variant -%}
+                  <button class="ss-pslide1__add" type="button" data-ss-add data-variant="{{ variant.id }}"
+                    data-added="{{ section.settings.added_label | escape }}">{{ section.settings.add_label | escape }}</button>
+                {%- else -%}
+                  <a class="ss-pslide1__add" href="{{ product.url }}">{{ section.settings.options_label | escape }}</a>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+            <div class="ss-pslide1__body">
+              {%- if section.settings.show_vendor and product.vendor != blank -%}
+                <p class="ss-pslide1__vendor">{{ product.vendor | escape }}</p>
+              {%- endif -%}
+              <a class="ss-pslide1__title" href="{{ product.url }}">{{ product.title | escape }}</a>
+              <p class="ss-pslide1__price">
+                {%- if product.price_varies -%}
+                  <span class="ss-pslide1__from">From</span>
+                {%- endif -%}
+                <span class="ss-pslide1__now">{{ price_now }}</span>
+                {%- if on_sale -%}<s class="ss-pslide1__was">{{ price_was }}</s>{%- endif -%}
+              </p>
+            </div>
+          </article>
+        {%- endfor -%}
+
+      {%- else -%}
+        {%- comment -%}
+          No collection picked. Hand-picked product blocks render the same card;
+          a block with no product yet falls back to placeholder copy so the
+          editor preview reads like a real shop.
+        {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign product = block.settings.product
+            assign slot = forloop.index0 | modulo: 6 | plus: 1
+            assign ph = 'product-' | append: slot
+            assign d_idx = forloop.index0 | modulo: 6
+            assign rendered = rendered | plus: 1
+          -%}
+          {%- if product != blank -%}
+            {%- liquid
+              assign variant = product.selected_or_first_available_variant
+              assign img_main = product.featured_image
+              assign on_sale = false
+              assign off_pct = 0
+              unless product.price_varies
+                if product.compare_at_price > product.price
+                  assign on_sale = true
+                  assign ratio = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price
+                  assign off_pct = ratio | round
+                endif
+              endunless
+              assign sold_out = false
+              unless product.available
+                assign sold_out = true
+              endunless
+              assign one_variant = false
+              if product.variants.size == 1
+                assign one_variant = true
+              endif
+              assign price_now = product.price | money
+              if product.price_varies
+                assign price_now = product.price_min | money
+              endif
+              assign price_was = ''
+              if on_sale
+                assign price_was = product.compare_at_price | money
+              endif
+              assign blurb = product.description | strip_html | truncatewords: 34
+            -%}
+            <article class="ss-pslide1__card"
+              data-ss-card
+              data-title="{{ product.title | escape }}"
+              data-vendor="{{ product.vendor | escape }}"
+              data-url="{{ product.url }}"
+              data-image="{% if img_main != blank %}{{ img_main | image_url: width: 900 }}{% endif %}"
+              data-price="{{ price_now | escape }}"
+              data-was="{{ price_was | escape }}"
+              data-off="{{ off_pct }}"
+              data-desc="{{ blurb | escape }}"
+              data-available="{% if sold_out %}false{% else %}true{% endif %}"
+              data-variant="{% unless sold_out %}{{ variant.id }}{% endunless %}"
+              data-one-variant="{% if one_variant %}true{% else %}false{% endif %}"
+              {{ block.shopify_attributes }}>
+              <div class="ss-pslide1__media">
+                {%- if product.url != blank -%}<a class="ss-pslide1__imglink" href="{{ product.url }}" tabindex="-1" aria-hidden="true"></a>{%- endif -%}
+                {%- if img_main != blank -%}
+                  <img class="ss-pslide1__img ss-pslide1__img--main"
+                    src="{{ img_main | image_url: width: 700 }}"
+                    srcset="{{ img_main | image_url: width: 350 }} 350w, {{ img_main | image_url: width: 700 }} 700w"
+                    sizes="(max-width: 749px) 78vw, 25vw"
+                    alt="{{ img_main.alt | default: product.title | escape }}"
+                    width="{{ img_main.width }}" height="{{ img_main.height }}" loading="lazy">
+                {%- else -%}
+                  {{ ph | placeholder_svg_tag: 'ss-pslide1__img ss-pslide1__img--main' }}
+                {%- endif -%}
+                {%- if sold_out -%}
+                  <span class="ss-pslide1__badge ss-pslide1__badge--out">{{ section.settings.soldout_label | escape }}</span>
+                {%- elsif on_sale and off_pct > 0 -%}
+                  <span class="ss-pslide1__badge">-{{ off_pct }}%</span>
+                {%- endif -%}
+                {%- if section.settings.show_quick_look -%}
+                  <button class="ss-pslide1__look" type="button" data-ss-look aria-label="Quick look at {{ product.title | escape }}">{{ ic_look }}</button>
+                {%- endif -%}
+                {%- if section.settings.show_add -%}
+                  {%- if sold_out -%}
+                    <button class="ss-pslide1__add" type="button" disabled>{{ section.settings.soldout_label | escape }}</button>
+                  {%- elsif one_variant -%}
+                    <button class="ss-pslide1__add" type="button" data-ss-add data-variant="{{ variant.id }}"
+                      data-added="{{ section.settings.added_label | escape }}">{{ section.settings.add_label | escape }}</button>
+                  {%- else -%}
+                    <a class="ss-pslide1__add" href="{{ product.url }}">{{ section.settings.options_label | escape }}</a>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+              <div class="ss-pslide1__body">
+                {%- if section.settings.show_vendor and product.vendor != blank -%}
+                  <p class="ss-pslide1__vendor">{{ product.vendor | escape }}</p>
+                {%- endif -%}
+                <a class="ss-pslide1__title" href="{{ product.url }}">{{ product.title | escape }}</a>
+                <p class="ss-pslide1__price">
+                  {%- if product.price_varies -%}<span class="ss-pslide1__from">From</span>{%- endif -%}
+                  <span class="ss-pslide1__now">{{ price_now }}</span>
+                  {%- if on_sale -%}<s class="ss-pslide1__was">{{ price_was }}</s>{%- endif -%}
+                </p>
+              </div>
+            </article>
+          {%- else -%}
+            {%- liquid
+              assign d_name = demo_names[d_idx]
+              assign d_vendor = demo_vendors[d_idx]
+              assign d_price = demo_prices[d_idx]
+              assign d_was = demo_was[d_idx]
+              # A struck-out price for a product that does not exist is a pricing
+              # claim, so the fabricated discount is editor-only. A placeholder
+              # name and a single price are ordinary onboarding content.
+              assign d_sale = false
+              if d_was != '~' and request.design_mode
+                assign d_sale = true
+              endif
+            -%}
+            <article class="ss-pslide1__card" {{ block.shopify_attributes }}>
+              <div class="ss-pslide1__media">
+                {{ ph | placeholder_svg_tag: 'ss-pslide1__img ss-pslide1__img--main' }}
+              </div>
+              <div class="ss-pslide1__body">
+                {%- if section.settings.show_vendor -%}
+                  <p class="ss-pslide1__vendor">{{ d_vendor }}</p>
+                {%- endif -%}
+                <span class="ss-pslide1__title">{{ d_name }}</span>
+                <p class="ss-pslide1__price">
+                  <span class="ss-pslide1__now">{{ d_price }}</span>
+                  {%- if d_sale -%}<s class="ss-pslide1__was">{{ d_was }}</s>{%- endif -%}
+                </p>
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    {%- if rendered > 1 -%}
+      <div class="ss-pslide1__track" aria-hidden="true"><span class="ss-pslide1__thumb" data-ss-thumb></span></div>
+    {%- endif -%}
+
+    {%- if rendered == 0 and request.design_mode -%}
+      <p class="ss-pslide1__hint">Pick a collection above, or add a Product block for each piece you want in the rail.</p>
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.show_quick_look and rendered > 0 -%}
+    <div class="ss-pslide1__modal" data-ss-modal role="dialog" aria-modal="true" aria-label="Product quick look">
+      <div class="ss-pslide1__veil" data-ss-close></div>
+      <div class="ss-pslide1__dialog">
+        <button class="ss-pslide1__close" type="button" data-ss-close aria-label="Close">{{ ic_close }}</button>
+        <div class="ss-pslide1__dialog-media"><img data-ss-m-img src="" alt="" width="600" height="700"></div>
+        <div class="ss-pslide1__dialog-body">
+          <p class="ss-pslide1__dialog-vendor" data-ss-m-vendor></p>
+          <h3 class="ss-pslide1__dialog-title" data-ss-m-title></h3>
+          <div class="ss-pslide1__dialog-price">
+            <span data-ss-m-price></span><s data-ss-m-was></s>
+          </div>
+          <p class="ss-pslide1__dialog-note">{{ section.settings.shipping_note | escape }}</p>
+          <div class="ss-pslide1__dialog-stock">
+            <span class="ss-pslide1__dot" data-ss-m-dot></span><span data-ss-m-stock></span>
+          </div>
+          <p class="ss-pslide1__dialog-desc" data-ss-m-desc></p>
+          <div class="ss-pslide1__qty-row">
+            <div class="ss-pslide1__qty">
+              <button type="button" data-ss-minus aria-label="Decrease quantity">&minus;</button>
+              <input type="number" value="1" min="1" max="99" data-ss-qty aria-label="Quantity">
+              <button type="button" data-ss-plus aria-label="Increase quantity">+</button>
+            </div>
+            <button class="ss-pslide1__bag" type="button" data-ss-bag>{{ section.settings.add_label | escape }}</button>
+          </div>
+          <a class="ss-pslide1__buy" href="#" data-ss-buy>{{ section.settings.buy_label | escape }}</a>
+          <a class="ss-pslide1__details" href="#" data-ss-details>{{ section.settings.details_label | escape }}</a>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{%- if rendered > 0 -%}
+  <script>
+    (function () {
+      var root = document.querySelector('#shopify-section-{{ section.id }} [data-ss-pslide1]');
+      if (!root) return;
+      var rail = root.querySelector('[data-ss-rail]');
+      if (!rail) return;
+
+      var prev = root.querySelector('[data-ss-prev]');
+      var next = root.querySelector('[data-ss-next]');
+      var thumb = root.querySelector('[data-ss-thumb]');
+      var cards = rail.querySelectorAll('.ss-pslide1__card');
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var cartAdd = (window.Shopify && window.Shopify.routes && window.Shopify.routes.cart_add_url) || '/cart/add.js';
+
+      function step() {
+        if (!cards.length) return rail.clientWidth;
+        var s = window.getComputedStyle(rail);
+        return cards[0].getBoundingClientRect().width + (parseFloat(s.columnGap || s.gap) || 0);
+      }
+      function sync() {
+        var max = rail.scrollWidth - rail.clientWidth;
+        if (prev) prev.disabled = rail.scrollLeft <= 1;
+        if (next) next.disabled = max <= 0 || rail.scrollLeft >= max - 1;
+        if (thumb) {
+          var visible = rail.clientWidth / rail.scrollWidth;
+          var w = Math.max(0.12, Math.min(1, visible));
+          thumb.style.width = (w * 100) + '%';
+          var travel = max > 0 ? rail.scrollLeft / max : 0;
+          thumb.style.transform = 'translateX(' + (travel * ((1 / w) - 1) * 100) + '%)';
+        }
+      }
+      if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: calm.matches ? 'auto' : 'smooth' }); });
+      if (next) next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: calm.matches ? 'auto' : 'smooth' }); });
+      rail.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+      sync();
+
+      // ── Add to cart ──
+      // Shopify answers a rejected add with 422 and a JSON body, so the error
+      // path has to read that body rather than trusting response.ok alone.
+      function addToCart(id, qty, btn, addedLabel) {
+        if (!id || btn.dataset.busy === '1') return;
+        var original = btn.textContent;
+        btn.dataset.busy = '1';
+        btn.disabled = true;
+        fetch(cartAdd, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify({ items: [{ id: parseInt(id, 10), quantity: qty || 1 }] })
+        })
+          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.description || 'Could not add to cart'); return d; }); })
+          .then(function (data) {
+            btn.classList.add('is-added');
+            btn.textContent = addedLabel || 'Added';
+            // Tell the theme's own cart UI, whichever one it runs.
+            if (window.pubsub && window.PUB_SUB_EVENTS) {
+              window.pubsub.publish(window.PUB_SUB_EVENTS.cartUpdate, { source: 'ss-pslide1' });
+            } else {
+              var ui = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+              if (ui && typeof ui.renderContents === 'function') ui.renderContents(data.items ? data.items[0] : data);
+              else document.dispatchEvent(new CustomEvent('cart:updated'));
+            }
+          })
+          .catch(function (err) { btn.textContent = err.message; })
+          .finally(function () {
+            btn.disabled = false;
+            delete btn.dataset.busy;
+            window.setTimeout(function () { btn.classList.remove('is-added'); btn.textContent = original; }, 2200);
+          });
+      }
+
+      rail.addEventListener('click', function (event) {
+        var add = event.target.closest('[data-ss-add]');
+        if (!add) return;
+        event.preventDefault();
+        addToCart(add.getAttribute('data-variant'), 1, add, add.getAttribute('data-added'));
+      });
+
+      // ── Quick look ──
+      var modal = root.querySelector('[data-ss-modal]');
+      if (!modal) return;
+      var mImg = modal.querySelector('[data-ss-m-img]');
+      var mVendor = modal.querySelector('[data-ss-m-vendor]');
+      var mTitle = modal.querySelector('[data-ss-m-title]');
+      var mPrice = modal.querySelector('[data-ss-m-price]');
+      var mWas = modal.querySelector('[data-ss-m-was]');
+      var mStock = modal.querySelector('[data-ss-m-stock]');
+      var mDot = modal.querySelector('[data-ss-m-dot]');
+      var mDesc = modal.querySelector('[data-ss-m-desc]');
+      var mQty = modal.querySelector('[data-ss-qty]');
+      var mBag = modal.querySelector('[data-ss-bag]');
+      var mBuy = modal.querySelector('[data-ss-buy]');
+      var mDetails = modal.querySelector('[data-ss-details]');
+      var openVariant = '';
+      var lastFocus = null;
+
+      function open(card) {
+        lastFocus = document.activeElement;
+        var src = card.getAttribute('data-image');
+        if (src) { mImg.src = src; mImg.hidden = false; } else { mImg.removeAttribute('src'); mImg.hidden = true; }
+        mImg.alt = card.getAttribute('data-title') || '';
+        var vendor = card.getAttribute('data-vendor') || '';
+        mVendor.textContent = vendor;
+        mVendor.hidden = !vendor;
+        mTitle.textContent = card.getAttribute('data-title') || '';
+        mPrice.textContent = card.getAttribute('data-price') || '';
+        var was = card.getAttribute('data-was') || '';
+        mWas.textContent = was;
+        mWas.hidden = !was;
+        var desc = card.getAttribute('data-desc') || '';
+        mDesc.textContent = desc;
+        mDesc.hidden = !desc;
+
+        var available = card.getAttribute('data-available') === 'true';
+        mStock.textContent = available ? {{ section.settings.in_stock_label | default: 'In stock, ready to ship' | json }} : {{ section.settings.soldout_label | default: 'Sold out' | json }};
+        mDot.style.background = available ? '#2D8A4E' : '#C0392B';
+
+        openVariant = card.getAttribute('data-variant') || '';
+        var single = card.getAttribute('data-one-variant') === 'true';
+        var url = card.getAttribute('data-url') || '#';
+        // A product with a real choice of variants must not be added blind from
+        // a quick look — send the shopper to the page to pick.
+        mBag.hidden = !(available && single);
+        mBuy.href = openVariant ? '/cart/' + openVariant + ':1' : url;
+        mBuy.hidden = !(available && single);
+        mDetails.href = url;
+        mQty.value = 1;
+
+        modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        modal.querySelector('[data-ss-close]').focus();
+      }
+      function close() {
+        modal.classList.remove('is-open');
+        document.body.style.overflow = '';
+        if (lastFocus) lastFocus.focus();
+      }
+
+      rail.addEventListener('click', function (event) {
+        var look = event.target.closest('[data-ss-look]');
+        if (!look) return;
+        event.preventDefault();
+        var card = look.closest('[data-ss-card]');
+        if (card) open(card);
+      });
+      modal.querySelectorAll('[data-ss-close]').forEach(function (el) { el.addEventListener('click', close); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
+      modal.querySelector('[data-ss-minus]').addEventListener('click', function () {
+        mQty.value = Math.max(1, (parseInt(mQty.value, 10) || 1) - 1);
+      });
+      modal.querySelector('[data-ss-plus]').addEventListener('click', function () {
+        mQty.value = Math.min(99, (parseInt(mQty.value, 10) || 1) + 1);
+      });
+      mBag.addEventListener('click', function () {
+        addToCart(openVariant, Math.max(1, parseInt(mQty.value, 10) || 1), mBag, {{ section.settings.added_label | default: 'Added' | json }});
+      });
+    })();
+  </script>
+{%- endif -%}
+
+
+
+{% endif %}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Product Slider 1",
+  "tag": "section",
+  "class": "ss-pslide1-section sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_products",
+      "label": "Show sample collection until configured",
+      "default": true,
+      "info": "A non-purchasable example of this layout. Select your collection or products to replace it automatically."
+    },
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above the heading",
+      "default": "REUSABLE BOTTLES"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Refill your everyday.",
+      "info": "Italicise or bold a word to tint it with the accent colour."
+    },
+    {
+      "type": "header",
+      "content": "Which products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "The whole rail comes from here. Leave it empty to hand-pick products with the blocks below instead."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "How many to show",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 4,
+      "info": "Only applies when a collection is chosen."
+    },
+    {
+      "type": "header",
+      "content": "The rail"
+    },
+    {
+      "type": "select",
+      "id": "cards_per_view",
+      "label": "Products on screen",
+      "default": "4",
+      "info": "A fraction leaves the next card peeking, which is what tells a shopper the row scrolls.",
+      "options": [
+        {
+          "value": "2.4",
+          "label": "Two and a bit"
+        },
+        {
+          "value": "3",
+          "label": "Three"
+        },
+        {
+          "value": "3.4",
+          "label": "Three and a bit"
+        },
+        {
+          "value": "4",
+          "label": "Four"
+        },
+        {
+          "value": "4.3",
+          "label": "Four and a bit"
+        },
+        {
+          "value": "5",
+          "label": "Five"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "cards_per_view_mobile",
+      "label": "Products on screen — mobile",
+      "default": "1.3",
+      "options": [
+        {
+          "value": "1",
+          "label": "One"
+        },
+        {
+          "value": "1.3",
+          "label": "One and a bit"
+        },
+        {
+          "value": "1.6",
+          "label": "One and a half"
+        },
+        {
+          "value": "2",
+          "label": "Two"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Space between cards",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size",
+      "min": 34,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 44,
+      "info": "Arrows are hidden on phones, where the rail is swiped."
+    },
+    {
+      "type": "header",
+      "content": "The product card"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Photo shape",
+      "default": "3 / 4",
+      "options": [
+        {
+          "value": "3 / 4",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Tall (4:5)"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape (4:3)"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Photo fit",
+      "default": "contain",
+      "info": "Use Fit for cut-out shots on a plain background.",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill the frame (crops)"
+        },
+        {
+          "value": "contain",
+          "label": "Fit the whole photo in"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "second_image_hover",
+      "label": "Show the second photo on hover",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "checkbox",
+      "id": "card_shadow",
+      "label": "Lift the card on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show the brand name",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Buttons on the card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add",
+      "label": "Show an add-to-bag button",
+      "default": true,
+      "info": "A product with a real choice of size or colour shows a link to its page instead, so nobody adds the wrong one."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_look",
+      "label": "Show a quick-look button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add-to-bag label",
+      "default": "Add to bag"
+    },
+    {
+      "type": "text",
+      "id": "added_label",
+      "label": "Label after adding",
+      "default": "Added"
+    },
+    {
+      "type": "text",
+      "id": "options_label",
+      "label": "Label when there are options to pick",
+      "default": "Choose size"
+    },
+    {
+      "type": "text",
+      "id": "soldout_label",
+      "label": "Sold-out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "header",
+      "content": "The quick-look panel"
+    },
+    {
+      "type": "text",
+      "id": "in_stock_label",
+      "label": "In-stock line",
+      "default": "In stock, ready to ship"
+    },
+    {
+      "type": "text",
+      "id": "shipping_note",
+      "label": "Shipping note",
+      "default": "Shipping calculated at checkout."
+    },
+    {
+      "type": "text",
+      "id": "buy_label",
+      "label": "Buy-now label",
+      "default": "Buy it now"
+    },
+    {
+      "type": "text",
+      "id": "details_label",
+      "label": "Full-details link",
+      "default": "View full details"
+    },
+    {
+      "type": "header",
+      "content": "Type"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_head",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 20,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Product name size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "bg_transparent",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page background show through."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#F1EEFB"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_gradient",
+      "label": "Fade the background into a second colour",
+      "default": false,
+      "info": "Ignored while the background is transparent."
+    },
+    {
+      "type": "color",
+      "id": "bg_gradient_color",
+      "label": "Second colour",
+      "default": "#F7F3EE"
+    },
+    {
+      "type": "range",
+      "id": "bg_gradient_angle",
+      "label": "Fade angle",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "deg",
+      "default": 180
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1A1714"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Secondary text",
+      "default": "#8A8078"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#65539A",
+      "info": "Highlighted heading words and the small line above it."
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "media_bg",
+      "label": "Photo background",
+      "default": "#F2EEE8",
+      "info": "Shows behind a cut-out photo, and before one is uploaded."
+    },
+    {
+      "type": "color",
+      "id": "badge_bg",
+      "label": "Discount badge",
+      "default": "#8E3B2F"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Discount badge text",
+      "default": "#FFFFFF",
+      "info": "Corrected automatically if the pair would be unreadable."
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg",
+      "label": "Arrow background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow icon",
+      "default": "#1A1714"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Edge to edge"
+        },
+        {
+          "value": "boxed",
+          "label": "Boxed, with a margin"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "section_margin",
+      "label": "Outer margin",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 20,
+      "info": "Boxed width only."
+    },
+    {
+      "type": "range",
+      "id": "section_outer_radius",
+      "label": "Outer corners",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "Boxed width only."
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Content width",
+      "default": "wide",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard (1200px)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (1400px)"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_item",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Only used when no collection is chosen above."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "SShop:Product Slider 1",
+      "settings": {
+        "eyebrow": "REUSABLE BOTTLES",
+        "heading": "Refill your everyday.",
+        "products_to_show": 4,
+        "image_fit": "contain",
+        "bg_color": "#F1EEFB",
+        "accent_color": "#65539A",
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "sshop_demo_products": true
+      },
+      "blocks": [
+        {
+          "type": "product_item",
+          "settings": {}
+        },
+        {
+          "type": "product_item",
+          "settings": {}
+        },
+        {
+          "type": "product_item",
+          "settings": {}
+        },
+        {
+          "type": "product_item",
+          "settings": {}
+        },
+        {
+          "type": "product_item",
+          "settings": {}
+        },
+        {
+          "type": "product_item",
+          "settings": {}
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,1472 @@
+{% liquid
+assign sshop_demo_mode = section.settings.sshop_demo_products
+if section.settings.collection != blank
+assign sshop_demo_mode = false
+endif
+if section.settings.product_list != blank
+assign sshop_demo_mode = false
+endif
+%}
+{% if sshop_demo_mode %}
+{% comment %}
+  Product Slider 4
+  A rail of best sellers where the rank is EARNED, not decorative: the numbers
+  only appear when the collection is genuinely sorted by best selling. Star
+  ratings come from whatever review app already writes the metafield.
+  Self-contained: styles, script and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign show_header = section.settings.show_header
+  assign heading = section.settings.heading
+  assign rank_note = section.settings.rank_note
+  assign link_label = section.settings.link_label
+
+  assign coll = section.settings.collection
+  assign plist = section.settings.product_list
+  assign want = section.settings.products_to_show | default: 8
+
+  assign has_list = false
+  if plist != blank and plist.size > 0
+    assign has_list = true
+  endif
+  assign has_coll = false
+  if coll != blank and coll.products.size > 0
+    assign has_coll = true
+  endif
+
+  # source is pre-assigned so it is never nil; has_source is the real gate.
+  assign source = coll.products
+  assign limit_n = want
+  assign has_source = false
+  if has_list
+    assign source = plist
+    assign limit_n = plist.size
+    assign has_source = true
+  elsif has_coll
+    assign source = coll.products
+    assign limit_n = want
+    assign has_source = true
+  endif
+
+  # ─── The earned rank
+  # On a section there is no ?sort_by= parameter, so collection.sort_by is
+  # empty and default_sort_by — the order set in the admin — is what counts.
+  # A hand-picked list carries no sales order at all, so it can never rank.
+  assign sort_order = ''
+  if has_coll and has_list == false
+    assign sort_order = coll.sort_by | default: coll.default_sort_by
+  endif
+  assign is_ranked = false
+  if section.settings.show_rank and sort_order == 'best-selling'
+    assign is_ranked = true
+  endif
+
+  # Theme-editor nudges. Neither ever renders on a live storefront, and they
+  # say WHICH of the two reasons applies rather than blaming the sort order for
+  # a hand-picked list.
+  assign hint_sort = false
+  assign hint_list = false
+  if request.design_mode and section.settings.show_rank
+    if has_list
+      assign hint_list = true
+    elsif has_coll and is_ranked == false
+      assign hint_sort = true
+    endif
+  endif
+
+  # Rank stops at the podium — a "#7 best seller" chip is noise, not proof.
+  assign rank_depth = 3
+
+  assign cols = section.settings.columns | plus: 0
+  assign cpv_m = section.settings.columns_mobile
+
+  assign total = want
+  if has_source
+    assign total = source.size | at_most: limit_n
+  endif
+
+  # The 0.2 peek is what says the rail continues. With nothing to scroll to
+  # there is nothing to peek at, so the cards fill the row instead.
+  assign cpv = cols | plus: 0.2
+  if total <= cols
+    assign cpv = cols | plus: 0
+  endif
+
+  assign show_nav = false
+  if total > cols
+    assign show_nav = true
+  endif
+  assign scrolls = false
+  if total > 1
+    assign scrolls = true
+  endif
+
+  assign ratio = section.settings.image_ratio | default: '1 / 1'
+
+  # bg is PAINTED and nothing else — with the transparent switch it is the
+  # literal keyword. surface keeps a real colour for anything derived from it.
+  assign surface = section.settings.bg_color | default: '#EDEEE9'
+  assign bg = surface
+  if section.settings.bg_transparent
+    assign bg = 'transparent'
+  endif
+  assign ink = section.settings.text_color | default: '#1C211E'
+  assign accent = section.settings.accent_color | default: '#8C2F39'
+
+  # The rank plate and sale chip are accent fills, so their ink is measured
+  # against the accent, not assumed white.
+  assign on_accent = '#FFFFFF'
+  assign probe = accent | color_brightness
+  if probe
+    assign c_white = accent | color_contrast: '#FFFFFF'
+    assign c_black = accent | color_contrast: '#000000'
+    assign on_accent = '#000000'
+    if c_white > c_black
+      assign on_accent = '#FFFFFF'
+    endif
+  endif
+
+  assign shell_max = '1200px'
+  assign container_w = section.settings.container_width | default: 'standard'
+  if container_w == 'wide'
+    assign shell_max = '1400px'
+  elsif container_w == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-pslide4 ss-pslide4--width-' | append: section.settings.section_width
+  if is_ranked
+    assign root_class = root_class | append: ' ss-pslide4--ranked'
+  endif
+  if total <= cols
+    assign root_class = root_class | append: ' ss-pslide4--fits'
+  endif
+-%}
+
+{%- capture ic_prev -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>{%- endcapture -%}
+{%- capture ic_next -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>{%- endcapture -%}
+{%- capture ic_trend -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>{%- endcapture -%}
+{%- capture star -%}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{%- endcapture -%}
+{%- capture stars5 -%}{{ star }}{{ star }}{{ star }}{{ star }}{{ star }}{%- endcapture -%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-pslide4 {
+    --ssp4-bg: {{ bg }};
+    --ssp4-surface: {{ surface }};
+    --ssp4-ink: {{ ink }};
+    --ssp4-accent: {{ accent }};
+    --ssp4-on-accent: {{ on_accent }};
+    --ssp4-tile: {{ section.settings.tile_color | default: '#E3E5DF' }};
+
+    --ssp4-shell: {{ shell_max }};
+    --ssp4-cpv: {{ cpv }};
+    --ssp4-cpv-t: 2.15;
+    --ssp4-cpv-m: {{ cpv_m }};
+    --ssp4-gap: {{ section.settings.card_gap | default: 20 }}px;
+    --ssp4-ratio: {{ ratio }};
+    --ssp4-radius: {{ section.settings.card_radius | default: 4 }}px;
+    --ssp4-head-size: {{ section.settings.heading_size | default: 36 }}px;
+    --ssp4-title-size: {{ section.settings.title_size | default: 14 }}px;
+    --ssp4-price-size: {{ section.settings.price_size | default: 14 }}px;
+
+    background: var(--ssp4-bg); color: var(--ssp4-ink);
+    padding-block: {{ section.settings.padding_top | default: 64 }}px {{ section.settings.padding_bottom | default: 56 }}px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4 *,
+  #shopify-section-{{ section.id }} .ss-pslide4 *::before { box-sizing: border-box; }
+  #shopify-section-{{ section.id }} .ss-pslide4--width-boxed {
+    margin-inline: {{ section.settings.section_margin | default: 20 }}px;
+    border-radius: {{ section.settings.section_outer_radius | default: 0 }}px;
+    overflow: hidden;
+  }
+  @media (max-width: 860px) {
+    #shopify-section-{{ section.id }} .ss-pslide4 {
+      --ssp4-cpv: var(--ssp4-cpv-m);
+      --ssp4-head-size: {{ section.settings.heading_size_mobile | default: 26 }}px;
+    }
+  }
+  @media (min-width: 861px) and (max-width: 1100px) {
+    #shopify-section-{{ section.id }} .ss-pslide4 { --ssp4-cpv: var(--ssp4-cpv-t); }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__shell {
+    max-width: var(--ssp4-shell); margin-inline: auto; width: 100%;
+    padding-inline: {{ section.settings.padding_inline | default: 24 }}px;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin-bottom: 28px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__heading {
+    margin: 0;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 600 }};
+    font-size: var(--ssp4-head-size); line-height: 1.08;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__heading strong,
+  #shopify-section-{{ section.id }} .ss-pslide4__heading em {
+    color: var(--ssp4-accent); font-weight: inherit; font-style: inherit;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__note {
+    display: flex; align-items: center; gap: 7px; margin: 10px 0 0;
+    font-size: 13px; opacity: .72;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__note svg { width: 15px; height: 15px; }
+  #shopify-section-{{ section.id }} .ss-pslide4__actions { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; }
+  #shopify-section-{{ section.id }} .ss-pslide4__viewall {
+    font-size: 14px; font-weight: 600; color: inherit; text-decoration: none;
+    padding-bottom: 2px; border-bottom: 1.5px solid currentColor; white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__nav { display: flex; gap: 8px; }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow {
+    width: 40px; height: 40px; padding: 0; cursor: pointer; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; color: inherit;
+    border: 1px solid {{ ink | color_modify: 'alpha', 0.2 }};
+    transition: background .2s ease, opacity .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow:not([disabled]):hover { background: {{ ink | color_modify: 'alpha', 0.07 }}; }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow[disabled] { opacity: .3; cursor: default; }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow svg { width: 16px; height: 16px; }
+  @media (max-width: 860px) {
+    #shopify-section-{{ section.id }} .ss-pslide4__head { flex-direction: column; align-items: flex-start; }
+    #shopify-section-{{ section.id }} .ss-pslide4__nav { display: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__hint {
+    margin: 0 0 22px; padding: 14px 18px; font-size: 13px; line-height: 1.5;
+    border: 1px dashed {{ ink | color_modify: 'alpha', 0.3 }}; border-radius: 10px; opacity: .8;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__rail {
+    display: flex; gap: var(--ssp4-gap);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; padding-block: 4px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-{{ section.id }} .ss-pslide4__card {
+    position: relative; min-width: 0; scroll-snap-align: start;
+    flex: 0 0 calc((100% - (var(--ssp4-cpv) - 1) * var(--ssp4-gap)) / var(--ssp4-cpv));
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__card--out { opacity: .72; }
+  #shopify-section-{{ section.id }} .ss-pslide4__card-link { position: absolute; inset: 0; z-index: 1; }
+  #shopify-section-{{ section.id }} .ss-pslide4__media {
+    position: relative; overflow: hidden;
+    aspect-ratio: var(--ssp4-ratio); border-radius: var(--ssp4-radius);
+    background: var(--ssp4-tile);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__card:hover .ss-pslide4__img { transform: scale(1.04); }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    padding: 5px 10px; border-radius: 4px; line-height: 1;
+    font-size: 11px; font-weight: 700; letter-spacing: .03em;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__badge--sale { background: var(--ssp4-accent); color: var(--ssp4-on-accent); }
+  #shopify-section-{{ section.id }} .ss-pslide4__badge--out { background: {{ ink | color_modify: 'alpha', 0.7 }}; color: {{ surface }}; }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__rank {
+    position: absolute; bottom: 10px; left: 10px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 11px; border-radius: 999px;
+    background: var(--ssp4-accent); color: var(--ssp4-on-accent);
+    font-size: 12px; font-weight: 700;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__rank--plain {
+    background: {{ surface }}; color: var(--ssp4-ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,.16);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__rank-l { letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__title {
+    margin: 12px 0 0; font-size: var(--ssp4-title-size); font-weight: 500;
+    line-height: 1.35; overflow-wrap: anywhere;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__prices {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 6px 0 0;
+    font-size: var(--ssp4-price-size); font-variant-numeric: tabular-nums;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__price--sale { color: var(--ssp4-accent); font-weight: 600; }
+  #shopify-section-{{ section.id }} .ss-pslide4__was { opacity: .55; }
+  #shopify-section-{{ section.id }} .ss-pslide4__from { font-size: .86em; opacity: .6; }
+  #shopify-section-{{ section.id }} .ss-pslide4__rating {
+    display: flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 17px;
+    font-size: 12px; opacity: .72;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars { position: relative; display: inline-flex; line-height: 1; }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars svg { width: 12px; height: 12px; }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars-base { display: inline-flex; color: {{ ink | color_modify: 'alpha', 0.2 }}; }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars-fill {
+    position: absolute; inset: 0; display: inline-flex; overflow: hidden;
+    white-space: nowrap; width: var(--ssp4-fill, 0%); color: var(--ssp4-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__sr {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__track {
+    height: 2px; margin-top: 24px; border-radius: 2px; overflow: hidden;
+    background: {{ ink | color_modify: 'alpha', 0.13 }};
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__thumb {
+    display: block; height: 100%; width: 30%; border-radius: 2px;
+    background: var(--ssp4-accent);
+    transition: width .2s ease, transform .2s ease;
+  }
+  @media (min-width: 861px) {
+    #shopify-section-{{ section.id }} .ss-pslide4--fits .ss-pslide4__track { display: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4 a:focus-visible,
+  #shopify-section-{{ section.id }} .ss-pslide4 button:focus-visible {
+    outline: 2.5px solid var(--ssp4-accent); outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .ss-pslide4 * { transition: none !important; }
+    #shopify-section-{{ section.id }} .ss-pslide4__card:hover .ss-pslide4__img { transform: none; }
+  }
+{%- endstyle -%}
+<div data-sshop-demo inert aria-label="Sample collection" style="overflow-x:clip;width:100%"><div class="ss-pslide4 ss-pslide4--width-page ss-pslide4--fits" data-ss-pslide4>
+    <div class="ss-pslide4__shell"><div class="ss-pslide4__head">
+          <div><h2 class="ss-pslide4__heading">{{ section.settings.heading }}</h2></div>
+          <div class="ss-pslide4__actions"><a class="ss-pslide4__viewall" aria-disabled="true">See everything</a></div>
+        </div><div class="ss-pslide4__rail" data-ss-rail tabindex="0" role="group"
+        aria-label="Pack for possibilities."><article class="ss-pslide4__card">
+              <a class="ss-pslide4__card-link" aria-disabled="true" aria-label="Everyday Pack · Navy"></a>
+              <div class="ss-pslide4__media"><img class="ss-pslide4__img"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-1-26e7b3954584.jpg"
+                    srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-1-26e7b3954584.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-1-26e7b3954584.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-1-26e7b3954584.jpg 1000w"
+                    sizes="(max-width: 480px) 74vw, (max-width: 860px) 46vw, 25vw"
+                    alt="Everyday Pack · Navy"
+                    width="1254" height="1254"
+                    loading="eager"></div>
+
+              <h3 class="ss-pslide4__title">Everyday Pack · Navy</h3>
+              <p class="ss-pslide4__prices"><span>$89.00</span></p></article><article class="ss-pslide4__card">
+              <a class="ss-pslide4__card-link" aria-disabled="true" aria-label="Rolltop Pack · Forest"></a>
+              <div class="ss-pslide4__media"><img class="ss-pslide4__img"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-2-85f6c0b3b56d.jpg"
+                    srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-2-85f6c0b3b56d.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-2-85f6c0b3b56d.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-2-85f6c0b3b56d.jpg 1000w"
+                    sizes="(max-width: 480px) 74vw, (max-width: 860px) 46vw, 25vw"
+                    alt="Rolltop Pack · Forest"
+                    width="1254" height="1254"
+                    loading="eager"></div>
+
+              <h3 class="ss-pslide4__title">Rolltop Pack · Forest</h3>
+              <p class="ss-pslide4__prices"><span>$99.00</span></p></article><article class="ss-pslide4__card">
+              <a class="ss-pslide4__card-link" aria-disabled="true" aria-label="Travel Pack · Sand"></a>
+              <div class="ss-pslide4__media"><img class="ss-pslide4__img"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-3-2456040f4dde.jpg"
+                    srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-3-2456040f4dde.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-3-2456040f4dde.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-3-2456040f4dde.jpg 1000w"
+                    sizes="(max-width: 480px) 74vw, (max-width: 860px) 46vw, 25vw"
+                    alt="Travel Pack · Sand"
+                    width="1254" height="1254"
+                    loading="eager"></div>
+
+              <h3 class="ss-pslide4__title">Travel Pack · Sand</h3>
+              <p class="ss-pslide4__prices"><span>$109.00</span></p></article><article class="ss-pslide4__card">
+              <a class="ss-pslide4__card-link" aria-disabled="true" aria-label="Daypack · Black"></a>
+              <div class="ss-pslide4__media"><img class="ss-pslide4__img"
+                    src="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-4-d38d4c327a25.jpg"
+                    srcset="https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-4-d38d4c327a25.jpg 350w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-4-d38d4c327a25.jpg 700w, https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-4-d38d4c327a25.jpg 1000w"
+                    sizes="(max-width: 480px) 74vw, (max-width: 860px) 46vw, 25vw"
+                    alt="Daypack · Black"
+                    width="1254" height="1254"
+                    loading="eager"></div>
+
+              <h3 class="ss-pslide4__title">Daypack · Black</h3>
+              <p class="ss-pslide4__prices"><span>$79.00</span></p></article></div><div class="ss-pslide4__track" aria-hidden="true"><span class="ss-pslide4__thumb" data-ss-thumb></span></div></div>
+  </div>
+</div>
+{% if request.design_mode %}<p style="padding:12px;text-align:center;font:13px sans-serif">Sample collection — select your products or collection in this section’s settings.</p>{% endif %}
+{% else %}
+{% comment %}
+  Product Slider 4
+  A rail of best sellers where the rank is EARNED, not decorative: the numbers
+  only appear when the collection is genuinely sorted by best selling. Star
+  ratings come from whatever review app already writes the metafield.
+  Self-contained: styles, script and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign show_header = section.settings.show_header
+  assign heading = section.settings.heading
+  assign rank_note = section.settings.rank_note
+  assign link_label = section.settings.link_label
+
+  assign coll = section.settings.collection
+  assign plist = section.settings.product_list
+  assign want = section.settings.products_to_show | default: 8
+
+  assign has_list = false
+  if plist != blank and plist.size > 0
+    assign has_list = true
+  endif
+  assign has_coll = false
+  if coll != blank and coll.products.size > 0
+    assign has_coll = true
+  endif
+
+  # source is pre-assigned so it is never nil; has_source is the real gate.
+  assign source = coll.products
+  assign limit_n = want
+  assign has_source = false
+  if has_list
+    assign source = plist
+    assign limit_n = plist.size
+    assign has_source = true
+  elsif has_coll
+    assign source = coll.products
+    assign limit_n = want
+    assign has_source = true
+  endif
+
+  # ─── The earned rank
+  # On a section there is no ?sort_by= parameter, so collection.sort_by is
+  # empty and default_sort_by — the order set in the admin — is what counts.
+  # A hand-picked list carries no sales order at all, so it can never rank.
+  assign sort_order = ''
+  if has_coll and has_list == false
+    assign sort_order = coll.sort_by | default: coll.default_sort_by
+  endif
+  assign is_ranked = false
+  if section.settings.show_rank and sort_order == 'best-selling'
+    assign is_ranked = true
+  endif
+
+  # Theme-editor nudges. Neither ever renders on a live storefront, and they
+  # say WHICH of the two reasons applies rather than blaming the sort order for
+  # a hand-picked list.
+  assign hint_sort = false
+  assign hint_list = false
+  if request.design_mode and section.settings.show_rank
+    if has_list
+      assign hint_list = true
+    elsif has_coll and is_ranked == false
+      assign hint_sort = true
+    endif
+  endif
+
+  # Rank stops at the podium — a "#7 best seller" chip is noise, not proof.
+  assign rank_depth = 3
+
+  assign cols = section.settings.columns | plus: 0
+  assign cpv_m = section.settings.columns_mobile
+
+  assign total = want
+  if has_source
+    assign total = source.size | at_most: limit_n
+  endif
+
+  # The 0.2 peek is what says the rail continues. With nothing to scroll to
+  # there is nothing to peek at, so the cards fill the row instead.
+  assign cpv = cols | plus: 0.2
+  if total <= cols
+    assign cpv = cols | plus: 0
+  endif
+
+  assign show_nav = false
+  if total > cols
+    assign show_nav = true
+  endif
+  assign scrolls = false
+  if total > 1
+    assign scrolls = true
+  endif
+
+  assign ratio = section.settings.image_ratio | default: '1 / 1'
+
+  # bg is PAINTED and nothing else — with the transparent switch it is the
+  # literal keyword. surface keeps a real colour for anything derived from it.
+  assign surface = section.settings.bg_color | default: '#EDEEE9'
+  assign bg = surface
+  if section.settings.bg_transparent
+    assign bg = 'transparent'
+  endif
+  assign ink = section.settings.text_color | default: '#1C211E'
+  assign accent = section.settings.accent_color | default: '#8C2F39'
+
+  # The rank plate and sale chip are accent fills, so their ink is measured
+  # against the accent, not assumed white.
+  assign on_accent = '#FFFFFF'
+  assign probe = accent | color_brightness
+  if probe
+    assign c_white = accent | color_contrast: '#FFFFFF'
+    assign c_black = accent | color_contrast: '#000000'
+    assign on_accent = '#000000'
+    if c_white > c_black
+      assign on_accent = '#FFFFFF'
+    endif
+  endif
+
+  assign shell_max = '1200px'
+  assign container_w = section.settings.container_width | default: 'standard'
+  if container_w == 'wide'
+    assign shell_max = '1400px'
+  elsif container_w == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-pslide4 ss-pslide4--width-' | append: section.settings.section_width
+  if is_ranked
+    assign root_class = root_class | append: ' ss-pslide4--ranked'
+  endif
+  if total <= cols
+    assign root_class = root_class | append: ' ss-pslide4--fits'
+  endif
+-%}
+
+{%- capture ic_prev -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>{%- endcapture -%}
+{%- capture ic_next -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>{%- endcapture -%}
+{%- capture ic_trend -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>{%- endcapture -%}
+{%- capture star -%}<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>{%- endcapture -%}
+{%- capture stars5 -%}{{ star }}{{ star }}{{ star }}{{ star }}{{ star }}{%- endcapture -%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-pslide4 {
+    --ssp4-bg: {{ bg }};
+    --ssp4-surface: {{ surface }};
+    --ssp4-ink: {{ ink }};
+    --ssp4-accent: {{ accent }};
+    --ssp4-on-accent: {{ on_accent }};
+    --ssp4-tile: {{ section.settings.tile_color | default: '#E3E5DF' }};
+
+    --ssp4-shell: {{ shell_max }};
+    --ssp4-cpv: {{ cpv }};
+    --ssp4-cpv-t: 2.15;
+    --ssp4-cpv-m: {{ cpv_m }};
+    --ssp4-gap: {{ section.settings.card_gap | default: 20 }}px;
+    --ssp4-ratio: {{ ratio }};
+    --ssp4-radius: {{ section.settings.card_radius | default: 4 }}px;
+    --ssp4-head-size: {{ section.settings.heading_size | default: 36 }}px;
+    --ssp4-title-size: {{ section.settings.title_size | default: 14 }}px;
+    --ssp4-price-size: {{ section.settings.price_size | default: 14 }}px;
+
+    background: var(--ssp4-bg); color: var(--ssp4-ink);
+    padding-block: {{ section.settings.padding_top | default: 64 }}px {{ section.settings.padding_bottom | default: 56 }}px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4 *,
+  #shopify-section-{{ section.id }} .ss-pslide4 *::before { box-sizing: border-box; }
+  #shopify-section-{{ section.id }} .ss-pslide4--width-boxed {
+    margin-inline: {{ section.settings.section_margin | default: 20 }}px;
+    border-radius: {{ section.settings.section_outer_radius | default: 0 }}px;
+    overflow: hidden;
+  }
+  @media (max-width: 860px) {
+    #shopify-section-{{ section.id }} .ss-pslide4 {
+      --ssp4-cpv: var(--ssp4-cpv-m);
+      --ssp4-head-size: {{ section.settings.heading_size_mobile | default: 26 }}px;
+    }
+  }
+  @media (min-width: 861px) and (max-width: 1100px) {
+    #shopify-section-{{ section.id }} .ss-pslide4 { --ssp4-cpv: var(--ssp4-cpv-t); }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__shell {
+    max-width: var(--ssp4-shell); margin-inline: auto; width: 100%;
+    padding-inline: {{ section.settings.padding_inline | default: 24 }}px;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin-bottom: 28px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__heading {
+    margin: 0;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 600 }};
+    font-size: var(--ssp4-head-size); line-height: 1.08;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__heading strong,
+  #shopify-section-{{ section.id }} .ss-pslide4__heading em {
+    color: var(--ssp4-accent); font-weight: inherit; font-style: inherit;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__note {
+    display: flex; align-items: center; gap: 7px; margin: 10px 0 0;
+    font-size: 13px; opacity: .72;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__note svg { width: 15px; height: 15px; }
+  #shopify-section-{{ section.id }} .ss-pslide4__actions { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; }
+  #shopify-section-{{ section.id }} .ss-pslide4__viewall {
+    font-size: 14px; font-weight: 600; color: inherit; text-decoration: none;
+    padding-bottom: 2px; border-bottom: 1.5px solid currentColor; white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__nav { display: flex; gap: 8px; }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow {
+    width: 40px; height: 40px; padding: 0; cursor: pointer; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; color: inherit;
+    border: 1px solid {{ ink | color_modify: 'alpha', 0.2 }};
+    transition: background .2s ease, opacity .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow:not([disabled]):hover { background: {{ ink | color_modify: 'alpha', 0.07 }}; }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow[disabled] { opacity: .3; cursor: default; }
+  #shopify-section-{{ section.id }} .ss-pslide4__arrow svg { width: 16px; height: 16px; }
+  @media (max-width: 860px) {
+    #shopify-section-{{ section.id }} .ss-pslide4__head { flex-direction: column; align-items: flex-start; }
+    #shopify-section-{{ section.id }} .ss-pslide4__nav { display: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__hint {
+    margin: 0 0 22px; padding: 14px 18px; font-size: 13px; line-height: 1.5;
+    border: 1px dashed {{ ink | color_modify: 'alpha', 0.3 }}; border-radius: 10px; opacity: .8;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__rail {
+    display: flex; gap: var(--ssp4-gap);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; padding-block: 4px;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-{{ section.id }} .ss-pslide4__card {
+    position: relative; min-width: 0; scroll-snap-align: start;
+    flex: 0 0 calc((100% - (var(--ssp4-cpv) - 1) * var(--ssp4-gap)) / var(--ssp4-cpv));
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__card--out { opacity: .72; }
+  #shopify-section-{{ section.id }} .ss-pslide4__card-link { position: absolute; inset: 0; z-index: 1; }
+  #shopify-section-{{ section.id }} .ss-pslide4__media {
+    position: relative; overflow: hidden;
+    aspect-ratio: var(--ssp4-ratio); border-radius: var(--ssp4-radius);
+    background: var(--ssp4-tile);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__card:hover .ss-pslide4__img { transform: scale(1.04); }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    padding: 5px 10px; border-radius: 4px; line-height: 1;
+    font-size: 11px; font-weight: 700; letter-spacing: .03em;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__badge--sale { background: var(--ssp4-accent); color: var(--ssp4-on-accent); }
+  #shopify-section-{{ section.id }} .ss-pslide4__badge--out { background: {{ ink | color_modify: 'alpha', 0.7 }}; color: {{ surface }}; }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__rank {
+    position: absolute; bottom: 10px; left: 10px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 11px; border-radius: 999px;
+    background: var(--ssp4-accent); color: var(--ssp4-on-accent);
+    font-size: 12px; font-weight: 700;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__rank--plain {
+    background: {{ surface }}; color: var(--ssp4-ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,.16);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__rank-l { letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__title {
+    margin: 12px 0 0; font-size: var(--ssp4-title-size); font-weight: 500;
+    line-height: 1.35; overflow-wrap: anywhere;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__prices {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 6px 0 0;
+    font-size: var(--ssp4-price-size); font-variant-numeric: tabular-nums;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__price--sale { color: var(--ssp4-accent); font-weight: 600; }
+  #shopify-section-{{ section.id }} .ss-pslide4__was { opacity: .55; }
+  #shopify-section-{{ section.id }} .ss-pslide4__from { font-size: .86em; opacity: .6; }
+  #shopify-section-{{ section.id }} .ss-pslide4__rating {
+    display: flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 17px;
+    font-size: 12px; opacity: .72;
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars { position: relative; display: inline-flex; line-height: 1; }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars svg { width: 12px; height: 12px; }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars-base { display: inline-flex; color: {{ ink | color_modify: 'alpha', 0.2 }}; }
+  #shopify-section-{{ section.id }} .ss-pslide4__stars-fill {
+    position: absolute; inset: 0; display: inline-flex; overflow: hidden;
+    white-space: nowrap; width: var(--ssp4-fill, 0%); color: var(--ssp4-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__sr {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4__track {
+    height: 2px; margin-top: 24px; border-radius: 2px; overflow: hidden;
+    background: {{ ink | color_modify: 'alpha', 0.13 }};
+  }
+  #shopify-section-{{ section.id }} .ss-pslide4__thumb {
+    display: block; height: 100%; width: 30%; border-radius: 2px;
+    background: var(--ssp4-accent);
+    transition: width .2s ease, transform .2s ease;
+  }
+  @media (min-width: 861px) {
+    #shopify-section-{{ section.id }} .ss-pslide4--fits .ss-pslide4__track { display: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-pslide4 a:focus-visible,
+  #shopify-section-{{ section.id }} .ss-pslide4 button:focus-visible {
+    outline: 2.5px solid var(--ssp4-accent); outline-offset: 3px; border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .ss-pslide4 * { transition: none !important; }
+    #shopify-section-{{ section.id }} .ss-pslide4__card:hover .ss-pslide4__img { transform: none; }
+  }
+{%- endstyle -%}
+
+{%- comment -%}
+  No products and not in the editor means an unconfigured section. Render
+  nothing rather than show a shopper an empty frame.
+{%- endcomment -%}
+{%- if has_source or request.design_mode -%}
+  <div class="{{ root_class }}" data-ss-pslide4>
+    <div class="ss-pslide4__shell">
+
+      {%- if show_header -%}
+        <div class="ss-pslide4__head">
+          <div>
+            {%- if heading != blank -%}<h2 class="ss-pslide4__heading">{{ heading }}</h2>{%- endif -%}
+            {%- if is_ranked and rank_note != blank -%}
+              <p class="ss-pslide4__note">{{ ic_trend }}{{ rank_note | escape }}</p>
+            {%- endif -%}
+          </div>
+          <div class="ss-pslide4__actions">
+            {%- if link_label != blank -%}
+              <a class="ss-pslide4__viewall" href="{{ section.settings.link_url | default: coll.url | default: routes.all_products_collection_url }}">{{ link_label | escape }}</a>
+            {%- endif -%}
+            {%- if section.settings.show_arrows and show_nav -%}
+              <div class="ss-pslide4__nav">
+                <button class="ss-pslide4__arrow" type="button" data-ss-prev aria-label="Previous products" disabled>{{ ic_prev }}</button>
+                <button class="ss-pslide4__arrow" type="button" data-ss-next aria-label="Next products">{{ ic_next }}</button>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if hint_sort -%}
+        <p class="ss-pslide4__hint">Only you can see this. The rank numbers stay hidden until this collection is sorted by <strong>Best selling</strong>. Open Products, Collections, {{ coll.title | escape }} and set the sort order there.</p>
+      {%- elsif hint_list -%}
+        <p class="ss-pslide4__hint">Only you can see this. The rank numbers are hidden because you hand-picked the products — a manual list has no sales order. Clear it to rank a collection by <strong>Best selling</strong> instead.</p>
+      {%- endif -%}
+
+      <div class="ss-pslide4__rail" data-ss-rail tabindex="0" role="group"
+        aria-label="{% if heading != blank %}{{ heading | strip_html | escape }}{% else %}Products{% endif %}">
+        {%- if has_source -%}
+          {%- for product in source limit: limit_n -%}
+            {%- liquid
+              assign img = product.featured_image
+
+              assign sold_out = false
+              unless product.available
+                assign sold_out = true
+              endunless
+
+              # compare_at_price IS compare_at_min and price IS price_min — two
+              # minimums that on a varying product can come from DIFFERENT
+              # variants, so a percentage there would be a number no variant
+              # offers. Leave it at zero and the chip falls back to plain
+              # wording, which is true.
+              assign on_sale = false
+              assign off_pct = 0
+              if product.compare_at_price > product.price
+                assign on_sale = true
+                unless product.price_varies
+                  assign ratio_v = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price
+                  assign off_pct = ratio_v | round
+                endunless
+              endif
+
+              assign rank = 0
+              if is_ranked and forloop.index <= rank_depth
+                assign rank = forloop.index
+              endif
+
+              # One badge in the corner. Sold out always wins — availability is
+              # not a style preference. A ranked card drops the sale chip,
+              # whose story its strikethrough already tells; unless the price
+              # varies, where there IS no strikethrough.
+              assign badge = ''
+              if sold_out
+                assign badge = 'out'
+              elsif on_sale and section.settings.show_sale_badge
+                if rank == 0
+                  assign badge = 'sale'
+                elsif product.price_varies
+                  assign badge = 'sale'
+                endif
+              endif
+
+              assign has_rating = false
+              assign r_pct = 0
+              assign r_val = 0
+              assign r_count = 0
+              if section.settings.show_rating
+                assign rmf = product.metafields.reviews.rating
+                if rmf != blank
+                  # A rating-type metafield exposes .rating and .scale_max; an
+                  # app that writes a plain decimal falls through to the value.
+                  assign r_raw = rmf.value.rating | default: rmf.value | plus: 0.0
+                  assign r_max = rmf.value.scale_max | default: 5 | plus: 0.0
+                  if r_max > 0
+                    assign r_val = r_raw | times: 5.0 | divided_by: r_max
+                    if r_val > 5
+                      assign r_val = 5
+                    endif
+                    if r_val > 0
+                      assign r_pct = r_val | times: 20
+                      assign has_rating = true
+                    endif
+                  endif
+                  assign r_count = product.metafields.reviews.rating_count.value | default: 0
+                endif
+              endif
+            -%}
+            <article class="ss-pslide4__card{% if sold_out %} ss-pslide4__card--out{% endif %}">
+              <a class="ss-pslide4__card-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}"></a>
+              <div class="ss-pslide4__media">
+                {%- if img != blank -%}
+                  <img class="ss-pslide4__img"
+                    src="{{ img | image_url: width: 700 }}"
+                    srcset="{{ img | image_url: width: 350 }} 350w, {{ img | image_url: width: 700 }} 700w, {{ img | image_url: width: 1000 }} 1000w"
+                    sizes="(max-width: 480px) 74vw, (max-width: 860px) 46vw, 25vw"
+                    alt="{{ img.alt | default: product.title | escape }}"
+                    width="{{ img.width }}" height="{{ img.height }}"
+                    loading="{% if forloop.index0 < cols %}eager{% else %}lazy{% endif %}">
+                {%- else -%}
+                  {%- assign slot = forloop.index0 | modulo: 6 | plus: 1 -%}
+                  {{ 'product-' | append: slot | placeholder_svg_tag: 'ss-pslide4__img' }}
+                {%- endif -%}
+
+                {%- if badge == 'out' -%}
+                  <span class="ss-pslide4__badge ss-pslide4__badge--out">{{ section.settings.soldout_text | escape }}</span>
+                {%- elsif badge == 'sale' -%}
+                  <span class="ss-pslide4__badge ss-pslide4__badge--sale">{% if off_pct > 0 %}{{ off_pct }}% off{% else %}{{ section.settings.sale_text | escape }}{% endif %}</span>
+                {%- endif -%}
+
+                {%- if rank == 1 -%}
+                  <span class="ss-pslide4__rank"><span>1</span><span class="ss-pslide4__rank-l">{{ section.settings.rank_label | escape }}</span></span>
+                {%- elsif rank > 1 -%}
+                  <span class="ss-pslide4__rank ss-pslide4__rank--plain"><span>0{{ rank }}</span></span>
+                {%- endif -%}
+              </div>
+
+              <h3 class="ss-pslide4__title">{{ product.title | escape }}</h3>
+              <p class="ss-pslide4__prices">
+                {%- if product.price_varies -%}
+                  <span class="ss-pslide4__from">From</span><span>{{ product.price_min | money }}</span>
+                {%- elsif on_sale -%}
+                  <span class="ss-pslide4__sr">Sale price</span>
+                  <span class="ss-pslide4__price--sale">{{ product.price | money }}</span>
+                  <span class="ss-pslide4__sr">Regular price</span>
+                  <s class="ss-pslide4__was">{{ product.compare_at_price | money }}</s>
+                {%- else -%}
+                  <span>{{ product.price | money }}</span>
+                {%- endif -%}
+              </p>
+
+              {%- if section.settings.show_rating -%}
+                <div class="ss-pslide4__rating">
+                  {%- if has_rating -%}
+                    <span class="ss-pslide4__stars" style="--ssp4-fill: {{ r_pct }}%;" role="img"
+                      aria-label="Rated {{ r_val | round: 1 }} out of 5{% if r_count > 0 %}, {{ r_count }} reviews{% endif %}"><span class="ss-pslide4__stars-base" aria-hidden="true">{{ stars5 }}</span><span class="ss-pslide4__stars-fill" aria-hidden="true">{{ stars5 }}</span></span>
+                    <span>{{ r_val | round: 1 }}{% if r_count > 0 %} ({{ r_count }}){% endif %}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        {%- else -%}
+          {%- comment -%} Editor-only preview, so a shopper never sees products they cannot buy. {%- endcomment -%}
+          {%- assign demo_names = 'Silk Slip Dress,Ribbed Knit Midi,Wool Blend Coat,Pleated Tea Dress,Cashmere Crew Knit,Leather Ankle Boot' | split: ',' -%}
+          {%- assign demo_prices = '$248.00,$154.00,$395.00,$212.00,$185.00,$225.00' | split: ',' -%}
+          {%- for i in (1..want) -%}
+            {%- liquid
+              assign d = forloop.index0 | modulo: 6
+              assign slot = d | plus: 1
+            -%}
+            <article class="ss-pslide4__card">
+              <a class="ss-pslide4__card-link" href="{{ routes.all_products_collection_url }}" aria-label="{{ demo_names[d] }}"></a>
+              <div class="ss-pslide4__media">
+                {{ 'product-' | append: slot | placeholder_svg_tag: 'ss-pslide4__img' }}
+                {%- if section.settings.show_rank and forloop.index == 1 -%}
+                  <span class="ss-pslide4__rank"><span>1</span><span class="ss-pslide4__rank-l">{{ section.settings.rank_label | escape }}</span></span>
+                {%- elsif section.settings.show_rank and forloop.index <= rank_depth -%}
+                  <span class="ss-pslide4__rank ss-pslide4__rank--plain"><span>0{{ forloop.index }}</span></span>
+                {%- endif -%}
+              </div>
+              <h3 class="ss-pslide4__title">{{ demo_names[d] }}</h3>
+              <p class="ss-pslide4__prices"><span>{{ demo_prices[d] }}</span></p>
+            </article>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      {%- if scrolls -%}
+        <div class="ss-pslide4__track" aria-hidden="true"><span class="ss-pslide4__thumb" data-ss-thumb></span></div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if scrolls -%}
+    <script>
+      (function () {
+        var root = document.querySelector('#shopify-section-{{ section.id }} [data-ss-pslide4]');
+        if (!root) return;
+        var rail = root.querySelector('[data-ss-rail]');
+        if (!rail) return;
+        var prev = root.querySelector('[data-ss-prev]');
+        var next = root.querySelector('[data-ss-next]');
+        var thumb = root.querySelector('[data-ss-thumb]');
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function step() {
+          var card = rail.querySelector('.ss-pslide4__card');
+          if (!card) return rail.clientWidth;
+          var s = window.getComputedStyle(rail);
+          return card.getBoundingClientRect().width + (parseFloat(s.columnGap || s.gap) || 0);
+        }
+        function sync() {
+          var max = rail.scrollWidth - rail.clientWidth;
+          if (prev) prev.disabled = rail.scrollLeft <= 1;
+          if (next) next.disabled = max <= 0 || rail.scrollLeft >= max - 1;
+          if (thumb) {
+            var visible = rail.clientWidth / rail.scrollWidth;
+            var w = Math.max(0.12, Math.min(1, visible));
+            thumb.style.width = (w * 100) + '%';
+            var travel = max > 0 ? rail.scrollLeft / max : 0;
+            thumb.style.transform = 'translateX(' + (travel * ((1 / w) - 1) * 100) + '%)';
+          }
+        }
+        if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: calm ? 'auto' : 'smooth' }); });
+        if (next) next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: calm ? 'auto' : 'smooth' }); });
+        rail.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('resize', sync);
+        sync();
+      })();
+    </script>
+  {%- endif -%}
+{%- endif -%}
+
+
+
+{% endif %}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Product Slider 4",
+  "tag": "section",
+  "class": "ss-pslide4-section sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_products",
+      "label": "Show sample collection until configured",
+      "default": true,
+      "info": "A non-purchasable example of this layout. Select your collection or products to replace it automatically."
+    },
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show the header",
+      "default": true
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pack for possibilities.",
+      "info": "Bold or italicise a word to tint it with the accent colour."
+    },
+    {
+      "type": "text",
+      "id": "rank_note",
+      "label": "Line under the heading",
+      "default": "Ranked by sales this month",
+      "info": "Only shows while the ranking is genuinely live."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "See everything"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Where the link goes",
+      "info": "Defaults to the collection, or your whole catalogue."
+    },
+    {
+      "type": "header",
+      "content": "Which products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Sort this collection by Best selling in your admin to unlock the rank numbers. Leave it empty to preview the section while you set it up."
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Or hand-pick the products",
+      "limit": 12,
+      "info": "Shown instead of the collection. A hand-picked list has no sales order, so the rank numbers stay hidden."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "How many to show",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Products per row",
+      "default": "4",
+      "options": [
+        {
+          "value": "3",
+          "label": "Three"
+        },
+        {
+          "value": "4",
+          "label": "Four"
+        },
+        {
+          "value": "5",
+          "label": "Five"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Products per row on mobile",
+      "default": "1.35",
+      "options": [
+        {
+          "value": "1.35",
+          "label": "One and a peek"
+        },
+        {
+          "value": "2.15",
+          "label": "Two and a peek"
+        },
+        {
+          "value": "2",
+          "label": "Two"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Space between cards",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show the arrows",
+      "default": true,
+      "info": "Hidden on phones, where the row is swiped and nothing should cover a photo."
+    },
+    {
+      "type": "header",
+      "content": "Proof",
+      "info": "Every signal here is read from live data. Nothing shows unless the data backs it."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rank",
+      "label": "Number the top three",
+      "default": true,
+      "info": "Only when the collection is genuinely sorted by Best selling."
+    },
+    {
+      "type": "text",
+      "id": "rank_label",
+      "label": "Wording on the number one",
+      "default": "Best seller"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star ratings",
+      "default": false,
+      "info": "Read from the reviews.rating metafield your review app writes. A product with no reviews simply shows no stars."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale_badge",
+      "label": "Show a discount badge",
+      "default": true,
+      "info": "From the real was-price. Sold out always shows."
+    },
+    {
+      "type": "text",
+      "id": "sale_text",
+      "label": "Discount wording when no percentage applies",
+      "default": "On sale"
+    },
+    {
+      "type": "text",
+      "id": "soldout_text",
+      "label": "Sold-out wording",
+      "default": "Sold out"
+    },
+    {
+      "type": "header",
+      "content": "The product card"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Photo shape",
+      "default": "1 / 1",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Tall (4:5)"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape (4:3)"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Photo corners",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Product name size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Type"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_head",
+      "label": "Heading font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 22,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "bg_transparent",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page background show through."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#EAF1F2"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1C211E"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#24525B",
+      "info": "The rank plate, the discount badge, the stars and highlighted heading words. Text on it is coloured for contrast automatically."
+    },
+    {
+      "type": "color",
+      "id": "tile_color",
+      "label": "Photo background",
+      "default": "#E3E5DF"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Edge to edge"
+        },
+        {
+          "value": "boxed",
+          "label": "Boxed, with a margin"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "section_margin",
+      "label": "Outer margin",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 20,
+      "info": "Boxed width only."
+    },
+    {
+      "type": "range",
+      "id": "section_outer_radius",
+      "label": "Outer corners",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "Boxed width only."
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Content width",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard (1200px)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (1400px)"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Product Slider 4",
+      "settings": {
+        "heading": "Pack for possibilities.",
+        "products_to_show": 4,
+        "show_rating": false,
+        "bg_color": "#EAF1F2",
+        "accent_color": "#24525B",
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "sshop_demo_products": true
+      }
+    }
+  ]
+}
+{% endschema %}

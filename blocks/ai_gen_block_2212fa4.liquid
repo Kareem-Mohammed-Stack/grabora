@@ -1,0 +1,144 @@
+{% doc %}
+  @prompt
+    Create an editable product feature section matching this reference layout: a wide light-gray background, centered compact heading with an orange-red bold condensed product name 'POWERFOLD X-RAY' and a small black subtitle '4-IN-1 FOLDABLE CHARGING STAND' beside it. Below, use two columns. Left: orange-red caption 'CHARGE 4 DEVICES AT ONCE' above a thin black rounded rectangle containing four circular outline device icons (phone, watch, earbuds, fourth charging device), separated by plus signs. Right: eight black minimalist feature icons in a 4-column by 2-row grid, each with a small centered editable caption. Reference captions: 'Up to 15W Wireless Fast Charge', 'Charges Phones of All Sizes', 'Case-Friendly', 'Built-in Charger for Apple Watch', 'Transparent Design', 'Foldable for Travel', 'Dimmable LED Lights', 'Includes Wall Charger and USB-C Cable'. Treat these as editable reference copy, not verified product specifications. Let the merchant edit every title and caption, replace each icon or image, and adjust background, accent color, spacing, and corners. Keep the section clean and compact with generous horizontal spacing. On mobile stack the device diagram above the feature grid and use two feature columns with readable captions. Do not include the black strip above the reference. Do not change other product page sections.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-powerfold-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: {{ block.settings.section_padding }}px;
+    background: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.corner_radius }}px;
+    color: {{ block.settings.text_color }};
+  }
+  .ai-powerfold-{{ ai_gen_id }} *, .ai-powerfold-{{ ai_gen_id }} *::before, .ai-powerfold-{{ ai_gen_id }} *::after { box-sizing: border-box; }
+  .ai-powerfold-{{ ai_gen_id }}__heading { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; text-align: center; margin: 0 0 28px; }
+  .ai-powerfold-{{ ai_gen_id }}__name { margin: 0; color: {{ block.settings.accent_color }}; font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; font-size: clamp(25px, 3vw, 38px); font-weight: 900; letter-spacing: .035em; line-height: 1; }
+  .ai-powerfold-{{ ai_gen_id }}__subtitle { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+  .ai-powerfold-{{ ai_gen_id }}__layout { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(0, 1.5fr); gap: clamp(30px, 6vw, 92px); align-items: center; }
+  .ai-powerfold-{{ ai_gen_id }}__diagram-title { color: {{ block.settings.accent_color }}; text-align: center; font-size: 14px; line-height: 1.3; font-weight: 800; letter-spacing: .04em; margin: 0 0 14px; }
+  .ai-powerfold-{{ ai_gen_id }}__diagram { border: 1px solid {{ block.settings.text_color }}; border-radius: {{ block.settings.diagram_radius }}px; min-height: 130px; padding: 22px 18px; display: flex; justify-content: center; align-items: center; gap: clamp(8px, 1.5vw, 20px); }
+  .ai-powerfold-{{ ai_gen_id }}__device { width: 48px; height: 48px; flex: 0 1 48px; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{ block.settings.text_color }}; border-radius: 50%; }
+  .ai-powerfold-{{ ai_gen_id }}__device img { width: 68%; height: 68%; object-fit: contain; }
+  .ai-powerfold-{{ ai_gen_id }}__device svg { width: 26px; height: 26px; fill: none; stroke: {{ block.settings.text_color }}; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ai-powerfold-{{ ai_gen_id }}__plus { font-size: 18px; font-weight: 400; flex: 0 0 auto; }
+  .ai-powerfold-{{ ai_gen_id }}__features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; }
+  .ai-powerfold-{{ ai_gen_id }}__feature { min-width: 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ai-powerfold-{{ ai_gen_id }}__feature-image { width: 40px; height: 40px; object-fit: contain; }
+  .ai-powerfold-{{ ai_gen_id }}__feature-icon { width: 36px; height: 36px; color: {{ block.settings.text_color }}; }
+  .ai-powerfold-{{ ai_gen_id }}__feature-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ai-powerfold-{{ ai_gen_id }}__caption { max-width: 160px; margin: 0; font-size: 12px; line-height: 1.4; }
+  @media screen and (max-width: 749px) {
+    .ai-powerfold-{{ ai_gen_id }} { padding: {{ block.settings.section_padding | times: 0.7 | round }}px; }
+    .ai-powerfold-{{ ai_gen_id }}__heading { margin-bottom: 24px; }
+    .ai-powerfold-{{ ai_gen_id }}__layout { grid-template-columns: 1fr; gap: 30px; }
+    .ai-powerfold-{{ ai_gen_id }}__diagram { min-height: 112px; padding: 16px 10px; gap: clamp(8px, 3vw, 20px); }
+    .ai-powerfold-{{ ai_gen_id }}__features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+    .ai-powerfold-{{ ai_gen_id }}__caption { font-size: 12px; }
+  }
+  @media screen and (max-width: 360px) { .ai-powerfold-{{ ai_gen_id }}__device { width: 42px; height: 42px; flex-basis: 42px; } }
+{% endstyle %}
+
+<div class="ai-powerfold-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <header class="ai-powerfold-{{ ai_gen_id }}__heading">
+    <h2 class="ai-powerfold-{{ ai_gen_id }}__name">{{ block.settings.product_name | escape }}</h2>
+    <p class="ai-powerfold-{{ ai_gen_id }}__subtitle">{{ block.settings.subtitle | escape }}</p>
+  </header>
+  <div class="ai-powerfold-{{ ai_gen_id }}__layout">
+    <div class="ai-powerfold-{{ ai_gen_id }}__diagram-wrap">
+      <h3 class="ai-powerfold-{{ ai_gen_id }}__diagram-title">{{ block.settings.diagram_title | escape }}</h3>
+      <div class="ai-powerfold-{{ ai_gen_id }}__diagram" aria-label="{{ block.settings.diagram_title | escape }}">
+        {% for i in (1..4) %}
+          {% assign image_key = 'device_image_' | append: i %}
+          <div class="ai-powerfold-{{ ai_gen_id }}__device">
+            {% if block.settings[image_key] %}
+              <img src="{{ block.settings[image_key] | image_url: width: 120 }}" alt="" loading="lazy" width="48" height="48">
+            {% else %}
+              {% case i %}
+                {% when 1 %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.2"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                {% when 2 %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3"/></svg>
+                {% when 3 %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v5a2 2 0 0 0 4 0v-5a2 2 0 0 0-4 0ZM13 11v5a2 2 0 0 0 4 0v-5a2 2 0 0 0-4 0Z"/><path d="M7 13H5v3a4 4 0 0 0 4 4h2M17 13h2v3a4 4 0 0 1-4 4h-2"/></svg>
+                {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h4M13 12h4M12 9v6"/></svg>
+              {% endcase %}
+            {% endif %}
+          </div>
+          {% unless forloop.last %}<span class="ai-powerfold-{{ ai_gen_id }}__plus" aria-hidden="true">+</span>{% endunless %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="ai-powerfold-{{ ai_gen_id }}__features">
+      {% for i in (1..8) %}
+        {% assign caption_key = 'feature_caption_' | append: i %}
+        {% assign image_key = 'feature_image_' | append: i %}
+        <div class="ai-powerfold-{{ ai_gen_id }}__feature">
+          {% if block.settings[image_key] %}
+            <img class="ai-powerfold-{{ ai_gen_id }}__feature-image" src="{{ block.settings[image_key] | image_url: width: 120 }}" alt="" loading="lazy" width="40" height="40">
+          {% else %}
+            <span class="ai-powerfold-{{ ai_gen_id }}__feature-icon" aria-hidden="true">
+              {% case i %}
+                {% when 1 %}<svg viewBox="0 0 40 40"><rect x="13" y="4" width="14" height="26" rx="3"/><path d="M18 34h4M20 10v9M16 14h8"/></svg>
+                {% when 2 %}<svg viewBox="0 0 40 40"><rect x="11" y="7" width="18" height="26" rx="4"/><path d="M16 11h8M17 29h6"/></svg>
+                {% when 3 %}<svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="16" rx="3"/><path d="m14 20 4 4 8-9"/></svg>
+                {% when 4 %}<svg viewBox="0 0 40 40"><rect x="13" y="8" width="14" height="22" rx="6"/><path d="M16 8V4h8v4M16 30v5h8v-5"/></svg>
+                {% when 5 %}<svg viewBox="0 0 40 40"><path d="M7 13h26v17H7zM12 9h16v4M12 30h16"/><path d="M17 20h6"/></svg>
+                {% when 6 %}<svg viewBox="0 0 40 40"><path d="M8 22 20 10l12 12v10H8zM15 32V21h10v11"/><path d="M5 12 20 4l15 8"/></svg>
+                {% when 7 %}<svg viewBox="0 0 40 40"><path d="M20 5v5M20 30v5M5 20h5M30 20h5M9.4 9.4l3.5 3.5M27.1 27.1l3.5 3.5M30.6 9.4l-3.5 3.5M12.9 27.1l-3.5 3.5"/><circle cx="20" cy="20" r="8"/></svg>
+                {% else %}<svg viewBox="0 0 40 40"><rect x="6" y="10" width="21" height="20" rx="3"/><path d="M27 16h5l3 4v7h-8M12 30h14M13 16v8M18 16v8M23 16v8"/><circle cx="12" cy="31" r="2"/><circle cx="29" cy="31" r="2"/></svg>
+              {% endcase %}
+            </span>
+          {% endif %}
+          <p class="ai-powerfold-{{ ai_gen_id }}__caption">{{ block.settings[caption_key] | escape }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product feature layout",
+  "settings": [
+    { "type": "header", "content": "Heading and diagram" },
+    { "type": "text", "id": "product_name", "label": "Product name", "default": "POWERFOLD X-RAY" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "4-IN-1 FOLDABLE CHARGING STAND" },
+    { "type": "text", "id": "diagram_title", "label": "Diagram caption", "default": "CHARGE 4 DEVICES AT ONCE" },
+    { "type": "header", "content": "Device images" },
+    { "type": "image_picker", "id": "device_image_1", "label": "Device 1 image" },
+    { "type": "image_picker", "id": "device_image_2", "label": "Device 2 image" },
+    { "type": "image_picker", "id": "device_image_3", "label": "Device 3 image" },
+    { "type": "image_picker", "id": "device_image_4", "label": "Device 4 image" },
+    { "type": "header", "content": "Feature captions and images" },
+    { "type": "text", "id": "feature_caption_1", "label": "Feature 1 caption", "default": "Up to 15W Wireless Fast Charge" },
+    { "type": "image_picker", "id": "feature_image_1", "label": "Feature 1 image" },
+    { "type": "text", "id": "feature_caption_2", "label": "Feature 2 caption", "default": "Charges Phones of All Sizes" },
+    { "type": "image_picker", "id": "feature_image_2", "label": "Feature 2 image" },
+    { "type": "text", "id": "feature_caption_3", "label": "Feature 3 caption", "default": "Case-Friendly" },
+    { "type": "image_picker", "id": "feature_image_3", "label": "Feature 3 image" },
+    { "type": "text", "id": "feature_caption_4", "label": "Feature 4 caption", "default": "Built-in Charger for Apple Watch" },
+    { "type": "image_picker", "id": "feature_image_4", "label": "Feature 4 image" },
+    { "type": "text", "id": "feature_caption_5", "label": "Feature 5 caption", "default": "Transparent Design" },
+    { "type": "image_picker", "id": "feature_image_5", "label": "Feature 5 image" },
+    { "type": "text", "id": "feature_caption_6", "label": "Feature 6 caption", "default": "Foldable for Travel" },
+    { "type": "image_picker", "id": "feature_image_6", "label": "Feature 6 image" },
+    { "type": "text", "id": "feature_caption_7", "label": "Feature 7 caption", "default": "Dimmable LED Lights" },
+    { "type": "image_picker", "id": "feature_image_7", "label": "Feature 7 image" },
+    { "type": "text", "id": "feature_caption_8", "label": "Feature 8 caption", "default": "Includes Wall Charger and USB-C Cable" },
+    { "type": "image_picker", "id": "feature_image_8", "label": "Feature 8 image" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#EEEEEE" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#D94A2D" },
+    { "type": "color", "id": "text_color", "label": "Text and icons", "default": "#111111" },
+    { "type": "range", "id": "section_padding", "label": "Section spacing", "min": 10, "max": 70, "step": 5, "unit": "px", "default": 35 },
+    { "type": "range", "id": "corner_radius", "label": "Section corners", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 8 },
+    { "type": "range", "id": "diagram_radius", "label": "Diagram corners", "min": 0, "max": 30, "step": 2, "unit": "px", "default": 12 }
+  ],
+  "presets": [{ "name": "Product feature layout" }],
+  "tag": null,
+  "class": "product-feature-layout"
+}
+{% endschema %}

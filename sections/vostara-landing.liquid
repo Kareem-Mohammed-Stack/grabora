@@ -1,0 +1,380 @@
+{%- if product.handle == 'vostara-wireless-hair-straightening-comb-with-negative-ion-technology-1' -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign save = 0
+  if v.compare_at_price > v.price
+    assign save = v.compare_at_price | minus: v.price | times: 100.0 | divided_by: v.compare_at_price | round
+  endif
+  assign black = product.variants | where: 'option1', 'black' | first
+  assign white = product.variants | where: 'option1', 'white' | first
+  assign black_img = black.featured_image | default: product.featured_image
+  assign white_img = white.featured_image | default: product.images[3] | default: product.featured_image
+-%}
+<div class="vostara-landing" id="vostara-landing">
+  <section class="vl-section">
+    <div class="vl-wrap">
+      <div class="vl-head">
+        <p class="vl-kicker">Key points</p>
+        <h2>What this comb is built to do.</h2>
+      </div>
+      <ul class="vl-benefits">
+        <li><strong>Cordless</strong><span>Rechargeable styling, away from an outlet.</span></li>
+        <li><strong>Ceramic heat</strong><span>Smooth, consistent passes.</span></li>
+        <li><strong>Negative ions</strong><span>Helps tame frizz.</span></li>
+        <li><strong>3 LCD settings</strong><span>Choose the heat on the display.</span></li>
+        <li><strong>Straighten or curl</strong><span>Designed for both.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="vl-section vl-soft">
+    <div class="vl-wrap">
+      <div class="vl-head vl-head-left">
+        <p class="vl-kicker">The problem</p>
+        <h2>Styled hair does not stay neat once you leave the mirror.</h2>
+      </div>
+      <ul class="vl-list">
+        <li>Frizz shows up when you are already out the door.</li>
+        <li>A corded iron is no help at a desk, in a bag, or while traveling.</li>
+        <li>Starting a full styling routine again takes more time than you have.</li>
+        <li>You want a portable comb, not another appliance that has to stay plugged in.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="vl-section">
+    <div class="vl-wrap vl-split">
+      <div>
+        <p class="vl-kicker">The fix</p>
+        <h2>A cordless comb for smoothing and shaping.</h2>
+        <p class="vl-lead">{{ product.title }} is a rechargeable styling comb with ceramic heating, negative ion technology, and 3 heat settings on an LCD display. It is designed for both straightening and curling.</p>
+        <ul class="vl-list">
+          <li>Cordless and rechargeable, so you can style away from an outlet.</li>
+          <li>Ceramic heating for a smooth, consistent pass.</li>
+          <li>Negative ion technology helps tame frizz.</li>
+          <li>3 heat settings, shown on a clear LCD display.</li>
+          <li>Designed for both straightening and curling.</li>
+        </ul>
+      </div>
+      <figure class="vl-split-media">
+        <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.title | escape }}" width="1080" height="1080" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <section class="vl-section vl-soft">
+    <div class="vl-wrap">
+      <div class="vl-head">
+        <p class="vl-kicker">Why this comb</p>
+        <h2>Built around the features on this product.</h2>
+      </div>
+      <div class="vl-info">
+        <article class="vl-info-card">
+          <h3>Cordless and rechargeable</h3>
+          <p>Style without staying next to a wall outlet.</p>
+          <div class="vl-info-media"><img src="{{ product.images[0] | image_url: width: 1200 }}" alt="{{ product.title | escape }}" width="800" height="800" loading="lazy"></div>
+        </article>
+        <article class="vl-info-card">
+          <h3>Ceramic heating</h3>
+          <p>Made for smooth, consistent results.</p>
+          <div class="vl-info-media"><img src="{{ product.images[1] | image_url: width: 1200 }}" alt="Black {{ product.title | escape }}" width="800" height="800" loading="lazy"></div>
+        </article>
+        <article class="vl-info-card">
+          <h3>Negative ion technology</h3>
+          <p>Helps tame frizz while you comb through.</p>
+          <div class="vl-info-media"><img src="{{ product.images[2] | image_url: width: 1200 }}" alt="{{ product.title | escape }}" width="800" height="800" loading="lazy"></div>
+        </article>
+        <article class="vl-info-card">
+          <h3>3 LCD heat settings</h3>
+          <p>Choose a setting on the clear display.</p>
+          <div class="vl-info-media"><img src="{{ product.images[3] | image_url: width: 1200 }}" alt="White {{ product.title | escape }}" width="800" height="800" loading="lazy"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="vl-section">
+    <div class="vl-wrap">
+      <div class="vl-head">
+        <p class="vl-kicker">See it in action</p>
+        <h2>Every photo of this comb.</h2>
+      </div>
+      {%- assign demo_videos = product.media | where: 'media_type', 'video' -%}
+      {%- if demo_videos.size > 0 -%}
+        <div class="vl-stage">
+          <div class="vl-stage-main">
+            {{ demo_videos.first | video_tag: controls: true, image_size: '800x' }}
+          </div>
+        </div>
+      {%- else -%}
+        <div class="vl-stage" data-vl-stage>
+          <div class="vl-stage-main">
+            <img src="{{ product.images[0] | image_url: width: 900 }}" alt="{{ product.title | escape }}" width="800" height="800">
+          </div>
+          <div class="vl-thumbs" role="tablist" aria-label="Product photos">
+            {%- for image in product.images limit: 4 -%}
+              <button type="button" class="vl-thumb{% if forloop.first %} is-active{% endif %}" data-src="{{ image | image_url: width: 900 }}" aria-label="Show photo {{ forloop.index }}">
+                <img src="{{ image | image_url: width: 400 }}" alt="" width="200" height="200">
+                <span>Photo {{ forloop.index }}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+        </div>
+        <p class="vl-note">This product page has photos only. There is no demo video on the listing.</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <section class="vl-section vl-soft">
+    <div class="vl-wrap">
+      <div class="vl-head">
+        <p class="vl-kicker">How it works</p>
+        <h2>Four steps with this comb.</h2>
+      </div>
+      <ol class="vl-steps">
+        <li><span>01</span><h3>Charge it</h3><p>It is cordless and rechargeable.</p></li>
+        <li><span>02</span><h3>Pick a heat setting</h3><p>There are 3 settings on the LCD display.</p></li>
+        <li><span>03</span><h3>Start on dry hair</h3><p>Comb through the section you want to style.</p></li>
+        <li><span>04</span><h3>Straighten or curl</h3><p>The comb is designed for both.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="vl-section">
+    <div class="vl-wrap vl-compare-block">
+      <div class="vl-head">
+        <p class="vl-kicker">Two finishes</p>
+        <h2>Black or white. Same comb.</h2>
+      </div>
+      <div class="vl-compare" data-vl-compare>
+        <img class="vl-compare-base" src="{{ white_img | image_url: width: 1200 }}" alt="White finish" width="800" height="800">
+        <img class="vl-compare-top" src="{{ black_img | image_url: width: 1200 }}" alt="Black finish" width="800" height="800">
+        <span class="vl-tag vl-tag-left">Black</span>
+        <span class="vl-tag vl-tag-right">White</span>
+        <div class="vl-handle" aria-hidden="true"><span></span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare the black and white finishes">
+      </div>
+      <p class="vl-note">Drag to compare the two color options. These photos show the comb, not a hair result.</p>
+    </div>
+  </section>
+
+  <section class="vl-section vl-soft" id="vostara-faq">
+    <div class="vl-wrap">
+      <div class="vl-head">
+        <p class="vl-kicker">FAQ</p>
+        <h2>Answers from the product details.</h2>
+      </div>
+      <div class="vl-faq">
+        <details>
+          <summary>Is it cordless?</summary>
+          <div><p>Yes. It is a rechargeable wireless hair straightening comb.</p></div>
+        </details>
+        <details>
+          <summary>How do I charge it?</summary>
+          <div><p>Charge it before you style. The listing describes it as cordless and rechargeable. A charge time and battery runtime are not published for this comb.</p></div>
+        </details>
+        <details>
+          <summary>How many heat settings does it have?</summary>
+          <div><p>3 heat settings, shown on a clear LCD display. Specific temperatures are not listed.</p></div>
+        </details>
+        <details>
+          <summary>What hair can I use it on?</summary>
+          <div><p>Use it on dry hair. It is designed for straightening and curling, and the negative ion technology helps tame frizz. If you are unsure, start on a lower setting.</p></div>
+        </details>
+        <details>
+          <summary>Can it straighten and curl?</summary>
+          <div><p>Yes. It is designed for both straightening and curling.</p></div>
+        </details>
+        <details>
+          <summary>What does the negative ion technology do?</summary>
+          <div><p>Negative ion technology helps tame frizz.</p></div>
+        </details>
+        <details>
+          <summary>How long does shipping take?</summary>
+          <div><p>Shipping takes around 14 business days. All orders include tracked shipping.</p></div>
+        </details>
+        <details>
+          <summary>How do I track my order?</summary>
+          <div><p>Orders include tracked shipping. Tracking details are sent when the order ships.</p></div>
+        </details>
+        <details>
+          <summary>What is the return window?</summary>
+          <div><p>You can request a return within 14 days of delivery for unused products in original packaging.</p></div>
+        </details>
+        <details>
+          <summary>When is a refund issued?</summary>
+          <div><p>Refunds are issued within 14 days after the return is received and approved.</p></div>
+        </details>
+        <details>
+          <summary>Are payments secure?</summary>
+          <div><p>Checkout uses Grabora payment methods, including the cards and wallets shown on the site.</p></div>
+        </details>
+        <details>
+          <summary>How do I contact support?</summary>
+          <div><p>Email <a href="mailto:Contact@grabora.net">Contact@grabora.net</a>.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="vl-section">
+    <div class="vl-wrap">
+      <div class="vl-head">
+        <p class="vl-kicker">Reviews</p>
+        <h2>What customers say.</h2>
+      </div>
+      <p class="vl-note">No customer reviews are published for this comb yet.</p>
+    </div>
+  </section>
+
+  <section class="vl-section">
+    <div class="vl-wrap">
+      <div class="vl-cta">
+        <p class="vl-kicker">Grabora</p>
+        <h2>{{ product.title }}</h2>
+        <p class="vl-price">
+          {{ v.price | money }}
+          {%- if v.compare_at_price > v.price -%}
+            <s>{{ v.compare_at_price | money }}</s>
+            <em>{{ save }}% off</em>
+          {%- endif -%}
+        </p>
+        <p>Cordless, rechargeable, and designed for straightening or curling. Tracked shipping in around 14 business days. Returns within 14 days.</p>
+        <button type="button" class="vl-btn" data-vl-atc>Add to cart</button>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+  .vostara-landing { --vl-blue:#AB2EFB; --vl-ink:#1f1d24; --vl-smoke:#5c5866; --vl-line:#F3E4FE; --vl-soft:#ffffff; color:var(--vl-ink); background:#fff; }
+  .vostara-landing h2 { font-size:clamp(2.8rem,4vw,4.4rem); line-height:1.08; margin:0; letter-spacing:-0.03em; color:var(--vl-ink); }
+  .vostara-landing h3 { margin:0; font-size:1.9rem; line-height:1.25; }
+  .vl-wrap { max-width:1120px; margin:0 auto; padding:0 1.6rem; }
+  .vl-section { padding:7.2rem 0; }
+  .vl-soft { background:var(--vl-soft); }
+  .vl-head { text-align:center; max-width:760px; margin:0 auto 2.8rem; }
+  .vl-head-left, .vl-split .vl-head { text-align:left; margin-left:0; }
+  .vl-kicker { margin:0 0 0.8rem; letter-spacing:0.16em; text-transform:uppercase; font-size:1.2rem; font-weight:700; color:var(--vl-blue); }
+  .vl-lead, .vl-note { color:var(--vl-smoke); font-size:1.6rem; line-height:1.6; }
+  .vl-note { text-align:center; max-width:640px; margin:1.6rem auto 0; }
+  .vl-benefits { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.2rem; margin:0; padding:0; list-style:none; }
+  .vl-benefits li { background:#fff; border:1px solid var(--vl-line); border-radius:1.6rem; padding:1.8rem 1.4rem; }
+  .vl-benefits strong, .vl-benefits span { display:block; }
+  .vl-benefits span { margin-top:0.4rem; color:var(--vl-smoke); font-size:1.4rem; }
+  .vl-list { margin:0; padding:0; list-style:none; max-width:720px; }
+  .vl-list li { position:relative; padding:0.7rem 0 0.7rem 2.2rem; font-size:1.6rem; }
+  .vl-list li:before { content:""; position:absolute; left:0; top:1.25rem; width:0.9rem; height:0.9rem; border-radius:50%; background:var(--vl-blue); }
+  .vl-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(2.8rem,5vw,5.6rem); align-items:center; }
+  .vl-split-media, .vl-info-media, .vl-stage-main, .vl-compare { background:var(--vl-soft); border:1px solid var(--vl-line); overflow:hidden; }
+  .vl-split-media { margin:0; border-radius:1.8rem; aspect-ratio:4/5; max-width:520px; justify-self:end; }
+  .vl-split-media img, .vl-info-media img, .vl-stage-main img, .vl-thumb img { width:100%; height:100%; object-fit:contain; display:block; }
+  .vl-info { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .vl-info-card { display:flex; flex-direction:column; margin:0; padding:0; background:#1f1d24; border:1px solid #e5dfe5; border-radius:20px; overflow:hidden; }
+  .vl-info-card h3 { margin:0; padding:22px 22px 8px; color:#fff; font-size:2.16rem; font-weight:600; line-height:1.3; text-align:left; }
+  .vl-info-card p { margin:0; padding:0 22px 16px; color:rgba(255,255,255,.78); font-size:1.5rem; line-height:1.5; }
+  .vl-steps p { margin:0; color:var(--vl-smoke); font-size:1.5rem; line-height:1.5; }
+  .vl-info-media { border:0; border-radius:0; aspect-ratio:1; background:#1f1d24; }
+  .vl-stage-main { position:relative; width:min(400px,calc(100vw - 3.2rem)); aspect-ratio:9/16; margin:0 auto; border-radius:2.2rem; }
+  .vl-thumbs { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; max-width:720px; margin:2rem auto 0; }
+  .vl-thumb { border:2px solid transparent; border-radius:1.4rem; overflow:hidden; padding:0 0 1rem; background:#fff; cursor:pointer; color:var(--vl-ink); }
+  .vl-thumb img { aspect-ratio:1; background:var(--vl-soft); }
+  .vl-thumb span { display:block; margin-top:0.6rem; font-size:1.3rem; font-weight:600; }
+  .vl-thumb.is-active { border-color:var(--vl-blue); }
+  .vl-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:1.6rem; margin:0; padding:0; list-style:none; }
+  .vl-steps li { background:#fff; border:1px solid var(--vl-line); border-radius:1.8rem; padding:2.4rem 1.8rem; text-align:center; }
+  .vl-steps span { display:block; margin-bottom:0.8rem; color:var(--vl-blue); font-weight:800; font-size:2rem; }
+  .vl-steps h3 { margin-bottom:0.8rem; }
+  .vl-compare-block { display:flex; flex-direction:column; align-items:center; }
+  .vl-compare { position:relative; width:min(520px,100%); aspect-ratio:4/5; border-radius:2rem; touch-action:pan-y; }
+  .vl-compare img { position:absolute; inset:0; }
+  .vl-compare-top { clip-path:inset(0 50% 0 0); }
+  .vl-tag { position:absolute; top:1.4rem; z-index:2; padding:0.4rem 1rem; border-radius:999px; background:rgba(31,29,36,.65); color:#fff; font-size:1.2rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .vl-tag-left { left:1.4rem; }
+  .vl-tag-right { right:1.4rem; }
+  .vl-handle { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; transform:translateX(-50%); z-index:2; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
+  .vl-handle span { position:absolute; top:50%; left:50%; width:4.4rem; height:4.4rem; border-radius:50%; background:#fff; color:var(--vl-blue); transform:translate(-50%,-50%); box-shadow:0 10px 24px rgba(0,0,0,.18); }
+  .vl-handle span:before { content:""; position:absolute; inset:1.5rem 1.2rem; border-left:2px solid var(--vl-blue); border-right:2px solid var(--vl-blue); }
+  .vl-compare input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; z-index:3; }
+  .vl-faq { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:1.1rem; }
+  .vl-faq details { border:1px solid var(--vl-line); border-radius:1.4rem; background:#fff; overflow:hidden; }
+  .vl-faq summary { padding:1.8rem 2.2rem; font-weight:700; font-size:1.6rem; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:1.6rem; }
+  .vl-faq summary::-webkit-details-marker { display:none; }
+  .vl-faq summary:after { content:"+"; color:var(--vl-blue); font-size:2.4rem; line-height:1; }
+  .vl-faq details[open] summary:after { transform:rotate(45deg); }
+  .vl-faq details div { padding:0 2.2rem 1.8rem; color:var(--vl-smoke); font-size:1.5rem; line-height:1.65; }
+  .vl-faq a { color:var(--vl-blue); }
+  .vl-cta { position:relative; overflow:hidden; border-radius:2.8rem; padding:clamp(3.2rem,5vw,5.6rem); text-align:center; color:#fff; background:#AB2EFB; }
+  .vl-cta:before { content:""; position:absolute; width:35rem; height:35rem; right:-8rem; top:-16rem; background:radial-gradient(circle, rgba(122,162,255,.7), transparent 70%); pointer-events:none; }
+  .vl-cta > * { position:relative; }
+  .vl-cta h2, .vl-cta .vl-kicker, .vl-cta p { color:#fff; }
+  .vl-cta p { max-width:640px; margin:1.2rem auto 2.4rem; font-size:1.6rem; line-height:1.55; }
+  .vl-price { font-size:3.2rem; font-weight:800; }
+  .vl-price s { margin-left:0.8rem; font-size:1.8rem; font-weight:500; opacity:.75; }
+  .vl-price em { margin-left:0.8rem; font-style:normal; font-size:1.4rem; letter-spacing:.06em; }
+  .vl-btn { display:inline-flex; align-items:center; justify-content:center; min-height:5.2rem; min-width:24rem; padding:0 2.8rem; border:0; border-radius:999px; background:#fff; color:#AB2EFB; font-weight:800; font-size:1.6rem; cursor:pointer; }
+  .product__title { color:#AB2EFB; font-weight:800; letter-spacing:-0.03em; }
+  .vostara-kicker { margin:0 0 0.4rem; letter-spacing:0.16em; text-transform:uppercase; font-size:1.2rem; font-weight:700; color:#AB2EFB; }
+  .vostara-facts { margin:1.2rem 0 0; padding:0; list-style:none; }
+  .vostara-facts li { position:relative; padding:0.45rem 0 0.45rem 1.8rem; }
+  .vostara-facts li:before { content:""; position:absolute; left:0; top:0.95rem; width:0.8rem; height:0.8rem; border-radius:50%; background:#AB2EFB; }
+  @media screen and (max-width: 989px) {
+    .vl-benefits, .vl-steps, .vl-info { grid-template-columns:1fr 1fr; }
+    .vl-split { grid-template-columns:1fr; }
+    .vl-split-media { justify-self:stretch; max-width:none; }
+  }
+  @media screen and (max-width: 749px) {
+    .vl-section { padding:4.8rem 0; }
+    .vl-benefits { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:1rem; }
+    .vl-benefits li { min-width:78%; scroll-snap-align:start; }
+    .vl-info, .vl-steps, .vl-thumbs { grid-template-columns:1fr; }
+    .vl-thumbs { grid-template-columns:repeat(4,1fr); }
+  }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var root = document.getElementById('vostara-landing');
+    if (!root) return;
+    var stage = root.querySelector('[data-vl-stage]');
+    if (stage) {
+      var main = stage.querySelector('.vl-stage-main img');
+      stage.querySelectorAll('.vl-thumb').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          main.src = btn.getAttribute('data-src');
+          stage.querySelectorAll('.vl-thumb').forEach(function (el) { el.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+        });
+      });
+    }
+    var compare = root.querySelector('[data-vl-compare]');
+    if (compare) {
+      var top = compare.querySelector('.vl-compare-top');
+      var handle = compare.querySelector('.vl-handle');
+      var range = compare.querySelector('input');
+      var paint = function () {
+        var value = range.value;
+        top.style.clipPath = 'inset(0 ' + (100 - value) + '% 0 0)';
+        handle.style.left = value + '%';
+      };
+      range.addEventListener('input', paint);
+      paint();
+    }
+    var atc = root.querySelector('[data-vl-atc]');
+    if (atc) {
+      atc.addEventListener('click', function () {
+        var button = document.querySelector('product-form button[name="add"], form[action*="/cart/add"] button[name="add"]');
+        if (button) button.click();
+      });
+    }
+  });
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Grabora landing",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [],
+  "presets": [{ "name": "Grabora landing" }]
+}
+{% endschema %}

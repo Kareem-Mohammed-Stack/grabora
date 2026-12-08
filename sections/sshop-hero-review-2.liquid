@@ -1,0 +1,1535 @@
+{% liquid
+assign sshop_section_bg_image = section.settings.bg_image
+if sshop_section_bg_image == blank and section.settings.sshop_demo_images
+  assign sshop_section_bg_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-jewelry-editorial-3b9d58a6c459.jpg'
+endif
+assign sshop_section_mobile_image = section.settings.mobile_image
+if sshop_section_mobile_image == blank and section.settings.sshop_demo_images
+  assign sshop_section_mobile_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-jewelry-editorial-3b9d58a6c459.jpg'
+endif
+assign sshop_section_bg_video_poster = section.settings.bg_video_poster
+if sshop_section_bg_video_poster == blank and section.settings.sshop_demo_images
+  assign sshop_section_bg_video_poster = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-jewelry-editorial-3b9d58a6c459.jpg'
+endif
+%}
+{% comment %}
+  Hero Review 2
+  A hero whose proof is gathered into one frosted panel: the stars and a real
+  customer quote sit together in a tinted card under the heading, so they hold
+  up over a bright or busy photograph.
+
+  Sibling of Hero Review 1, which sets the same proof loose in the flow. The
+  panel is the whole difference, and it is why this one survives imagery the
+  other cannot.
+
+  Nothing here invents a rating. The stars, the score and the count are all
+  typed by the merchant, and every one of them is off by default.
+
+  Self-contained: styles, script and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign bg_type = section.settings.bg_type | default: 'image'
+  assign bg_image = sshop_section_bg_image
+  assign mobile_image = sshop_section_mobile_image
+  assign video_url = section.settings.bg_video_url
+  assign video_poster = sshop_section_bg_video_poster
+  assign bg_color = section.settings.bg_color | default: '#2C2019'
+  assign fx = section.settings.image_focal_x | default: 'center'
+  assign fy = section.settings.image_focal_y | default: 'center'
+  assign focal = fx | append: ' ' | append: fy
+
+  assign has_video = false
+  if bg_type == 'video' and video_url != blank
+    assign has_video = true
+  endif
+
+  assign ov_style = section.settings.overlay_style | default: 'left'
+  assign ov_op = section.settings.overlay_opacity | plus: 0
+  assign ov_color = section.settings.overlay_color | default: '#2C2019'
+  assign ov_alpha = ov_op | divided_by: 100.0
+
+  assign height_mode = section.settings.section_height | default: 'fixed'
+  assign fixed_h = section.settings.fixed_height | plus: 0
+  assign m_h = section.settings.mobile_fixed_height | plus: 0
+  assign ax = section.settings.content_align_x | default: 'left'
+  assign ay = section.settings.content_align_y | default: 'bottom'
+  assign m_ax = section.settings.mobile_align_x | default: 'left'
+  assign m_ay = section.settings.mobile_align_y | default: 'bottom'
+  assign content_max = section.settings.content_max_width | plus: 0
+  assign gap = section.settings.content_gap | plus: 0
+
+  assign star_style = section.settings.star_style | default: 'tile'
+
+  assign panel_color = section.settings.panel_color | default: '#1B120B'
+  assign panel_op = section.settings.panel_opacity | plus: 0
+  assign panel_alpha = panel_op | divided_by: 100.0
+  assign panel_fill = panel_color | color_modify: 'alpha', panel_alpha
+  assign panel_blur = section.settings.panel_blur | plus: 0
+  assign panel_radius = section.settings.panel_radius | plus: 0
+
+  # The panel is a tint over the photo, so the ink inside it is measured
+  # against the tint at FULL strength — the darkest the words will ever sit on
+  # is the tint itself, and anything paler behind only helps.
+  assign ink = section.settings.text_color | default: '#F7F2EB'
+  assign panel_probe = panel_color | color_brightness
+  assign panel_ink = ink
+  if panel_probe
+    assign own = ink | color_brightness
+    assign p_ratio = 0
+    if own
+      assign p_ratio = panel_color | color_contrast: ink
+    endif
+    if p_ratio < 4.5
+      assign pw = panel_color | color_contrast: '#FFFFFF'
+      assign pb = panel_color | color_contrast: '#000000'
+      assign panel_ink = '#000000'
+      if pw > pb
+        assign panel_ink = '#FFFFFF'
+      endif
+    endif
+  endif
+
+  # Does anything actually go in the panel? With no rating and no quote the
+  # panel would render as an empty tinted rectangle, which reads as a fault.
+  assign has_proof = false
+  for block in section.blocks
+assign sshop_block_platform_logo = block.settings.platform_logo
+assign sshop_block_avatar = block.settings.avatar
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+
+when 1
+
+when 2
+
+when 3
+assign sshop_block_platform_logo = block.settings.platform_logo
+when 4
+assign sshop_block_avatar = block.settings.avatar
+if sshop_block_avatar == blank and section.settings.sshop_demo_images
+  assign sshop_block_avatar = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-team-1-bb8473223267.jpg'
+endif
+endcase
+endif
+    if block.type == 'rating' or block.type == 'review'
+      assign has_proof = true
+    endif
+  endfor
+
+  assign accent = section.settings.accent_color | default: '#E4B45E'
+  assign star = section.settings.star_color | default: '#E4B45E'
+  assign btn_bg = section.settings.button_bg | default: '#FBF8F3'
+  assign btn_ink = section.settings.button_text | default: '#2C2019'
+
+  # The filled button is a surface the merchant picks, so its label is measured
+  # against that fill. color_brightness returns nil on an unset or invalid pick
+  # and would poison color_contrast, so probe first.
+  assign b_probe = btn_bg | color_brightness
+  if b_probe
+    assign own = btn_ink | color_brightness
+    assign ratio = 0
+    if own
+      assign ratio = btn_bg | color_contrast: btn_ink
+    endif
+    if ratio < 4.5
+      assign bw = btn_bg | color_contrast: '#FFFFFF'
+      assign bb = btn_bg | color_contrast: '#000000'
+      assign btn_ink = '#000000'
+      if bw > bb
+        assign btn_ink = '#FFFFFF'
+      endif
+    endif
+  endif
+
+  assign boxed = false
+  if section.settings.section_width == 'boxed'
+    assign boxed = true
+  endif
+  assign radius = section.settings.border_radius | plus: 0
+  assign pad_x = section.settings.padding_x | plus: 0
+  assign pad_y = section.settings.padding_y | plus: 0
+  assign m_pad_x = section.settings.mobile_padding_x | plus: 0
+  assign m_pad_y = section.settings.mobile_padding_y | plus: 0
+
+  case ay
+    when 'top'
+      assign flex_y = 'flex-start'
+    when 'middle'
+      assign flex_y = 'center'
+    else
+      assign flex_y = 'flex-end'
+  endcase
+  case ax
+    when 'center'
+      assign flex_x = 'center'
+    when 'right'
+      assign flex_x = 'flex-end'
+    else
+      assign flex_x = 'flex-start'
+  endcase
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-hrev2{
+    --sshr2-ink: {{ ink }};
+    --sshr2-accent: {{ accent }};
+    --sshr2-star: {{ star }};
+    --sshr2-btn: {{ btn_bg }};
+    --sshr2-btn-ink: {{ btn_ink }};
+    --sshr2-ov: {{ ov_color }};
+    --sshr2-ov-op: {{ ov_alpha }};
+    --sshr2-h: {{ fixed_h }}px;
+    --sshr2-mh: {{ m_h }}px;
+    --sshr2-max: {{ content_max }}px;
+    --sshr2-gap: {{ gap }}px;
+    --sshr2-rating: {{ section.settings.rating_size }}px;
+    --sshr2-quote: {{ section.settings.review_size }}px;
+    --sshr2-panel: {{ panel_fill }};
+    --sshr2-panel-solid: {{ panel_color }};
+    --sshr2-panel-ink: {{ panel_ink }};
+    --sshr2-panel-blur: {{ panel_blur }}px;
+    --sshr2-panel-radius: {{ panel_radius }}px;
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: {{ flex_y }};
+    justify-content: {{ flex_x }};
+    overflow: hidden;
+    color: var(--sshr2-ink);
+    background: {{ bg_color }};
+    border-radius: {{ radius }}px;
+    padding: {{ pad_y }}px {{ pad_x }}px;
+    margin: {{ section.settings.margin_top }}px {% if boxed %}16px{% else %}0{% endif %} {{ section.settings.margin_bottom }}px;
+    {% if height_mode == 'fixed' %}min-height: var(--sshr2-h);{% endif %}
+    {% if height_mode == 'full-screen' %}min-height: 100vh;{% endif %}
+  }
+  @supports (min-height: 100svh){
+    {% if height_mode == 'full-screen' %}
+      #shopify-section-{{ section.id }} .ss-hrev2{ min-height: 100svh; }
+    {% endif %}
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2 *,
+  #shopify-section-{{ section.id }} .ss-hrev2 *::before,
+  #shopify-section-{{ section.id }} .ss-hrev2 *::after{ box-sizing: border-box; }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__bg{ position: absolute; inset: 0; }
+  #shopify-section-{{ section.id }} .ss-hrev2__bg img,
+  #shopify-section-{{ section.id }} .ss-hrev2__bg video,
+  #shopify-section-{{ section.id }} .ss-hrev2__bg svg{
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: {{ focal }};
+    display: block;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__ov{ position: absolute; inset: 0; pointer-events: none; }
+  #shopify-section-{{ section.id }} .ss-hrev2--ov-even .ss-hrev2__ov{ background: var(--sshr2-ov); opacity: var(--sshr2-ov-op); }
+  #shopify-section-{{ section.id }} .ss-hrev2--ov-bottom .ss-hrev2__ov{ background: linear-gradient(to top, var(--sshr2-ov), transparent 74%); opacity: var(--sshr2-ov-op); }
+  #shopify-section-{{ section.id }} .ss-hrev2--ov-top .ss-hrev2__ov{ background: linear-gradient(to bottom, var(--sshr2-ov), transparent 74%); opacity: var(--sshr2-ov-op); }
+  #shopify-section-{{ section.id }} .ss-hrev2--ov-left .ss-hrev2__ov{ background: linear-gradient(to right, var(--sshr2-ov), transparent 78%); opacity: var(--sshr2-ov-op); }
+  #shopify-section-{{ section.id }} .ss-hrev2--ov-right .ss-hrev2__ov{ background: linear-gradient(to left, var(--sshr2-ov), transparent 78%); opacity: var(--sshr2-ov-op); }
+  #shopify-section-{{ section.id }} .ss-hrev2--ov-corner .ss-hrev2__ov{
+    background: radial-gradient(120% 100% at 0% 100%, var(--sshr2-ov) 0%, transparent 72%);
+    opacity: var(--sshr2-ov-op);
+  }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__inner{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: var(--sshr2-max);
+    display: grid;
+    gap: var(--sshr2-gap);
+    justify-items: {{ flex_x }};
+    text-align: {% if ax == 'center' %}center{% elsif ax == 'right' %}right{% else %}left{% endif %};
+  }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__heading{
+    margin: 0;
+    font-size: var(--sshr2-hsize, 54px);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__heading strong,
+  #shopify-section-{{ section.id }} .ss-hrev2__heading b{ font-weight: inherit; color: var(--sshr2-accent); }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__text{
+    font-size: var(--sshr2-tsize, 17px);
+    line-height: 1.62;
+    opacity: .92;
+    max-width: 52ch;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__text p{ margin: 0 0 .6em; }
+  #shopify-section-{{ section.id }} .ss-hrev2__text p:last-child{ margin-bottom: 0; }
+  #shopify-section-{{ section.id }} .ss-hrev2__text strong{ color: var(--sshr2-accent); }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__cta{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 13px 24px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__cta svg{ width: 15px; height: 15px; flex: none; }
+  #shopify-section-{{ section.id }} .ss-hrev2__cta--solid{ background: var(--sshr2-btn); color: var(--sshr2-btn-ink); }
+  #shopify-section-{{ section.id }} .ss-hrev2__cta--outline{ border: 1px solid currentColor; }
+  #shopify-section-{{ section.id }} .ss-hrev2__cta--link{ padding: 10px 2px; border-radius: 0; border-bottom: 1px solid currentColor; }
+  #shopify-section-{{ section.id }} .ss-hrev2__cta:hover{ opacity: .9; }
+
+  /* The panel. This is what distinguishes this section from its sibling: the
+     rating and the quote are gathered into one tinted card rather than set
+     loose in the column, which is what lets them hold up over a bright photo. */
+  #shopify-section-{{ section.id }} .ss-hrev2__panel{
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    width: 100%;
+    border-radius: var(--sshr2-panel-radius);
+    background: var(--sshr2-panel);
+    color: var(--sshr2-panel-ink);
+    border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(var(--sshr2-panel-blur));
+    -webkit-backdrop-filter: blur(var(--sshr2-panel-blur));
+    text-align: left;
+  }
+  /* Backdrop blur is not universal. Where it is missing the tint alone has to
+     carry the contrast, so the panel leans on its own colour a little harder. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    #shopify-section-{{ section.id }} .ss-hrev2__panel{ background: var(--sshr2-panel-solid); }
+  }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__rating{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: var(--sshr2-rating);
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__stars{ display: inline-flex; gap: 3px; }
+  #shopify-section-{{ section.id }} .ss-hrev2__star{ position: relative; width: 1.15em; height: 1.15em; display: inline-block; line-height: 0; }
+  #shopify-section-{{ section.id }} .ss-hrev2__star svg{ width: 100%; height: 100%; }
+  #shopify-section-{{ section.id }} .ss-hrev2__star-track svg{ fill: currentColor; opacity: .3; }
+  #shopify-section-{{ section.id }} .ss-hrev2__star-fill{ position: absolute; inset: 0; overflow: hidden; width: var(--sshr2-f, 0%); }
+  #shopify-section-{{ section.id }} .ss-hrev2__star-fill svg{ fill: var(--sshr2-star); }
+  /* The boxed style puts each star on its own tile, the way review platforms
+     draw them. */
+  #shopify-section-{{ section.id }} .ss-hrev2--star-tile .ss-hrev2__star{
+    width: 1.5em; height: 1.5em;
+    padding: .22em;
+    border-radius: .18em;
+    background: var(--sshr2-star);
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2--star-tile .ss-hrev2__star-track svg{ fill: #FFFFFF; opacity: .34; }
+  #shopify-section-{{ section.id }} .ss-hrev2--star-tile .ss-hrev2__star-fill{ inset: .22em; width: calc(var(--sshr2-f, 0%) - .0em); }
+  #shopify-section-{{ section.id }} .ss-hrev2--star-tile .ss-hrev2__star-fill svg{ fill: #FFFFFF; }
+  #shopify-section-{{ section.id }} .ss-hrev2__rating-strong{ font-weight: 700; }
+  #shopify-section-{{ section.id }} .ss-hrev2__rating-sep{ opacity: .5; margin: 0 5px; }
+  #shopify-section-{{ section.id }} .ss-hrev2__plogo{ height: 22px; width: auto; display: block; }
+  #shopify-section-{{ section.id }} .ss-hrev2__plabel{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .9em; opacity: .88;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__plabel svg{ width: 1.1em; height: 1.1em; }
+
+  #shopify-section-{{ section.id }} .ss-hrev2__review{
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 48ch;
+    text-align: left;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__avatar{
+    position: relative;
+    width: 52px; height: 52px;
+    flex: none;
+    border-radius: 999px;
+    overflow: visible;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__avatar img{
+    width: 100%; height: 100%;
+    border-radius: 999px;
+    object-fit: cover;
+    display: block;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__monogram{
+    width: 100%; height: 100%;
+    border-radius: 999px;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,.16);
+    font-size: 19px; font-weight: 700;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__check{
+    position: absolute;
+    right: -3px; bottom: -3px;
+    width: 20px; height: 20px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    background: var(--sshr2-star);
+    color: #FFFFFF;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__check svg{ width: 11px; height: 11px; }
+  #shopify-section-{{ section.id }} .ss-hrev2__quote{
+    margin: 0 0 5px;
+    font-size: var(--sshr2-quote);
+    line-height: 1.5;
+    font-style: italic;
+  }
+  #shopify-section-{{ section.id }} .ss-hrev2__attr{ font-size: 13px; opacity: .82; }
+  #shopify-section-{{ section.id }} .ss-hrev2__attr b{ font-style: normal; }
+
+  @media (max-width: 749px){
+    #shopify-section-{{ section.id }} .ss-hrev2{
+      padding: {{ m_pad_y }}px {{ m_pad_x }}px;
+      align-items: {% if m_ay == 'top' %}flex-start{% elsif m_ay == 'middle' %}center{% else %}flex-end{% endif %};
+      justify-content: {% if m_ax == 'center' %}center{% elsif m_ax == 'right' %}flex-end{% else %}flex-start{% endif %};
+      {% if height_mode == 'fixed' %}min-height: var(--sshr2-mh);{% endif %}
+    }
+    #shopify-section-{{ section.id }} .ss-hrev2__inner{
+      justify-items: {% if m_ax == 'center' %}center{% elsif m_ax == 'right' %}end{% else %}start{% endif %};
+      text-align: {% if m_ax == 'center' %}center{% elsif m_ax == 'right' %}right{% else %}left{% endif %};
+      gap: calc(var(--sshr2-gap) * .8);
+    }
+    #shopify-section-{{ section.id }} .ss-hrev2__heading{ font-size: var(--sshr2-mhsize, 32px); }
+    #shopify-section-{{ section.id }} .ss-hrev2__cta{ width: 100%; }
+    /* The quote keeps its own left alignment even in a centred column — a
+       centred paragraph of running text is markedly harder to read. */
+    #shopify-section-{{ section.id }} .ss-hrev2__review{ text-align: left; }
+    #shopify-section-{{ section.id }} .ss-hrev2__avatar{ width: 44px; height: 44px; }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign root = 'ss-hrev2 sshop-section ss-hrev2--ov-' | append: ov_style
+  assign root = root | append: ' ss-hrev2--star-' | append: star_style
+-%}
+
+<div class="{{ root }}" data-ss-hrev2>
+  <div class="ss-hrev2__bg">
+    {%- if bg_type == 'image' -%}
+      {%- if bg_image != blank -%}
+        <picture>
+          {%- if mobile_image != blank -%}
+            <source media="(max-width: 749px)" srcset="{% if mobile_image.width != blank %}{{ mobile_image | image_url: width: 750 }}{% else %}{{ mobile_image | escape }}{% endif %} 750w, {% if mobile_image.width != blank %}{{ mobile_image | image_url: width: 1100 }}{% else %}{{ mobile_image | escape }}{% endif %} 1100w" sizes="100vw">
+          {%- endif -%}
+          <img
+            src="{% if bg_image.width != blank %}{{ bg_image | image_url: width: 1800 }}{% else %}{{ bg_image | escape }}{% endif %}"
+            srcset="{% if bg_image.width != blank %}{{ bg_image | image_url: width: 900 }}{% else %}{{ bg_image | escape }}{% endif %} 900w, {% if bg_image.width != blank %}{{ bg_image | image_url: width: 1400 }}{% else %}{{ bg_image | escape }}{% endif %} 1400w, {% if bg_image.width != blank %}{{ bg_image | image_url: width: 2000 }}{% else %}{{ bg_image | escape }}{% endif %} 2000w"
+            sizes="100vw"
+            alt="{{ bg_image.alt | escape }}"
+            width="{{ bg_image.width }}"
+            height="{{ bg_image.height }}"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </picture>
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'ss-hrev2__ph' }}
+      {%- endif -%}
+    {%- elsif bg_type == 'video' -%}
+      {%- if has_video -%}
+        {%- comment -%}
+          `preload="none"`: the poster carries the first paint and the file only
+          downloads once the hero is on screen, so a decorative video never
+          competes with the page for bandwidth before anyone has seen it.
+        {%- endcomment -%}
+        <video data-ss-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+          {% if video_poster != blank %}poster="{% if video_poster.width != blank %}{{ video_poster | image_url: width: 1600 }}{% else %}{{ video_poster | escape }}{% endif %}"{% endif %}>
+          <source src="{{ video_url }}" type="video/mp4">
+        </video>
+      {%- elsif video_poster != blank -%}
+        <img src="{% if video_poster.width != blank %}{{ video_poster | image_url: width: 1800 }}{% else %}{{ video_poster | escape }}{% endif %}" alt="{{ video_poster.alt | escape }}" width="{{ video_poster.width }}" height="{{ video_poster.height }}" loading="eager" fetchpriority="high" decoding="async">
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'ss-hrev2__ph' }}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  {%- if ov_op > 0 -%}
+    <span class="ss-hrev2__ov" aria-hidden="true"></span>
+  {%- endif -%}
+
+  <div class="ss-hrev2__inner">
+    {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_platform_logo = block.settings.platform_logo
+assign sshop_block_avatar = block.settings.avatar
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+
+when 1
+
+when 2
+
+when 3
+assign sshop_block_platform_logo = block.settings.platform_logo
+when 4
+assign sshop_block_avatar = block.settings.avatar
+if sshop_block_avatar == blank and section.settings.sshop_demo_images
+  assign sshop_block_avatar = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-team-1-bb8473223267.jpg'
+endif
+endcase
+endif
+%}
+      {%- case block.type -%}
+
+        {%- when 'heading' -%}
+          {%- if block.settings.heading != blank -%}
+            <h2 class="ss-hrev2__heading" style="--sshr2-hsize: {{ block.settings.size }}px; --sshr2-mhsize: {{ block.settings.mobile_size }}px;" {{ block.shopify_attributes }}>{{ block.settings.heading }}</h2>
+          {%- endif -%}
+
+        {%- when 'text' -%}
+          {%- if block.settings.body != blank -%}
+            <div class="ss-hrev2__text" style="--sshr2-tsize: {{ block.settings.size }}px;" {{ block.shopify_attributes }}>{{ block.settings.body }}</div>
+          {%- endif -%}
+
+        {%- when 'button' -%}
+          {%- if block.settings.label != blank -%}
+            {%- assign style = block.settings.style | default: 'solid' -%}
+            <a class="ss-hrev2__cta ss-hrev2__cta--{{ style }}" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
+              <span>{{ block.settings.label | escape }}</span>
+              {%- unless style == 'link' -%}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+              {%- endunless -%}
+            </a>
+          {%- endif -%}
+
+      {%- endcase -%}
+    {%- endfor -%}
+
+    {%- if has_proof -%}
+      <div class="ss-hrev2__panel">
+        {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_platform_logo = block.settings.platform_logo
+assign sshop_block_avatar = block.settings.avatar
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+
+when 1
+
+when 2
+
+when 3
+assign sshop_block_platform_logo = block.settings.platform_logo
+when 4
+assign sshop_block_avatar = block.settings.avatar
+if sshop_block_avatar == blank and section.settings.sshop_demo_images
+  assign sshop_block_avatar = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-team-1-bb8473223267.jpg'
+endif
+endcase
+endif
+%}
+          {%- case block.type -%}
+            {%- when 'rating' -%}
+          {%- liquid
+            # A select, never a decimal-step range: (5 - 0) / 0.5 is not an
+            # exact integer in Ruby floats and fails the install-time check.
+            assign stars = block.settings.stars | plus: 0.0
+            assign score = block.settings.score
+            assign caption = block.settings.caption
+            assign count_text = block.settings.count_text
+            assign logo = sshop_block_platform_logo
+            assign plabel = block.settings.platform_label
+          -%}
+          <div class="ss-hrev2__rating" {{ block.shopify_attributes }}>
+            {%- if stars > 0 -%}
+              <span class="ss-hrev2__stars" role="img" aria-label="Rated {{ stars }} out of 5">
+                {%- for i in (1..5) -%}
+                  {%- liquid
+                    assign done = i | minus: 1
+                    assign left = stars | minus: done
+                    assign pct = left | times: 100
+                    if pct > 100
+                      assign pct = 100
+                    endif
+                    if pct < 0
+                      assign pct = 0
+                    endif
+                  -%}
+                  <span class="ss-hrev2__star" style="--sshr2-f: {{ pct }}%;">
+                    <span class="ss-hrev2__star-track"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3"/></svg></span>
+                    <span class="ss-hrev2__star-fill"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3"/></svg></span>
+                  </span>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+            {%- if caption != blank or score != blank or count_text != blank -%}
+              <span>
+                {%- if caption != blank or score != blank -%}
+                  <b class="ss-hrev2__rating-strong">{% if caption != blank %}{{ caption | escape }} {% endif %}{{ score | escape }}</b>
+                {%- endif -%}
+                {%- if count_text != blank -%}<span class="ss-hrev2__rating-sep" aria-hidden="true">·</span>{{ count_text | escape }}{%- endif -%}
+              </span>
+            {%- endif -%}
+            {%- if logo != blank -%}
+              <img class="ss-hrev2__plogo" src="{% if logo.width != blank %}{{ logo | image_url: width: 240 }}{% else %}{{ logo | escape }}{% endif %}" alt="{{ plabel | default: 'Reviews' | escape }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" decoding="async">
+            {%- elsif plabel != blank -%}
+              <span class="ss-hrev2__plabel">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 1.9 3.1-.3.9 3 2.6 1.7-1.2 2.9 1.2 2.9-2.6 1.7-.9 3-3.1-.3L12 22.2l-2.5-1.9-3.1.3-.9-3L2.9 15.9 4.1 13 2.9 10.1l2.6-1.7.9-3 3.1.3Z"/></svg>
+                <span>{{ plabel | escape }}</span>
+              </span>
+            {%- endif -%}
+          </div>
+
+        {%- when 'review' -%}
+          {%- liquid
+            assign avatar = sshop_block_avatar
+            assign quote = block.settings.quote
+            assign author = block.settings.author
+            assign context = block.settings.context
+            assign verified = block.settings.show_verified
+            assign initial = author | strip | slice: 0 | upcase
+          -%}
+          <figure class="ss-hrev2__review" {{ block.shopify_attributes }}>
+            <div class="ss-hrev2__avatar">
+              {%- if avatar != blank -%}
+                <img src="{% if avatar.width != blank %}{{ avatar | image_url: width: 160 }}{% else %}{{ avatar | escape }}{% endif %}" alt="" width="64" height="64" loading="lazy" decoding="async">
+              {%- else -%}
+                <span class="ss-hrev2__monogram" aria-hidden="true">{% if initial != blank %}{{ initial | escape }}{% else %}&#9733;{% endif %}</span>
+              {%- endif -%}
+              {%- if verified -%}
+                <span class="ss-hrev2__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"/></svg>
+                </span>
+              {%- endif -%}
+            </div>
+            <div>
+              {%- if quote != blank -%}<blockquote class="ss-hrev2__quote">{{ quote | escape }}</blockquote>{%- endif -%}
+              {%- if author != blank or context != blank -%}
+                <figcaption class="ss-hrev2__attr">
+                  {%- if author != blank -%}<b>{{ author | escape }}</b>{%- endif -%}
+                  {%- if author != blank and context != blank %} · {% endif -%}
+                  {%- if context != blank -%}{{ context | escape }}{%- endif -%}
+                </figcaption>
+              {%- endif -%}
+            </div>
+          </figure>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if has_video -%}
+  <script>
+    (function () {
+      var root = document.querySelector('#shopify-section-{{ section.id }} [data-ss-hrev2]');
+      if (!root) return;
+      var video = root.querySelector('[data-ss-video]');
+      if (!video) return;
+
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+      // Reduced motion keeps the poster frame. The file is never fetched at all.
+      if (calm.matches) return;
+
+      var loaded = false;
+      function play() {
+        if (!loaded) { video.preload = 'auto'; video.load(); loaded = true; }
+        var attempt = video.play();
+        // Autoplay can still be refused by a data-saver or battery setting.
+        // The poster stays, which is a correct hero either way.
+        if (attempt && attempt.catch) attempt.catch(function () {});
+      }
+      function pause() { if (!video.paused) video.pause(); }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { e[0].isIntersecting ? play() : pause(); }, { threshold: 0.15 }).observe(root);
+      } else {
+        play();
+      }
+      document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
+    })();
+  </script>
+{%- endif -%}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Hero Review 2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "The background"
+    },
+    {
+      "type": "select",
+      "id": "bg_type",
+      "label": "What sits behind",
+      "default": "image",
+      "options": [
+        {
+          "value": "image",
+          "label": "A photo"
+        },
+        {
+          "value": "video",
+          "label": "A looping video"
+        },
+        {
+          "value": "color",
+          "label": "One colour"
+        }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Photo",
+      "info": "Shows a placeholder until you upload one."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Photo for phones",
+      "info": "Strongly recommended — a wide photo loses most of its width on a phone. Falls back to the main photo."
+    },
+    {
+      "type": "select",
+      "id": "image_focal_x",
+      "label": "Keep this side in frame",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_focal_y",
+      "label": "Keep this height in frame",
+      "default": "center",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "url",
+      "id": "bg_video_url",
+      "label": "Video file",
+      "info": "A direct link to an MP4 — upload it under Content, Files in Shopify and paste the link. It plays muted and on a loop, only while the hero is on screen, and is never downloaded for anyone whose device asks for reduced motion. YouTube and Vimeo links do not work here."
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_video_poster",
+      "label": "Still frame for the video",
+      "info": "Shown before the video starts, and instead of it for anyone who has asked for reduced motion."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background colour",
+      "default": "#2C2019",
+      "info": "Used on its own, and behind a photo or video while it loads."
+    },
+    {
+      "type": "header",
+      "content": "Shading over it"
+    },
+    {
+      "type": "select",
+      "id": "overlay_style",
+      "label": "Where the shade sits",
+      "default": "left",
+      "info": "A left or corner fade suits a left-aligned column of words.",
+      "options": [
+        {
+          "value": "even",
+          "label": "Over the whole thing"
+        },
+        {
+          "value": "bottom",
+          "label": "Fading up from the bottom"
+        },
+        {
+          "value": "top",
+          "label": "Fading down from the top"
+        },
+        {
+          "value": "left",
+          "label": "Fading in from the left"
+        },
+        {
+          "value": "right",
+          "label": "Fading in from the right"
+        },
+        {
+          "value": "corner",
+          "label": "Pooling in the bottom-left corner"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "How strong the shade is",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 58
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Shade colour",
+      "default": "#2C2019"
+    },
+    {
+      "type": "header",
+      "content": "Where the words sit"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Height",
+      "default": "fixed",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As tall as the content"
+        },
+        {
+          "value": "fixed",
+          "label": "A set height"
+        },
+        {
+          "value": "full-screen",
+          "label": "The full screen"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "fixed_height",
+      "label": "Set height on a computer",
+      "min": 360,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 620
+    },
+    {
+      "type": "range",
+      "id": "mobile_fixed_height",
+      "label": "Set height on a phone",
+      "min": 320,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 540
+    },
+    {
+      "type": "select",
+      "id": "content_align_x",
+      "label": "Across, on a computer",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_align_y",
+      "label": "Down, on a computer",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "How wide the words run",
+      "min": 360,
+      "max": 820,
+      "step": 20,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between the pieces",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "On a phone"
+    },
+    {
+      "type": "select",
+      "id": "mobile_align_x",
+      "label": "Across",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_align_y",
+      "label": "Down",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_x",
+      "label": "Space from the edge",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_y",
+      "label": "Space above and below",
+      "min": 16,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "The proof panel"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "Panel tint",
+      "default": "#1B120B",
+      "info": "The stars and the quote sit on this. Their text colour is checked against it and swapped for black or white if it would be unreadable."
+    },
+    {
+      "type": "range",
+      "id": "panel_opacity",
+      "label": "How solid the panel is",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 56,
+      "info": "Higher keeps the proof readable over a bright photo. Lower reads as airier glass over a dark one."
+    },
+    {
+      "type": "range",
+      "id": "panel_blur",
+      "label": "How frosted it is",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "info": "Some browsers cannot frost at all. Where that happens the panel falls back to its solid tint, so the proof stays readable either way."
+    },
+    {
+      "type": "range",
+      "id": "panel_radius",
+      "label": "Panel corner rounding",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "The stars"
+    },
+    {
+      "type": "select",
+      "id": "star_style",
+      "label": "Star style",
+      "default": "tile",
+      "info": "Boxed tiles are how most review platforms draw them, and they read well inside the panel.",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Plain stars"
+        },
+        {
+          "value": "tile",
+          "label": "Boxed tiles"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star colour",
+      "default": "#E4B45E"
+    },
+    {
+      "type": "range",
+      "id": "rating_size",
+      "label": "Rating text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "review_size",
+      "label": "Quote size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#F7F2EB"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#E4B45E",
+      "info": "Colours any bold word in the heading or a paragraph."
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Filled button",
+      "default": "#FBF8F3"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Filled button text",
+      "default": "#2C2019",
+      "info": "Swapped for black or white automatically if what you pick would be unreadable on the button."
+    },
+    {
+      "type": "header",
+      "content": "Shape and spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Edge to edge"
+        },
+        {
+          "value": "boxed",
+          "label": "Inset with a margin"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner rounding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Space from the edge",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Space above and below",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Space above the section",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Space below the section",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Two for the price of <b>one and a half</b>",
+          "info": "Bold a word to set it in your accent colour."
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Size on a computer",
+          "min": 28,
+          "max": 96,
+          "step": 2,
+          "unit": "px",
+          "default": 54
+        },
+        {
+          "type": "range",
+          "id": "mobile_size",
+          "label": "Size on a phone",
+          "min": 22,
+          "max": 52,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Paragraph",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Text",
+          "default": "<p>Pick any two pieces from the edit and the second is half price. Ends when the run does.</p>"
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Size",
+          "min": 13,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 17
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Text",
+          "default": "Shop the offer"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Where it goes",
+          "info": "Falls back to all products."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "solid",
+          "options": [
+            {
+              "value": "solid",
+              "label": "Filled"
+            },
+            {
+              "value": "outline",
+              "label": "Outlined"
+            },
+            {
+              "value": "link",
+              "label": "Underlined text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Rating",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "stars",
+          "label": "Stars filled",
+          "default": "0",
+          "info": "Set this to match your real average. Leave at none to hide the stars.",
+          "options": [
+            {
+              "value": "0",
+              "label": "None — hide the stars"
+            },
+            {
+              "value": "3.5",
+              "label": "3 and a half"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            },
+            {
+              "value": "4.5",
+              "label": "4 and a half"
+            },
+            {
+              "value": "4.8",
+              "label": "4.8"
+            },
+            {
+              "value": "5",
+              "label": "5"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "score",
+          "label": "The score",
+          "info": "Your real average, from your reviews app."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Words before it",
+          "info": "Try: Rated."
+        },
+        {
+          "type": "text",
+          "id": "count_text",
+          "label": "Words after it",
+          "info": "Try: from 1,204 reviews. Only a figure you can back up."
+        },
+        {
+          "type": "image_picker",
+          "id": "platform_logo",
+          "label": "Review platform logo",
+          "info": "Optional. You are responsible for having the right to use any logo you upload."
+        },
+        {
+          "type": "text",
+          "id": "platform_label",
+          "label": "Platform name",
+          "info": "Shown when no logo is uploaded. Try: Verified reviews."
+        }
+      ]
+    },
+    {
+      "type": "review",
+      "name": "Customer quote",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Photo of the reviewer",
+          "info": "Optional. Falls back to their initial."
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "The quote",
+          "default": "Add a line from a real review here.",
+          "info": "Use a customer's own words."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Their name",
+          "default": "Customer name"
+        },
+        {
+          "type": "text",
+          "id": "context",
+          "label": "What they bought",
+          "default": "On the Silk Slip Dress"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_verified",
+          "label": "Show a verified tick",
+          "default": false,
+          "info": "Only for a genuinely verified purchase."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Hero Review 2",
+      "settings": {
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "Two for the price of <b>one and a half</b>",
+            "size": 54,
+            "mobile_size": 32
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "body": "<p>Pick any two pieces from the edit and the second is half price. Ends when the run does.</p>",
+            "size": 17
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "Shop the offer",
+            "style": "solid"
+          }
+        },
+        {
+          "type": "rating",
+          "settings": {
+            "stars": "0"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Beautifully made. They go with absolutely everything.",
+            "author": "Emma R.",
+            "context": "On the Sculptural Gold Hoops",
+            "show_verified": false
+          }
+        }
+      ]
+    }
+  ],
+  "class": "sshop-section"
+}
+{% endschema %}

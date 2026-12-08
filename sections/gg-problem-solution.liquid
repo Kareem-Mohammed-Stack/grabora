@@ -1,0 +1,340 @@
+{%- liquid
+  assign accent = section.settings.accent_color | default: '#AB2EFB'
+  assign media_image = section.settings.image
+  if media_image == blank
+    assign media_image = product.featured_image
+  endif
+  assign only_handle = section.settings.only_handle | strip
+-%}
+{%- if only_handle == blank or product.handle == only_handle -%}
+<div class="gg-root" id="gg-{{ section.id }}">
+  <div class="gg-section gg-alt">
+    <div class="gg-wrap">
+      <div class="gg-head gg-problem-head" style="max-width:1200px;">
+        <p class="gg-eyebrow2 gg-problem-eyebrow">{{ section.settings.problem_eyebrow }}</p>
+        <h2 class="gg-h2 gg-problem-h2">{{ section.settings.problem_heading }}</h2>
+      </div>
+      <ul class="gg-moment-list gg-al-left" style="max-width:640px;">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'problem_item' -%}
+            <li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      <div class="gg-split" style="margin-top:clamp(36px,5vw,64px);align-items:center;">
+        <div class="gg-body-copy gg-al-left">
+          <div class="gg-head gg-al-left" style="margin-bottom:16px;">
+            <p class="gg-eyebrow2 gg-sol-eyebrow">{{ section.settings.solution_eyebrow }}</p>
+            <h2 class="gg-h2 gg-sol-h2">{{ section.settings.solution_heading }}</h2>
+          </div>
+          {%- if section.settings.solution_body != blank -%}
+            <div class="gg-sol-body rte">{{ section.settings.solution_body }}</div>
+          {%- endif -%}
+          <ul class="gg-benefits">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'solution_item' -%}
+                <li {{ block.shopify_attributes }}>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                  {{ block.settings.text }}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+        {%- if media_image != blank -%}
+          <div class="gg-media">
+            <img
+              src="{{ media_image | image_url: width: 1200 }}"
+              alt="{{ media_image.alt | default: product.title | escape }}"
+              width="{{ media_image.width }}"
+              height="{{ media_image.height }}"
+              loading="lazy"
+            >
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Problem solution",
+  "tag": "section",
+  "class": "section",
+  "blocks": [
+    {
+      "type": "problem_item",
+      "name": "Problem point",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "List item"
+        }
+      ]
+    },
+    {
+      "type": "solution_item",
+      "name": "Solution point",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Benefit"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "only_handle",
+      "label": "Only show on this product handle"
+    },
+    {
+      "type": "text",
+      "id": "problem_eyebrow",
+      "label": "Problem eyebrow",
+      "default": "The problem"
+    },
+    {
+      "type": "text",
+      "id": "problem_heading",
+      "label": "Problem heading",
+      "default": "You wanted even-looking skin. Coverage had other plans."
+    },
+    {
+      "type": "text",
+      "id": "solution_eyebrow",
+      "label": "Solution eyebrow",
+      "default": "The fix"
+    },
+    {
+      "type": "text",
+      "id": "solution_heading",
+      "label": "Solution heading",
+      "default": "Buildable coverage that still looks like skin."
+    },
+    {
+      "type": "richtext",
+      "id": "solution_body",
+      "label": "Solution body",
+      "default": "<p>Lightweight body makeup made for buildable coverage on legs, arms, shoulders, and décolletage. Six Radiance shades run from Fair to Bronze. Blend on clean, dry skin, then give it a few minutes to set.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "Problem solution",
+      "blocks": [
+        { "type": "problem_item" },
+        { "type": "problem_item" },
+        { "type": "problem_item" },
+        { "type": "solution_item" },
+        { "type": "solution_item" },
+        { "type": "solution_item" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{%- if only_handle == blank or product.handle == only_handle -%}
+{%- style -%}
+  #gg-{{ section.id }} {
+    --gg-magenta: {{ accent }};
+    --gg-smoke: #5c5866;
+    --gg-rose-deep: #1f1d24;
+    --gg-body: 1.6rem;
+    --gg-h2: clamp(2.6rem, 4vw, 4rem);
+  }
+  #gg-{{ section.id }} .gg-section {
+    padding: {{ section.settings.padding_top | times: 0.55 | round: 0 }}px 0 {{ section.settings.padding_bottom | times: 0.55 | round: 0 }}px;
+    background: {{ section.settings.background_color }};
+  }
+  #gg-{{ section.id }} .gg-wrap {
+    max-width: 1216px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 4vw, 40px);
+  }
+  #gg-{{ section.id }} .gg-head {
+    max-width: 640px;
+    margin: 0 0 clamp(28px, 3.5vw, 44px);
+    text-align: left;
+  }
+  #gg-{{ section.id }} .gg-problem-head {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #gg-{{ section.id }} .gg-eyebrow2 {
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gg-magenta);
+    font-weight: 700;
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+  }
+  #gg-{{ section.id }} .gg-h2 {
+    font-weight: 700;
+    font-size: var(--gg-h2);
+    line-height: 1.18;
+    margin: 0;
+    text-wrap: balance;
+    color: var(--gg-rose-deep);
+  }
+  #gg-{{ section.id }} .gg-moment-list {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: var(--gg-body);
+    color: var(--gg-smoke);
+    text-align: left;
+  }
+  #gg-{{ section.id }} .gg-moment-list li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+  #gg-{{ section.id }} .gg-moment-list li::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gg-magenta);
+    margin: 9px auto 0;
+  }
+  #gg-{{ section.id }} .gg-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(28px, 5vw, 56px);
+    align-items: center;
+  }
+  @media screen and (min-width: 990px) {
+    #gg-{{ section.id }} .gg-split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  #gg-{{ section.id }} .gg-body-copy {
+    text-align: left;
+    max-width: 680px;
+  }
+  #gg-{{ section.id }} .gg-body-copy p {
+    color: var(--gg-smoke);
+    font-size: var(--gg-body);
+    line-height: 1.6;
+    margin: 0;
+  }
+  #gg-{{ section.id }} .gg-benefits {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #gg-{{ section.id }} .gg-benefits li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 11px;
+    align-items: start;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--gg-smoke);
+  }
+  #gg-{{ section.id }} .gg-benefits svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    color: var(--gg-magenta);
+  }
+  #gg-{{ section.id }} .gg-media {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    display: block;
+    width: 100%;
+  }
+  #gg-{{ section.id }} .gg-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+  @media screen and (max-width: 749px) {
+    #gg-{{ section.id }} .gg-section {
+      padding-top: 40px;
+      padding-bottom: 40px;
+    }
+    #gg-{{ section.id }} .gg-wrap {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+    #gg-{{ section.id }} .gg-problem-h2,
+    #gg-{{ section.id }} .gg-sol-h2 {
+      font-size: 2.7rem;
+    }
+    #gg-{{ section.id }} .gg-sol-body {
+      display: none;
+    }
+    #gg-{{ section.id }} .gg-moment-list li,
+    #gg-{{ section.id }} .gg-benefits li {
+      font-size: 1.5rem;
+    }
+  }
+  @media screen and (min-width: 750px) {
+    #gg-{{ section.id }} .gg-section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+{%- endif -%}

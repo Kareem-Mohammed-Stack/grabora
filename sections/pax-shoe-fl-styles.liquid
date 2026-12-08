@@ -1,0 +1,113 @@
+{%- comment -%}
+  Scoped styles for waterproof-non-slip-pvc-s template only.
+  Uses theme color schemes — no reference-brand colors.
+{%- endcomment -%}
+{%- if product.handle != 'waterproof-non-slip-pvc-shoe-covers' -%}
+  {%- comment -%} Section not rendered on other products when accidentally added {%- endcomment -%}
+{%- else -%}
+<script>document.documentElement.classList.add('pax-shoe-fl-page');</script>
+{%- style -%}
+  .pax-shoe-fl-page .lumin-container,
+  .pax-shoe-fl-page .lumin-container-mb {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  .pax-shoe-fl-page .product__title {
+    font-size: clamp(2.2rem, 2.5vw, 2.8rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .pax-shoe-fl-page .text-benefits p {
+    margin: 0.45rem 0;
+    padding-left: 1.4rem;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .pax-shoe-fl-page .text-benefits p::before {
+    content: '–';
+    position: absolute;
+    left: 0;
+    color: rgb(var(--color-button));
+    font-weight: 600;
+  }
+
+  .pax-shoe-fl-page .product__accordion.accordion details {
+    border: none;
+    border-top: 1px solid rgba(var(--color-foreground), 0.12);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .pax-shoe-fl-page .product__accordion.accordion summary {
+    padding: 1.35rem 0;
+    font-weight: 600;
+  }
+
+  .pax-shoe-fl-page .product__accordion .icon-accordion {
+    display: none;
+  }
+
+  .pax-shoe-fl-page .shoe-fl-faq-kicker {
+    margin: 2.4rem 0 0.35rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  .pax-shoe-fl-page .shoe-fl-faq-sub {
+    margin: 0 0 0.5rem;
+    font-size: 1.4rem;
+    opacity: 0.75;
+  }
+
+  .pax-shoe-fl-page .shoe-fl-faq-sub a {
+    color: rgb(var(--color-button));
+  }
+
+  .pax-shoe-fl-section--faq .pax-shoe-fl-faq details {
+    border-top: 1px solid rgba(var(--color-foreground), 0.12);
+  }
+
+  .pax-shoe-fl-section--faq .pax-shoe-fl-faq summary {
+    padding: 1.2rem 0;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .pax-shoe-fl-section--reviews .rw-title {
+    text-align: left !important;
+    text-transform: none !important;
+    font-size: 2.4rem !important;
+  }
+
+  @media screen and (min-width: 990px) {
+    .pax-shoe-fl-page .product.grid {
+      column-gap: 4rem;
+    }
+  }
+{%- endstyle -%}
+<div class="pax-shoe-fl-marker" hidden aria-hidden="true"></div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pax Shoe FL (styles)",
+  "tag": "section",
+  "class": "pax-shoe-fl-styles-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [],
+  "presets": [{ "name": "Pax Shoe FL (styles)" }]
+}
+{% endschema %}

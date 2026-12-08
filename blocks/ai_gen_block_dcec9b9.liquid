@@ -1,0 +1,184 @@
+{% doc %}
+  @prompt
+    Create a product benefits section for the clearvision product template only, without changing other templates. Match this reference layout: a centered heading 'فوائد المنتج', followed by four benefit cards in a 2-by-2 grid on desktop and stacked on mobile. Use dark charcoal headers, lime green icon accents, rounded corners, and large editable images. Benefits: 'إزالة طبقة الزيت والملوثات الصعبة' / 'Oil Film & Tough Contaminant Removal'; 'سرعة في الاستخدام' / 'Quick Cleaning Solution'; 'حماية ووضوح فائق' / 'Premium Clarity & Shield Protection'; 'جودة مطورة وتطبيق متين' / 'Enhanced Quality & Durable Application'. Support right-to-left Arabic and English subtitles. Provide editable heading, card text, image pickers, colors and spacing. Keep images uncropped where possible. Do not invent performance statistics or add a 30-second guarantee. Place below the main product information in the clearvision template, keeping all existing content unchanged.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-benefits-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.section_spacing }}px 0;
+    color: {{ block.settings.text_color }};
+    direction: rtl;
+  }
+  .ai-benefits-{{ ai_gen_id }}__heading {
+    margin: 0 0 {{ block.settings.card_gap }}px;
+    text-align: center;
+    color: {{ block.settings.heading_color }};
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.3;
+  }
+  .ai-benefits-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: {{ block.settings.card_gap }}px;
+  }
+  .ai-benefits-{{ ai_gen_id }}__card {
+    overflow: hidden;
+    border-radius: {{ block.settings.corner_radius }}px;
+    background: {{ block.settings.card_background }};
+    border: 1px solid {{ block.settings.border_color }};
+  }
+  .ai-benefits-{{ ai_gen_id }}__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    margin: 0;
+    padding: 16px 20px;
+    background: {{ block.settings.header_background }};
+    color: {{ block.settings.header_text_color }};
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 700;
+    text-align: right;
+  }
+  .ai-benefits-{{ ai_gen_id }}__accent {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    border-radius: 50%;
+    background: {{ block.settings.accent_color }};
+    box-shadow: 0 0 0 4px {{ block.settings.accent_color | color_modify: 'alpha', 0.2 }};
+  }
+  .ai-benefits-{{ ai_gen_id }}__image {
+    display: block;
+    width: 100%;
+    height: {{ block.settings.image_height }}px;
+    object-fit: contain;
+    background: {{ block.settings.image_background }};
+  }
+  .ai-benefits-{{ ai_gen_id }}__placeholder {
+    display: flex;
+    height: {{ block.settings.image_height }}px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 20px;
+    background: {{ block.settings.image_background }};
+  }
+  .ai-benefits-{{ ai_gen_id }}__placeholder svg {
+    width: 100%;
+    height: 100%;
+    max-height: 260px;
+  }
+  .ai-benefits-{{ ai_gen_id }}__empty {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    margin: 0;
+    color: #444444;
+    text-align: center;
+    font-size: 13px;
+  }
+  .ai-benefits-{{ ai_gen_id }}__copy {
+    padding: 18px 20px 20px;
+    text-align: right;
+  }
+  .ai-benefits-{{ ai_gen_id }}__arabic {
+    margin: 0 0 6px;
+    color: {{ block.settings.text_color }};
+    font-size: 18px;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+  .ai-benefits-{{ ai_gen_id }}__english {
+    margin: 0;
+    color: {{ block.settings.text_color }};
+    font-size: 15px;
+    line-height: 1.5;
+    direction: ltr;
+    text-align: right;
+  }
+  @media screen and (max-width: 749px) {
+    .ai-benefits-{{ ai_gen_id }}__grid { grid-template-columns: 1fr; }
+    .ai-benefits-{{ ai_gen_id }}__title { font-size: 17px; }
+    .ai-benefits-{{ ai_gen_id }}__image,
+    .ai-benefits-{{ ai_gen_id }}__placeholder { height: {{ block.settings.mobile_image_height }}px; }
+  }
+{% endstyle %}
+
+<div class="ai-benefits-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}<h2 class="ai-benefits-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape }}</h2>{% endif %}
+  <div class="ai-benefits-{{ ai_gen_id }}__grid">
+    {% for i in (1..4) %}
+      {% liquid
+        assign title_key = 'card_' | append: i | append: '_title'
+        assign subtitle_key = 'card_' | append: i | append: '_subtitle'
+        assign image_key = 'card_' | append: i | append: '_image'
+        assign title_value = block.settings[title_key]
+        assign subtitle_value = block.settings[subtitle_key]
+        assign image_value = block.settings[image_key]
+      %}
+      <article class="ai-benefits-{{ ai_gen_id }}__card">
+        <h3 class="ai-benefits-{{ ai_gen_id }}__title"><span class="ai-benefits-{{ ai_gen_id }}__accent" aria-hidden="true"></span>{{ title_value | escape }}</h3>
+        {% if image_value != blank %}
+          <img class="ai-benefits-{{ ai_gen_id }}__image" src="{{ image_value | image_url: width: 1600 }}" alt="{{ image_value.alt | default: title_value | escape }}" loading="lazy" width="{{ image_value.width }}" height="{{ image_value.height }}">
+        {% else %}
+          <div class="ai-benefits-{{ ai_gen_id }}__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+            <p class="ai-benefits-{{ ai_gen_id }}__empty">Add an image for this benefit</p>
+          </div>
+        {% endif %}
+        <div class="ai-benefits-{{ ai_gen_id }}__copy">
+          <p class="ai-benefits-{{ ai_gen_id }}__arabic" lang="ar" dir="rtl">{{ title_value | escape }}</p>
+          <p class="ai-benefits-{{ ai_gen_id }}__english" lang="en" dir="ltr">{{ subtitle_value | escape }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product benefits",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "فوائد المنتج" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "header", "content": "Cards" },
+    { "type": "text", "id": "card_1_title", "label": "Card 1 Arabic", "default": "إزالة طبقة الزيت والملوثات الصعبة" },
+    { "type": "text", "id": "card_1_subtitle", "label": "Card 1 English", "default": "Oil Film & Tough Contaminant Removal" },
+    { "type": "image_picker", "id": "card_1_image", "label": "Card 1 image" },
+    { "type": "text", "id": "card_2_title", "label": "Card 2 Arabic", "default": "سرعة في الاستخدام" },
+    { "type": "text", "id": "card_2_subtitle", "label": "Card 2 English", "default": "Quick Cleaning Solution" },
+    { "type": "image_picker", "id": "card_2_image", "label": "Card 2 image" },
+    { "type": "text", "id": "card_3_title", "label": "Card 3 Arabic", "default": "حماية ووضوح فائق" },
+    { "type": "text", "id": "card_3_subtitle", "label": "Card 3 English", "default": "Premium Clarity & Shield Protection" },
+    { "type": "image_picker", "id": "card_3_image", "label": "Card 3 image" },
+    { "type": "text", "id": "card_4_title", "label": "Card 4 Arabic", "default": "جودة مطورة وتطبيق متين" },
+    { "type": "text", "id": "card_4_subtitle", "label": "Card 4 English", "default": "Enhanced Quality & Durable Application" },
+    { "type": "image_picker", "id": "card_4_image", "label": "Card 4 image" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#212121" },
+    { "type": "color", "id": "header_background", "label": "Card header", "default": "#292929" },
+    { "type": "color", "id": "header_text_color", "label": "Header text", "default": "#FFFFFF" },
+    { "type": "color", "id": "accent_color", "label": "Icon accent", "default": "#A6CE39" },
+    { "type": "color", "id": "card_background", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "image_background", "label": "Image background", "default": "#F6F6F3" },
+    { "type": "color", "id": "text_color", "label": "Body text", "default": "#292929" },
+    { "type": "color", "id": "border_color", "label": "Border", "default": "#E3E3DF" },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "card_gap", "label": "Card spacing", "min": 8, "max": 40, "step": 4, "unit": "px", "default": 20 },
+    { "type": "range", "id": "image_height", "label": "Image height", "min": 180, "max": 500, "step": 20, "unit": "px", "default": 320 },
+    { "type": "range", "id": "mobile_image_height", "label": "Mobile image height", "min": 140, "max": 360, "step": 20, "unit": "px", "default": 240 },
+    { "type": "range", "id": "section_spacing", "label": "Section spacing", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 24 }
+  ],
+  "presets": [{ "name": "Product benefits" }],
+  "tag": null,
+  "class": "product-benefits-block"
+}
+{% endschema %}

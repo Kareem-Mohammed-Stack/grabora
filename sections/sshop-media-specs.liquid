@@ -1,0 +1,1106 @@
+{% comment %}
+  Media Specs
+  A picture beside the claims that close a sale: an optional star rating, then
+  spec rows pairing what a product does with what it gets the customer.
+  Self-contained: styles and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  # ─── Rating
+  # The score is a text setting because a range cannot express 4.9, and the
+  # PARSED number is what gets printed — never the raw string. That way the
+  # figure on screen is the exact value that computes the star fill, and the two
+  # cannot disagree. Printing the raw string would reintroduce a real bug:
+  # "4,9" with a decimal comma, which a European merchant will type, does not
+  # coerce to nothing — Liquid truncates it to 4, and "4,9" would sit beside a
+  # four-star row.
+  #
+  # `times: 1` and not `times: 1.0`: with 1.0 the operand is a decimal and "5"
+  # would render as "5.0".
+  assign rv = section.settings.rating_value | times: 1
+  assign rating_ok = false
+  if rv > 0
+    assign rating_ok = true
+  endif
+  if rv > 5
+    assign rv = 5
+  endif
+
+  assign show_rating = false
+  if section.settings.show_rating
+    if rating_ok
+      assign show_rating = true
+    endif
+  endif
+
+  # Editor-only nudges, invisible on a live storefront. An unparseable score
+  # hides the whole line, and a decimal comma renders an honest-but-wrong whole
+  # number — nothing looks broken, which is exactly why it needs saying.
+  # A score is never defaulted to 5 on a bad parse: that would publish a perfect
+  # rating the merchant never claimed.
+  assign rating_hint = false
+  assign comma_hint = false
+  if section.settings.show_rating and request.design_mode
+    unless rating_ok
+      if section.settings.rating_value != blank
+        assign rating_hint = true
+      endif
+    endunless
+    if rating_ok and section.settings.rating_value contains ','
+      assign comma_hint = true
+    endif
+  endif
+
+  # ─── Copy
+  assign headline = section.settings.headline
+  assign body_text = section.settings.body_text
+
+  # ─── Media
+  assign image = section.settings.image
+  assign image_link = section.settings.image_link
+  assign media_side = section.settings.media_side | default: 'left'
+  assign media_side_sm = section.settings.media_side_mobile | default: 'above'
+
+  # ─── Live rows
+  assign live_rows = 0
+  for block in section.blocks
+    if block.settings.show_row and block.settings.label != blank
+      assign live_rows = live_rows | plus: 1
+    endif
+  endfor
+
+  # ─── Palette
+  # bg is painted and nothing else: with the transparent switch it becomes the
+  # literal keyword, and a var() fallback does not fire for a valid property.
+  # surface holds the real colour for every foreground derived from it.
+  assign surface = section.settings.canvas_color | default: '#F4F5F7'
+  assign ink = section.settings.text_color | default: '#14161C'
+
+  # Probe both before any colour filter reads them: an unset picker makes
+  # color_mix and color_contrast return nil, which would poison everything
+  # downstream. `unless x` is false at brightness 0, so pure black survives.
+  assign surf_probe = surface | color_brightness
+  unless surf_probe
+    assign surface = '#F4F5F7'
+  endunless
+  assign ink_probe = ink | color_brightness
+  unless ink_probe
+    assign ink = '#14161C'
+  endunless
+
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+
+  # The muted tone is measured, never assumed from the ink's own contrast.
+  # Contrast depends on luminance, but color_mix blends per channel, so an ink
+  # that clears AA against the ground does not mean its 68% blend does. Ladder
+  # up until it clears, then give up the mute rather than legibility.
+  assign muted = ink | color_mix: surface, 68
+  assign muted_c = surface | color_contrast: muted
+  unless muted_c >= 4.5
+    assign muted = ink | color_mix: surface, 80
+    assign muted_c = surface | color_contrast: muted
+  endunless
+  unless muted_c >= 4.5
+    assign muted = ink
+  endunless
+  assign hair = ink | color_mix: surface, 12
+
+  assign btn = section.settings.button_color | default: '#14161C'
+  assign btn_ink = '#FFFFFF'
+  assign btn_probe = btn | color_brightness
+  if btn_probe
+    assign vs_white = btn | color_contrast: '#FFFFFF'
+    assign vs_black = btn | color_contrast: '#000000'
+    if vs_black > vs_white
+      assign btn_ink = '#000000'
+    endif
+  endif
+
+  assign shell_max = '1200px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1440px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-specs ss-specs--media-' | append: media_side | append: ' ss-specs--sm-' | append: media_side_sm
+-%}
+
+{%- capture ic_star -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>{%- endcapture -%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-specs {
+    --sssp-bg: {{ bg }};
+    --sssp-surface: {{ surface }};
+    --sssp-ink: {{ ink }};
+    --sssp-muted: {{ muted }};
+    --sssp-hair: {{ hair }};
+    --sssp-accent: {{ section.settings.accent_color | default: '#0F5B6B' }};
+    --sssp-seal: {{ section.settings.seal_color | default: '#1B7358' }};
+    --sssp-star: {{ section.settings.star_color | default: '#A8690F' }};
+    --sssp-btn: {{ btn }};
+    --sssp-btn-ink: {{ btn_ink }};
+
+    --sssp-shell: {{ shell_max }};
+    --sssp-media: {{ section.settings.media_width | default: 50 }}%;
+    --sssp-ratio: {{ section.settings.media_ratio | default: '4 / 3' }};
+    --sssp-radius: {{ section.settings.media_radius | default: 14 }}px;
+    --sssp-gap: {{ section.settings.column_gap | default: 56 }}px;
+
+    --sssp-head-size: {{ section.settings.head_size | default: 38 }}px;
+    --sssp-body-size: {{ section.settings.body_size | default: 15 }}px;
+    --sssp-seal-size: {{ section.settings.seal_size | default: 26 }}px;
+    --sssp-row-size: {{ section.settings.row_size | default: 15 }}px;
+
+    background: var(--sssp-bg);
+    color: var(--sssp-ink);
+    padding-block: {{ section.settings.pad_top | default: 76 }}px {{ section.settings.pad_bottom | default: 76 }}px;
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-specs {
+      --sssp-head-size: {{ section.settings.head_size_mobile | default: 28 }}px;
+      --sssp-gap: 30px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .ss-specs__shell {
+    max-width: var(--sssp-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.pad_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__split {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sssp-gap);
+  }
+  #shopify-section-{{ section.id }} .ss-specs__media {
+    flex: 0 0 calc(var(--sssp-media) - var(--sssp-gap) / 2);
+    min-width: 260px;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__copy {
+    flex: 1 1 300px; min-width: 0;
+    text-align: {{ section.settings.text_align | default: 'left' }};
+  }
+  #shopify-section-{{ section.id }} .ss-specs--media-right .ss-specs__media { order: 1; }
+
+  #shopify-section-{{ section.id }} .ss-specs__frame {
+    display: block; width: 100%;
+    aspect-ratio: var(--sssp-ratio);
+    overflow: hidden; border-radius: var(--sssp-radius);
+    background: {{ surface | color_modify: 'alpha', 0.5 }};
+  }
+  #shopify-section-{{ section.id }} .ss-specs__frame img,
+  #shopify-section-{{ section.id }} .ss-specs__frame svg {
+    width: 100%; height: 100%;
+    object-fit: {{ section.settings.media_fit | default: 'cover' }};
+    display: block;
+  }
+  #shopify-section-{{ section.id }} a.ss-specs__frame { transition: opacity .2s ease; }
+  #shopify-section-{{ section.id }} a.ss-specs__frame:hover { opacity: .93; }
+
+  #shopify-section-{{ section.id }} .ss-specs__hint {
+    margin: 0 0 14px; padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px dashed var(--sssp-hair);
+    font-size: 13px; line-height: 1.4;
+    color: var(--sssp-muted);
+  }
+
+  #shopify-section-{{ section.id }} .ss-specs__rate {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__stars { display: inline-flex; gap: 2px; }
+  #shopify-section-{{ section.id }} .ss-specs__star { position: relative; width: 17px; height: 17px; display: block; }
+  #shopify-section-{{ section.id }} .ss-specs__star span { position: absolute; inset: 0; display: block; }
+  #shopify-section-{{ section.id }} .ss-specs__star svg { width: 17px; height: 17px; display: block; }
+  #shopify-section-{{ section.id }} .ss-specs__star-track svg { fill: var(--sssp-hair); }
+  #shopify-section-{{ section.id }} .ss-specs__star-fill {
+    overflow: hidden;
+    width: var(--sssp-f);
+  }
+  #shopify-section-{{ section.id }} .ss-specs__star-fill svg { fill: var(--sssp-star); }
+  #shopify-section-{{ section.id }} .ss-specs__score { font-size: 14px; color: var(--sssp-muted); }
+  #shopify-section-{{ section.id }} .ss-specs__score-n { font-weight: 700; color: var(--sssp-ink); }
+
+  #shopify-section-{{ section.id }} .ss-specs__headline {
+    margin: 0 0 12px;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 700 }};
+    font-size: var(--sssp-head-size);
+    line-height: 1.15;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__headline b,
+  #shopify-section-{{ section.id }} .ss-specs__headline strong {
+    color: var(--sssp-accent); font-weight: inherit;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__body {
+    margin: 0 0 20px;
+    font-size: var(--sssp-body-size);
+    line-height: 1.6;
+    color: var(--sssp-muted);
+  }
+
+  #shopify-section-{{ section.id }} .ss-specs__rows { margin: 0 0 24px; padding: 0; list-style: none; }
+  #shopify-section-{{ section.id }} .ss-specs__row {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 11px 0;
+    border-top: 1px solid var(--sssp-hair);
+    /* The rail stays left however the copy is aligned, so the seals line up. */
+    text-align: left;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__row:last-child { border-bottom: 1px solid var(--sssp-hair); }
+  #shopify-section-{{ section.id }} .ss-specs__seal {
+    flex: 0 0 auto;
+    width: var(--sssp-seal-size); height: var(--sssp-seal-size);
+    line-height: 0;
+    color: var(--sssp-seal);
+  }
+  {%- comment -%}
+    The glyphs are filled paths, so `fill: currentColor` tints them from the
+    wrapper. An uploaded icon is an image and must inherit none of that.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-specs__seal svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+  #shopify-section-{{ section.id }} .ss-specs__seal img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  #shopify-section-{{ section.id }} .ss-specs__row-text { font-size: var(--sssp-row-size); line-height: 1.45; }
+  #shopify-section-{{ section.id }} .ss-specs__label { font-weight: 650; }
+  #shopify-section-{{ section.id }} .ss-specs__sep { opacity: .45; margin: 0 6px; }
+  #shopify-section-{{ section.id }} .ss-specs__detail { color: var(--sssp-muted); }
+
+  #shopify-section-{{ section.id }} .ss-specs__cta {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 24px;
+    border-radius: {{ section.settings.button_radius | default: 10 }}px;
+    background: var(--sssp-btn); color: var(--sssp-btn-ink);
+    font-weight: 600; text-decoration: none;
+  }
+  #shopify-section-{{ section.id }} .ss-specs__cta svg { width: 16px; height: 11px; }
+
+  @media (max-width: 899px) {
+    #shopify-section-{{ section.id }} .ss-specs__media,
+    #shopify-section-{{ section.id }} .ss-specs__copy { flex: 1 1 100%; }
+    /* Stacked, the side means nothing — the merchant chooses again. */
+    #shopify-section-{{ section.id }} .ss-specs--sm-above .ss-specs__media { order: -1; }
+    #shopify-section-{{ section.id }} .ss-specs--sm-below .ss-specs__media { order: 1; }
+    #shopify-section-{{ section.id }} .ss-specs__copy { text-align: {{ section.settings.text_align_mobile | default: 'left' }}; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} a.ss-specs__frame { transition: none; }
+  }
+{%- endstyle -%}
+
+<div class="{{ root_class }}">
+  <div class="ss-specs__shell">
+    <div class="ss-specs__split">
+
+      <div class="ss-specs__media">
+        {%- liquid
+          assign alt_text = image.alt
+          if alt_text == blank
+            assign alt_text = headline | strip_html
+          endif
+        -%}
+        {%- capture media_inner -%}
+          {%- if image != blank -%}
+            <img src="{{ image | image_url: width: 1400 }}"
+              srcset="{{ image | image_url: width: 700 }} 700w, {{ image | image_url: width: 1400 }} 1400w"
+              sizes="(max-width: 899px) 92vw, 50vw"
+              alt="{{ alt_text | escape }}"
+              width="{{ image.width }}" height="{{ image.height }}"
+              loading="lazy" decoding="async">
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag }}
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- if image_link != blank -%}
+          <a class="ss-specs__frame" href="{{ image_link }}"{% if section.settings.image_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ media_inner }}</a>
+        {%- else -%}
+          <div class="ss-specs__frame">{{ media_inner }}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="ss-specs__copy">
+        {%- if rating_hint -%}
+          <p class="ss-specs__hint">Rating hidden: &ldquo;{{ section.settings.rating_value | escape }}&rdquo; is not a number between 0 and 5. Use a dot for decimals, like 4.9. Only you can see this.</p>
+        {%- endif -%}
+        {%- if comma_hint -%}
+          <p class="ss-specs__hint">Showing {{ rv }}, not &ldquo;{{ section.settings.rating_value | escape }}&rdquo; &mdash; use a dot for decimals, like 4.9. Only you can see this.</p>
+        {%- endif -%}
+
+        {%- if show_rating -%}
+          {%- comment -%}
+            role="img" names the whole line once and makes its parts
+            presentational: the stars and the printed score are two renderings
+            of one fact, and labelling both announces it twice. It also stops
+            "/ 5" being read out as "slash 5".
+          {%- endcomment -%}
+          <div class="ss-specs__rate" role="img" aria-label="Rated {{ rv }} out of 5">
+            <span class="ss-specs__stars">
+              {%- for i in (1..5) -%}
+                {%- liquid
+                  assign lower = i | minus: 1
+                  assign diff = rv | minus: lower
+                  if diff >= 1
+                    assign fp = 100
+                  elsif diff <= 0
+                    assign fp = 0
+                  else
+                    assign fp = diff | times: 100 | round
+                  endif
+                -%}
+                <span class="ss-specs__star" style="--sssp-f: {{ fp }}%;">
+                  <span class="ss-specs__star-track">{{ ic_star }}</span>
+                  <span class="ss-specs__star-fill">{{ ic_star }}</span>
+                </span>
+              {%- endfor -%}
+            </span>
+            <span class="ss-specs__score">
+              {%- if section.settings.rating_word != blank -%}{{ section.settings.rating_word | escape }} {% endif -%}
+              <span class="ss-specs__score-n">{{ rv }}</span> / 5
+            </span>
+          </div>
+        {%- endif -%}
+
+        {%- if headline != blank -%}<h2 class="ss-specs__headline">{{ headline }}</h2>{%- endif -%}
+        {%- if body_text != blank -%}<p class="ss-specs__body">{{ body_text | escape | newline_to_br }}</p>{%- endif -%}
+
+        {%- if live_rows > 0 -%}
+          <ul class="ss-specs__rows" role="list">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign glyph = b.icon | default: 'none'
+                assign has_icon = false
+                if b.icon_image != blank
+                  assign has_icon = true
+                elsif glyph != 'none'
+                  assign has_icon = true
+                endif
+              -%}
+              {%- if b.show_row and b.label != blank -%}
+                <li class="ss-specs__row" {{ block.shopify_attributes }}>
+                  {%- if has_icon -%}
+                    <span class="ss-specs__seal" aria-hidden="true">
+                      {%- if b.icon_image != blank -%}
+                        <img src="{{ b.icon_image | image_url: width: 96 }}" alt="" width="48" height="48" loading="lazy">
+                      {%- else -%}
+                        {%- case glyph -%}
+                          {%- when 'star' -%}
+                            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                          {%- when 'users' -%}
+                            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                          {%- when 'check' -%}
+                            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                          {%- when 'chat' -%}
+                            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                          {%- when 'heart' -%}
+                            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                          {%- when 'shield' -%}
+                            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                          {%- when 'truck' -%}
+                            <svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                          {%- when 'tag' -%}
+                            <svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
+                          {%- when 'clock' -%}
+                            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                          {%- when 'thumb_up' -%}
+                            <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                          {%- when 'award' -%}
+                            <svg viewBox="0 0 24 24"><path d="M12 2C9.24 2 7 4.24 7 7c0 2.05 1.24 3.81 3 4.58V22l2-2 2 2V11.58c1.76-.77 3-2.53 3-4.58 0-2.76-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"/></svg>
+                          {%- when 'globe' -%}
+                            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                          {%- when 'gift' -%}
+                            <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+                          {%- when 'support' -%}
+                            <svg viewBox="0 0 24 24"><path d="M21 12.22C21 6.73 16.74 3 12 3c-4.69 0-9 3.65-9 9.28-.6.34-1 .98-1 1.72v2c0 1.1.9 2 2 2h1v-6.1c0-3.87 3.13-7 7-7s7 3.13 7 7V19h-8v2h8c1.1 0 2-.9 2-2v-1.22c.59-.31 1-.92 1-1.64v-2.3c0-.7-.41-1.31-1-1.62zM9 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm3-2.5c-.46-2.72-2.83-4.8-5.68-4.8-2.89 0-6 2.39-5.75 6.14 2.36-.96 4.13-3.06 4.63-5.62 1.24 2.49 3.79 4.2 6.75 4.28h.05z"/></svg>
+                          {%- when 'leaf' -%}
+                            <svg viewBox="0 0 24 24"><path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.27 14.87 20 4 20 4S9.09 4.73 6.05 8.05z"/></svg>
+                          {%- when 'lock' -%}
+                            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"/></svg>
+                        {%- endcase -%}
+                      {%- endif -%}
+                    </span>
+                  {%- endif -%}
+                  <span class="ss-specs__row-text">
+                    <span class="ss-specs__label">{{ b.label | escape }}</span>
+                    {%- if b.detail != blank -%}
+                      <span class="ss-specs__sep" aria-hidden="true">&middot;</span><span class="ss-specs__detail">{{ b.detail | escape }}</span>
+                    {%- endif -%}
+                  </span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if section.settings.cta_label != blank -%}
+          <a class="ss-specs__cta" href="{{ section.settings.cta_link | default: '#' }}">
+            {{ section.settings.cta_label | escape }}
+            <svg viewBox="0 0 17 12" fill="none" aria-hidden="true"><path d="M1 6h14m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Media Specs",
+  "tag": "section",
+  "class": "ss-specs-section sshop-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Rating"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show a rating",
+      "default": false,
+      "info": "Only turn this on once you have a score your store has actually earned."
+    },
+    {
+      "type": "text",
+      "id": "rating_value",
+      "label": "Score",
+      "info": "Drives both the printed figure and the star fill, so they can never disagree. Use a dot for decimals, like 4.9."
+    },
+    {
+      "type": "text",
+      "id": "rating_word",
+      "label": "Word before the score",
+      "default": "Rated",
+      "info": "Optional. \"Rated\" reports a measurement; \"Excellent\" praises yourself."
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star colour",
+      "default": "#A8690F"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "headline",
+      "label": "Heading",
+      "default": "Every promise, <b>in writing</b>",
+      "info": "Bold any words to tint them with the accent colour."
+    },
+    {
+      "type": "textarea",
+      "id": "body_text",
+      "label": "Body",
+      "info": "Optional. The rating and the rows do most of the work."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Shop the range"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button",
+      "default": "#14161C",
+      "info": "The label colour is measured for contrast, not chosen."
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 10,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "url",
+      "id": "image_link",
+      "label": "Image link",
+      "info": "Optional. The whole image becomes clickable."
+    },
+    {
+      "type": "checkbox",
+      "id": "image_new_tab",
+      "label": "Open the image link in a new tab",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Image shape",
+      "options": [
+        {
+          "value": "4 / 3",
+          "label": "Landscape 4:3"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Portrait 3:4"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Widescreen 16:9"
+        }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill (crops)"
+        },
+        {
+          "value": "contain",
+          "label": "Fit (whole image)"
+        }
+      ],
+      "default": "cover",
+      "info": "Choose Fit if the image has text baked into it — Fill crops the edges."
+    },
+    {
+      "type": "range",
+      "id": "media_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "media_width",
+      "label": "Image column width",
+      "min": 34,
+      "max": 62,
+      "step": 2,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Gap between image and text",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "default": 56,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "media_side",
+      "label": "Image side (desktop)",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left of the text"
+        },
+        {
+          "value": "right",
+          "label": "Right of the text"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "media_side_mobile",
+      "label": "Image position (mobile)",
+      "options": [
+        {
+          "value": "above",
+          "label": "Above the text"
+        },
+        {
+          "value": "below",
+          "label": "Below the text"
+        }
+      ],
+      "default": "below",
+      "info": "Stacked, the image no longer has a side — choose whether it comes before or after the text."
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment (desktop)",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left",
+      "info": "The spec rows keep their left rail either way, so the seals line up."
+    },
+    {
+      "type": "select",
+      "id": "text_align_mobile",
+      "label": "Text alignment (mobile)",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Spec rows"
+    },
+    {
+      "type": "color",
+      "id": "seal_color",
+      "label": "Icon colour",
+      "default": "#1B7358"
+    },
+    {
+      "type": "range",
+      "id": "seal_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 40,
+      "step": 2,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "row_size",
+      "label": "Row text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "default": 15,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_head",
+      "label": "Heading font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Heading size (desktop)",
+      "min": 22,
+      "max": 56,
+      "step": 2,
+      "default": 38,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 18,
+      "max": 44,
+      "step": 2,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body size",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "default": 15,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#F4F5F7"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#14161C"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#0F5B6B",
+      "info": "Muted text and dividers are derived from the text colour automatically."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 76,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 76,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Spec row",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_row",
+          "label": "Show this row",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "users",
+              "label": "Customers"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "chat",
+              "label": "Review bubble"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "truck",
+              "label": "Shipping"
+            },
+            {
+              "value": "tag",
+              "label": "Price tag"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "thumb_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "leaf",
+              "label": "Eco / natural"
+            },
+            {
+              "value": "lock",
+              "label": "Secure"
+            },
+            {
+              "value": "none",
+              "label": "No icon"
+            }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon",
+          "info": "Optional. Overrides the icon above."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "The claim",
+          "info": "Shown in bold."
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "What it gets them",
+          "info": "Optional. Translating the claim into a benefit is what makes this work. A few words, not a sentence — they share one line."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "SShop:Media Specs",
+      "blocks": [
+        {
+          "type": "spec",
+          "settings": {
+            "icon": "truck",
+            "label": "Ships within 24 hours",
+            "detail": "order by 2pm, same day"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "icon": "check",
+            "label": "Free 30-day returns",
+            "detail": "no reason needed"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "icon": "shield",
+            "label": "Two-year guarantee",
+            "detail": "we repair or replace"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "icon": "support",
+            "label": "Answered by real people",
+            "detail": "a reply within a day"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

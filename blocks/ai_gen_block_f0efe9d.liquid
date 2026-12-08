@@ -1,0 +1,168 @@
+{% doc %}
+  @prompt
+    Create a product-page section matching this visual reference: white background, balanced two-column desktop layout, text on the left and a large rounded-corner image on the right; stack neatly on mobile. Left headline in deep purple elegant serif: 'Soft glowing ocean bedtime companion'. Below it, two light-gray bordered feature cards with purple outline moon and lightbulb icons. First title 'A peaceful evening glow' and description 'Bring a gentle ocean-inspired glow to your space with floating jellyfish and soft ambient light.' Second title 'Soothing color transitions' and description 'Set the mood with changing RGB colors for a relaxing underwater atmosphere.' Add a full-width rounded purple 'ORDER NOW' button with a small right arrow, linking to the product purchase area. Right side should show the jellyfish lamp in eight different RGB colors against a dark background, like the reference. Use an editable image picker for the product artwork; do not use the entire reference screenshot as the image because it includes the left-hand layout. All visible wording must be English. In particular the Chinese label 'RGB 灯片颜色' in the reference means 'RGB Light Colors': use that English label, and do not retain Chinese lettering in the artwork. Do not claim to edit lettering embedded in an image; allow a clean English artwork image to be selected if needed. Make headline, feature copy, button label/link, image, and colors editable.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-ocean-feature-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 48px 28px;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    box-sizing: border-box;
+  }
+  .ai-ocean-feature-{{ ai_gen_id }} *,
+  .ai-ocean-feature-{{ ai_gen_id }} *::before,
+  .ai-ocean-feature-{{ ai_gen_id }} *::after { box-sizing: border-box; }
+  .ai-ocean-feature__inner-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 72px);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .ai-ocean-feature__content-{{ ai_gen_id }} { min-width: 0; }
+  .ai-ocean-feature__heading-{{ ai_gen_id }} {
+    margin: 0 0 28px;
+    color: {{ block.settings.heading_color }};
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(34px, 4vw, 54px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+  .ai-ocean-feature__cards-{{ ai_gen_id }} { display: grid; gap: 14px; }
+  .ai-ocean-feature__card-{{ ai_gen_id }} {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 19px 20px;
+    border: 1px solid {{ block.settings.card_border_color }};
+    border-radius: 14px;
+    background: {{ block.settings.card_background }};
+  }
+  .ai-ocean-feature__icon-{{ ai_gen_id }} {
+    display: block;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    color: {{ block.settings.accent_color }};
+  }
+  .ai-ocean-feature__icon-{{ ai_gen_id }} svg { display: block; width: 100%; height: 100%; }
+  .ai-ocean-feature__card-title-{{ ai_gen_id }} {
+    margin: 0 0 6px;
+    color: {{ block.settings.text_color }};
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 650;
+  }
+  .ai-ocean-feature__card-copy-{{ ai_gen_id }} {
+    margin: 0;
+    color: {{ block.settings.text_color }};
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .ai-ocean-feature__button-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 22px;
+    padding: 14px 22px;
+    border: 0;
+    border-radius: 12px;
+    background: {{ block.settings.button_color }};
+    color: {{ block.settings.button_text_color }};
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-align: center;
+    transition: filter 0.2s ease;
+  }
+  .ai-ocean-feature__button-{{ ai_gen_id }}:hover { filter: brightness(0.9); }
+  .ai-ocean-feature__button-{{ ai_gen_id }}:focus-visible { outline: 3px solid {{ block.settings.heading_color }}; outline-offset: 3px; }
+  .ai-ocean-feature__button-{{ ai_gen_id }} svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  .ai-ocean-feature__media-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_radius }}px;
+    background: #171321;
+    aspect-ratio: 1 / 0.92;
+  }
+  .ai-ocean-feature__media-{{ ai_gen_id }} img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ai-ocean-feature__placeholder-{{ ai_gen_id }} { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; position: relative; background: #171321; }
+  .ai-ocean-feature__placeholder-{{ ai_gen_id }} svg { display: block; width: 72%; height: 72%; color: #aaa4bd; }
+  .ai-ocean-feature__empty-{{ ai_gen_id }} { position: absolute; left: 16px; right: 16px; bottom: 14px; color: #ffffff; font-size: 13px; line-height: 1.4; text-align: center; }
+  @media screen and (max-width: 749px) {
+    .ai-ocean-feature-{{ ai_gen_id }} { padding: 32px 18px; }
+    .ai-ocean-feature__inner-{{ ai_gen_id }} { grid-template-columns: 1fr; gap: 26px; }
+    .ai-ocean-feature__heading-{{ ai_gen_id }} { margin-bottom: 22px; font-size: clamp(32px, 9vw, 44px); }
+    .ai-ocean-feature__media-{{ ai_gen_id }} { grid-row: 1; aspect-ratio: 1 / 0.88; }
+    .ai-ocean-feature__card-{{ ai_gen_id }} { padding: 16px; }
+  }
+{% endstyle %}
+
+<div class="ai-ocean-feature-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-ocean-feature__inner-{{ ai_gen_id }}">
+    <div class="ai-ocean-feature__content-{{ ai_gen_id }}">
+      <h2 class="ai-ocean-feature__heading-{{ ai_gen_id }}">{{ block.settings.heading | escape }}</h2>
+      <div class="ai-ocean-feature__cards-{{ ai_gen_id }}">
+        <article class="ai-ocean-feature__card-{{ ai_gen_id }}">
+          <span class="ai-ocean-feature__icon-{{ ai_gen_id }}" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23.8 21.8A12.2 12.2 0 0 1 10.2 5.1 12.2 12.2 0 1 0 26.9 21.8c-1 .2-2.1.2-3.1 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m23 6 .8 2.2L26 9l-2.2.8L23 12l-.8-2.2L20 9l2.2-.8L23 6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+          <div><h3 class="ai-ocean-feature__card-title-{{ ai_gen_id }}">{{ block.settings.feature_one_title | escape }}</h3><p class="ai-ocean-feature__card-copy-{{ ai_gen_id }}">{{ block.settings.feature_one_copy | escape }}</p></div>
+        </article>
+        <article class="ai-ocean-feature__card-{{ ai_gen_id }}">
+          <span class="ai-ocean-feature__icon-{{ ai_gen_id }}" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 23.5h10M12 27h8M10.2 18.8a9 9 0 1 1 11.6 0c-1.1.9-1.8 2.1-1.8 3.7h-8c0-1.6-.7-2.8-1.8-3.7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 1v3M4.7 5.7l2.1 2.1M1 16h3M27 16h3M25.2 7.8l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <div><h3 class="ai-ocean-feature__card-title-{{ ai_gen_id }}">{{ block.settings.feature_two_title | escape }}</h3><p class="ai-ocean-feature__card-copy-{{ ai_gen_id }}">{{ block.settings.feature_two_copy | escape }}</p></div>
+        </article>
+      </div>
+      {% if block.settings.button_link != blank %}<a class="ai-ocean-feature__button-{{ ai_gen_id }}" href="{{ block.settings.button_link }}">{{ block.settings.button_label | escape }}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% else %}<a class="ai-ocean-feature__button-{{ ai_gen_id }}" href="#ProductInfo-{{ section.id }}">{{ block.settings.button_label | escape }}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
+    </div>
+    <div class="ai-ocean-feature__media-{{ ai_gen_id }}">
+      {% if block.settings.product_image != blank %}<img src="{{ block.settings.product_image | image_url: width: 1600 }}" alt="{{ block.settings.product_image.alt | default: block.settings.image_alt | escape }}" loading="lazy" width="{{ block.settings.product_image.width }}" height="{{ block.settings.product_image.height }}">
+      {% else %}<div class="ai-ocean-feature__placeholder-{{ ai_gen_id }}">{{ 'image' | placeholder_svg_tag }}<span class="ai-ocean-feature__empty-{{ ai_gen_id }}">Add the product artwork image. Choose a clean English-language image showing the lamp and its RGB colors.</span></div>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Ocean lamp feature",
+  "settings": [
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"header","content":"Content"},
+    {"type":"text","id":"heading","label":"Headline","default":"Soft glowing ocean bedtime companion"},
+    {"type":"text","id":"feature_one_title","label":"Feature one title","default":"A peaceful evening glow"},
+    {"type":"textarea","id":"feature_one_copy","label":"Feature one description","default":"Bring a gentle ocean-inspired glow to your space with floating jellyfish and soft ambient light."},
+    {"type":"text","id":"feature_two_title","label":"Feature two title","default":"Soothing color transitions"},
+    {"type":"textarea","id":"feature_two_copy","label":"Feature two description","default":"Set the mood with changing RGB colors for a relaxing underwater atmosphere."},
+    {"type":"text","id":"button_label","label":"Button label","default":"ORDER NOW"},
+    {"type":"url","id":"button_link","label":"Button link","info":"Link to the product purchase area or product page."},
+    {"type":"header","content":"Product artwork"},
+    {"type":"image_picker","id":"product_image","label":"Product image"},
+    {"type":"text","id":"image_alt","label":"Image alt text","default":"Jellyfish lamp shown in RGB light colors"},
+    {"type":"range","id":"image_radius","label":"Image corner radius","min":0,"max":40,"step":2,"unit":"px","default":18},
+    {"type":"header","content":"Colors"},
+    {"type":"color","id":"background_color","label":"Background","default":"#FFFFFF"},
+    {"type":"color","id":"heading_color","label":"Headline","default":"#38245F"},
+    {"type":"color","id":"text_color","label":"Text","default":"#292533"},
+    {"type":"color","id":"accent_color","label":"Icons","default":"#60419A"},
+    {"type":"color","id":"card_background","label":"Card background","default":"#FFFFFF"},
+    {"type":"color","id":"card_border_color","label":"Card border","default":"#E5E1EB"},
+    {"type":"color","id":"button_color","label":"Button background","default":"#60419A"},
+    {"type":"color","id":"button_text_color","label":"Button text","default":"#FFFFFF"}
+  ],
+  "presets": [{"name":"Ocean lamp feature"}],
+  "tag": null,
+  "class": "ocean-lamp-feature"
+}
+{% endschema %}

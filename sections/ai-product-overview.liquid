@@ -1,0 +1,263 @@
+{%- comment -%}
+  AI Product Overview Section
+  Renders an editorial summary generated strictly from verified product specifications.
+  Hidden automatically if no overview exists or if status is not 'generated'.
+{%- endcomment -%}
+
+{%- assign ai_data = product.metafields.custom.ai_overview.value -%}
+
+{%- if ai_data != blank and ai_data.status == 'generated' -%}
+  {{ 'section-ai-product-overview.css' | asset_url | stylesheet_tag }}
+
+  {%- style -%}
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    }
+
+    @media screen and (min-width: 750px) {
+      .section-{{ section.id }}-padding {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+  {%- endstyle -%}
+
+  <section
+    id="AIProductOverview-{{ section.id }}"
+    class="ai-overview-section section-{{ section.id }}-padding color-{{ section.settings.color_scheme }} gradient"
+    data-section-id="{{ section.id }}"
+    aria-labelledby="AIOverviewHeading-{{ section.id }}"
+  >
+    <div class="page-width" style="max-width: {{ section.settings.content_width }}px;">
+      
+      <!-- Section Header -->
+      <div class="ai-overview-header text-{{ section.settings.heading_alignment }}">
+        <div class="ai-overview-badge-wrapper">
+          <span class="ai-overview-badge">
+            <svg class="ai-overview-badge__icon" viewBox="0 0 20 20" fill="currentColor" width="14" height="14" aria-hidden="true">
+              <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 011.342.447l1 2a1 1 0 01-.447 1.342l-1.599.8.001 4.212 1.598.8a1 1 0 01.447 1.342l-1 2a1 1 0 01-1.342.447l-1.599-.8L11 17.677V19a1 1 0 11-2 0v-1.323L5.046 16.095l-1.599.8a1 1 0 01-1.342-.447l-1-2a1 1 0 01.447-1.342l1.599-.8-.001-4.212-1.598-.8a1 1 0 01-.447-1.342l1-2a1 1 0 011.342-.447l1.599.8L9 4.323V3a1 1 0 011-1zm0 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" />
+            </svg>
+            {{ section.settings.badge_label | default: 'Editorial Summary' }}
+          </span>
+        </div>
+
+        <h2 id="AIOverviewHeading-{{ section.id }}" class="ai-overview-title">
+          {{ section.settings.heading | default: 'AI Product Overview' }}
+        </h2>
+
+        <!-- Mandatory AI Disclosure Callout -->
+        <aside class="ai-overview-disclosure" role="note" aria-label="Content Disclosure">
+          <div class="ai-overview-disclosure__content">
+            <svg class="ai-overview-disclosure__icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+            </svg>
+            <span class="ai-overview-disclosure__text">
+              {{ section.settings.disclosure_text | default: 'AI-generated summary based on product information. Not a customer review.' }}
+            </span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Main Overview Cards Grid -->
+      <div class="ai-overview-grid">
+        
+        <!-- 1. Introduction Card -->
+        {%- if ai_data.intro != blank -%}
+          <div class="ai-overview-card ai-overview-card--intro">
+            <h3 class="ai-overview-card__title">
+              <span class="ai-overview-card__icon-wrap">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" />
+                </svg>
+              </span>
+              Overview & Concept
+            </h3>
+            <p class="ai-overview-card__text">{{ ai_data.intro }}</p>
+          </div>
+        {%- endif -%}
+
+        <!-- 2. Two-Column Feature & Fit Layout -->
+        <div class="ai-overview-row">
+          
+          <!-- Key Features Column -->
+          {%- if ai_data.key_features != blank -%}
+            <div class="ai-overview-card ai-overview-card--features">
+              <h3 class="ai-overview-card__title">
+                <span class="ai-overview-card__icon-wrap">
+                  <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                  </svg>
+                </span>
+                Key Features
+              </h3>
+              <ul class="ai-overview-feature-list" role="list">
+                {%- for feature in ai_data.key_features -%}
+                  <li class="ai-overview-feature-item">
+                    <span class="ai-overview-feature-bullet" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
+                        <path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" />
+                      </svg>
+                    </span>
+                    <span class="ai-overview-feature-text">{{ feature }}</span>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+
+          <!-- Suitability & Considerations Column -->
+          <div class="ai-overview-col-stack">
+            
+            <!-- Who it suits -->
+            {%- if ai_data.ideal_for != blank -%}
+              <div class="ai-overview-card ai-overview-card--suitability">
+                <h3 class="ai-overview-card__title">
+                  <span class="ai-overview-card__icon-wrap">
+                    <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+                      <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                    </svg>
+                  </span>
+                  Who This Product Suits
+                </h3>
+                <p class="ai-overview-card__text">{{ ai_data.ideal_for }}</p>
+              </div>
+            {%- endif -%}
+
+            <!-- Practical Considerations -->
+            {%- if ai_data.considerations != blank -%}
+              <div class="ai-overview-card ai-overview-card--considerations">
+                <h3 class="ai-overview-card__title">
+                  <span class="ai-overview-card__icon-wrap">
+                    <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  Practical Considerations
+                </h3>
+                <p class="ai-overview-card__text">{{ ai_data.considerations }}</p>
+              </div>
+            {%- endif -%}
+
+          </div>
+        </div>
+
+        <!-- 3. Editorial Conclusion Card -->
+        {%- if ai_data.conclusion != blank -%}
+          <div class="ai-overview-card ai-overview-card--verdict">
+            <h3 class="ai-overview-card__title">
+              <span class="ai-overview-card__icon-wrap">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+              </span>
+              Editorial Summary & Takeaway
+            </h3>
+            <p class="ai-overview-card__text ai-overview-card__text--verdict">{{ ai_data.conclusion }}</p>
+
+            <!-- Metadata Footnote -->
+            <div class="ai-overview-footer">
+              <span class="ai-overview-footer__item">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                </svg>
+                Generated: {{ ai_data.generated_at | default: 'now' | date: '%b %d, %Y' }}
+              </span>
+              <span class="ai-overview-footer__divider">•</span>
+              <span class="ai-overview-footer__item">Content Version {{ ai_data.version | default: '1.0' }}</span>
+              <span class="ai-overview-footer__divider">•</span>
+              <span class="ai-overview-footer__item">Grounded in verified product details</span>
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
+
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "AI Product Overview",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "AI Product Overview"
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Badge Label",
+      "default": "Editorial Summary"
+    },
+    {
+      "type": "textarea",
+      "id": "disclosure_text",
+      "label": "Disclosure Notice",
+      "default": "AI-generated summary based on product information. Not a customer review."
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "options": [
+        { "value": "background-1", "label": "Background 1" },
+        { "value": "background-2", "label": "Background 2" },
+        { "value": "inverse", "label": "Inverse" }
+      ],
+      "default": "background-1"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 600,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "label": "Content Width",
+      "default": 940
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "AI Product Overview"
+    }
+  ]
+}
+{% endschema %}

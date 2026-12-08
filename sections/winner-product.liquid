@@ -1,0 +1,784 @@
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .winner-product-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  @media screen and (max-width: 890px) {
+    .winner-product-wrapper {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+
+  .winner-product__media-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%; /* 1:1 Aspect Ratio */
+    border-radius: {{ section.settings.image_radius }}px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .winner-product__media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .winner-product__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .winner-product__media-container:hover .winner-product__media img {
+    transform: scale(1.02);
+  }
+
+  .winner-product__info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .winner-product__rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .winner-product__title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #111827;
+  }
+
+  .winner-product__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .winner-product__title {
+      font-size: 22px;
+    }
+  }
+
+  .winner-product__stars {
+    color: #AB2EFB;
+    letter-spacing: 2px;
+    font-size: 16px;
+  }
+
+  .winner-product__reviews-count {
+    color: #AB2EFB;
+    font-weight: 600;
+  }
+
+  .winner-product__live-view {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .winner-product__pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #AB2EFB;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(171, 46, 251, 0.7);
+    animation: pulse-dot 1.8s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(171, 46, 251, 0.7);
+    }
+    70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 6px rgba(171, 46, 251, 0);
+    }
+    100% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(171, 46, 251, 0);
+    }
+  }
+
+  .winner-product__price-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .winner-product__compare-price {
+    color: #AB2EFB;
+    text-decoration: line-through;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .winner-product__sale-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: #111827;
+  }
+
+  .winner-product__save-badge {
+    background-color: #AB2EFB;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .winner-product__shipping-note {
+    font-size: 13px;
+    color: #4b5563;
+    margin: -6px 0 0 0;
+  }
+
+  .winner-product__shipping-note a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .winner-product__quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .winner-product__quantity-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+  }
+
+  .winner-product__quantity-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 140px;
+    height: 44px;
+    padding: 0 6px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #ffffff;
+  }
+
+  .winner-product__quantity-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #1f2937;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 0;
+  }
+
+  .winner-product__quantity-btn:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .winner-product__quantity-input {
+    width: 40px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    padding: 0;
+  }
+
+  .winner-product__quantity-input::-webkit-outer-spin-button,
+  .winner-product__quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .winner-product__installments {
+    font-size: 14px;
+    color: #1f2937;
+    margin: -4px 0 0 0;
+  }
+
+  .winner-product__shop-logo {
+    color: #5a31f4;
+    font-weight: 800;
+  }
+
+  .winner-product__buttons-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .winner-product__buttons-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media screen and (max-width: 500px) {
+    .winner-product__buttons-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .winner-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+  }
+
+  .winner-btn:hover {
+    opacity: 0.92;
+  }
+
+  .winner-btn--buy {
+    background-color: #AB2EFB;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(171, 46, 251, 0.35);
+  }
+
+  .winner-btn--shop {
+    background-color: #5a31f4;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(90, 49, 244, 0.35);
+  }
+
+  .winner-product__more-payment {
+    text-align: center;
+    font-size: 12px;
+    color: #4b5563;
+    text-decoration: underline;
+    margin: 0;
+  }
+
+  .winner-product__benefits {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .winner-product__benefit-item {
+    position: relative;
+    padding-left: 1.4em;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.4;
+  }
+
+  .winner-product__benefit-item::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #AB2EFB;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: inherit;
+  }
+
+  .winner-product__guarantee {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #374151;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .winner-product__guarantee-icon {
+    font-size: 16px;
+  }
+
+  .winner-product__details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #111827;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 4px;
+  }
+
+  .winner-product__details-link:hover {
+    text-decoration: underline;
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign configured_prod = section.settings.product | default: all_products['elvaroo-eye-red-light-therapy-glasses']
+  assign winner_prod = configured_prod | default: collections.all.products.first
+  assign variant_id = winner_prod.selected_or_first_available_variant.id
+  assign save_badge_text = section.settings.save_badge_text
+
+  if configured_prod != blank
+    assign product = configured_prod
+    assign title = section.settings.title
+    if title == blank
+      assign title = configured_prod.title
+    endif
+    assign price = section.settings.price
+    if price == blank
+      assign price = configured_prod.price | money
+    endif
+    assign compare_at_price = section.settings.compare_at_price
+    if compare_at_price == blank and configured_prod.compare_at_price > configured_prod.price
+      assign compare_at_price = configured_prod.compare_at_price | money
+    endif
+    assign product_link = configured_prod.url | default: section.settings.link
+  elsif winner_prod != blank
+    assign product = winner_prod
+    assign title = winner_prod.title
+    assign price = winner_prod.price | money
+    assign compare_at_price = ''
+    if winner_prod.compare_at_price > winner_prod.price
+      assign compare_at_price = winner_prod.compare_at_price | money
+      assign save_pct = winner_prod.compare_at_price | minus: winner_prod.price | times: 100.0 | divided_by: winner_prod.compare_at_price | round
+      assign save_badge_text = '✦ SAVE ' | append: save_pct | append: '%'
+    endif
+    assign product_link = winner_prod.url
+  else
+    assign title = section.settings.title | default: 'Eye Red Light Therapy Glasses'
+    assign price = section.settings.price | default: '$112.14'
+    assign compare_at_price = section.settings.compare_at_price | default: '$186.90'
+    assign product_link = section.settings.link | default: '/collections/all'
+  endif
+
+  assign image_asset = section.settings.image_asset
+  assign custom_image = section.settings.image
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width">
+    <div class="winner-product-wrapper">
+      
+      <!-- Product Media -->
+      <div class="winner-product__media-container">
+        <a href="{{ product.url | default: product_link }}" class="winner-product__media" style="display: block; text-decoration: none;">
+          {%- if winner_prod.featured_image != blank -%}
+            <img
+              src="{{ winner_prod.featured_image | image_url: width: 800 }}"
+              alt="{{ title | escape }}"
+              loading="lazy"
+              width="{{ winner_prod.featured_image.width }}"
+              height="{{ winner_prod.featured_image.height }}"
+            >
+          {%- elsif custom_image != blank -%}
+            <img
+              src="{{ custom_image | image_url: width: 800 }}"
+              alt="{{ title | escape }}"
+              loading="lazy"
+              width="{{ custom_image.width }}"
+              height="{{ custom_image.height }}"
+            >
+          {%- elsif image_asset != blank -%}
+            <img
+              src="{{ image_asset | asset_url }}"
+              alt="{{ title | escape }}"
+              loading="lazy"
+              width="800"
+              height="800"
+            >
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </a>
+      </div>
+
+      <!-- Product Information -->
+      <div class="winner-product__info">
+
+        <h2 class="winner-product__title">
+          <a href="{{ product_link }}">{{ title | escape }}</a>
+        </h2>
+
+        <!-- Rating -->
+        <div class="winner-product__rating">
+          <span class="winner-product__stars">★★★★★</span>
+          <span class="winner-product__reviews-count">{{ section.settings.rating_text | default: '4.8 – 1356 Reviews' }}</span>
+        </div>
+
+        <!-- Live View Social Proof -->
+        <div class="winner-product__live-view">
+          <span class="winner-product__pulse-dot"></span>
+          <span>
+            <span id="WinnerLiveCount-{{ section.id }}">7</span>
+            {{ section.settings.live_view_text | default: 'PEOPLE ARE LOOKING AT THIS!' }}
+          </span>
+        </div>
+        <script>
+          (function () {
+            var el = document.getElementById('WinnerLiveCount-{{ section.id }}');
+            if (!el) return;
+            function getRandomNumber(min, max) {
+              return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+            function updateLiveCount() {
+              el.textContent = getRandomNumber(5, 16);
+            }
+            updateLiveCount();
+            setInterval(updateLiveCount, 4000);
+          })();
+        </script>
+
+        <!-- Price and Badge -->
+        <div class="winner-product__price-row">
+          {%- if compare_at_price != blank -%}
+            <span class="winner-product__compare-price">{{ compare_at_price }}</span>
+          {%- endif -%}
+          <span class="winner-product__sale-price">{{ price }}</span>
+          {%- if save_badge_text != blank -%}
+            <span class="winner-product__save-badge">{{ save_badge_text }}</span>
+          {%- endif -%}
+        </div>
+
+        {%- if variant_id != blank -%}
+          <form
+            method="post"
+            action="/cart/add"
+            id="WinnerProductForm-{{ section.id }}"
+            class="winner-product__form"
+            style="margin: 0; display: contents;"
+          >
+            <input type="hidden" name="id" value="{{ variant_id }}">
+            <input type="hidden" name="return_to" value="/checkout">
+
+            <!-- Quantity -->
+            <div class="winner-product__quantity">
+              <label class="winner-product__quantity-label" for="WinnerQuantity-{{ section.id }}">Quantity</label>
+              <div class="winner-product__quantity-control">
+                <button
+                  type="button"
+                  class="winner-product__quantity-btn"
+                  data-winner-qty="minus"
+                  aria-label="Decrease quantity"
+                >−</button>
+                <input
+                  id="WinnerQuantity-{{ section.id }}"
+                  class="winner-product__quantity-input"
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  inputmode="numeric"
+                >
+                <button
+                  type="button"
+                  class="winner-product__quantity-btn"
+                  data-winner-qty="plus"
+                  aria-label="Increase quantity"
+                >+</button>
+              </div>
+            </div>
+
+            <!-- Installments -->
+            <p class="winner-product__installments">
+              Pay over time for orders over $35.00 with <span class="winner-product__shop-logo">shop</span> ⓘ
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="winner-product__buttons-group">
+              <div class="winner-product__buttons-row">
+                <button type="submit" class="winner-btn winner-btn--buy">
+                  Buy Now
+                </button>
+                <button type="submit" class="winner-btn winner-btn--shop">
+                  Buy with <span style="font-weight: 800; margin-left: 4px;">shop</span>
+                </button>
+              </div>
+              <a href="{{ product_link }}" class="winner-product__more-payment">
+                More payment options
+              </a>
+            </div>
+          </form>
+          <script>
+            (function () {
+              var form = document.getElementById('WinnerProductForm-{{ section.id }}');
+              if (!form) return;
+              var input = form.querySelector('.winner-product__quantity-input');
+              if (!input) return;
+              form.querySelectorAll('[data-winner-qty]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  var value = parseInt(input.value, 10) || 1;
+                  if (btn.getAttribute('data-winner-qty') === 'minus') {
+                    value = Math.max(1, value - 1);
+                  } else {
+                    value = value + 1;
+                  }
+                  input.value = value;
+                });
+              });
+            })();
+          </script>
+        {%- else -%}
+          <!-- Quantity -->
+          <div class="winner-product__quantity">
+            <label class="winner-product__quantity-label" for="WinnerQuantity-{{ section.id }}">Quantity</label>
+            <div class="winner-product__quantity-control">
+              <button type="button" class="winner-product__quantity-btn" aria-label="Decrease quantity" disabled>−</button>
+              <input
+                id="WinnerQuantity-{{ section.id }}"
+                class="winner-product__quantity-input"
+                type="number"
+                value="1"
+                min="1"
+                readonly
+              >
+              <button type="button" class="winner-product__quantity-btn" aria-label="Increase quantity" disabled>+</button>
+            </div>
+          </div>
+
+          <!-- Installments -->
+          <p class="winner-product__installments">
+            Pay over time for orders over $35.00 with <span class="winner-product__shop-logo">shop</span> ⓘ
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="winner-product__buttons-group">
+            <div class="winner-product__buttons-row">
+              <a href="{{ product_link }}" class="winner-btn winner-btn--buy">
+                Buy Now
+              </a>
+              <a href="{{ product_link }}" class="winner-btn winner-btn--shop">
+                Buy with <span style="font-weight: 800; margin-left: 4px;">shop</span>
+              </a>
+            </div>
+            <a href="{{ product_link }}" class="winner-product__more-payment">
+              More payment options
+            </a>
+          </div>
+        {%- endif -%}
+
+        <!-- Key Benefits (from product short description) -->
+        <ul class="winner-product__benefits" role="list">
+          {%- liquid
+            assign benefit_source = product | default: winner_prod
+            assign benefit_desc = benefit_source.description
+            assign desc_normalized = benefit_desc | replace: '<br />', '<br>' | replace: '<br/>', '<br>'
+            assign has_benefits = false
+          -%}
+          {%- if benefit_desc != blank -%}
+            {%- if desc_normalized contains '<li' -%}
+              {%- assign benefit_items = desc_normalized | split: '<li' -%}
+              {%- for item in benefit_items -%}
+                {%- if forloop.first -%}{%- continue -%}{%- endif -%}
+                {%- assign clean_line = item | split: '</li>' | first | strip_html | strip -%}
+                {%- if clean_line != blank -%}
+                  {%- assign has_benefits = true -%}
+                  <li class="winner-product__benefit-item">{{ clean_line }}</li>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- elsif desc_normalized contains '<br>' -%}
+              {%- assign desc_lines = desc_normalized | split: '<br>' -%}
+              {%- for line in desc_lines -%}
+                {%- assign clean_line = line | strip_html | strip -%}
+                {%- if clean_line != blank -%}
+                  {%- assign has_benefits = true -%}
+                  <li class="winner-product__benefit-item">{{ clean_line }}</li>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- unless has_benefits -%}
+            <li class="winner-product__benefit-item">A soothing eye-care experience</li>
+            <li class="winner-product__benefit-item">Seven LED colors offer versatility</li>
+            <li class="winner-product__benefit-item">Gentle vibration encourages relaxation</li>
+            <li class="winner-product__benefit-item">Designed for a refreshed appearance</li>
+          {%- endunless -%}
+        </ul>
+
+        <!-- Satisfaction Guarantee -->
+        <div class="winner-product__guarantee">
+          <span class="winner-product__guarantee-icon">↺</span>
+          <span>100% Satisfaction Guaranteed</span>
+        </div>
+
+        <!-- Details Link -->
+        <a href="{{ product_link }}" class="winner-product__details-link">
+          View full details <span>→</span>
+        </a>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Winner Product Feature",
+  "tag": "section",
+  "class": "section section-winner-product",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "image_asset",
+      "label": "Image Asset Filename (e.g. winner_product.jpg)",
+      "default": "winner_product.jpg"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Custom Image"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Product Title (Optional override)"
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating Text",
+      "default": "4.8 – 1356 Reviews"
+    },
+    {
+      "type": "text",
+      "id": "live_view_text",
+      "label": "Social Proof Text",
+      "default": "PEOPLE ARE LOOKING AT THIS!"
+    },
+    {
+      "type": "text",
+      "id": "price",
+      "label": "Sale Price",
+      "default": "$23.68"
+    },
+    {
+      "type": "text",
+      "id": "compare_at_price",
+      "label": "Compare at Price",
+      "default": "$47.53"
+    },
+    {
+      "type": "text",
+      "id": "save_badge_text",
+      "label": "Badge Text",
+      "default": "✦ SAVE 50%"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Product Link"
+    },
+    {
+      "type": "url",
+      "id": "shipping_policy_url",
+      "label": "Shipping Policy URL"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 16,
+      "unit": "px",
+      "label": "Image Corner Radius"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Winner Product Feature"
+    }
+  ]
+}
+{% endschema %}

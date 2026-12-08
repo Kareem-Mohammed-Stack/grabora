@@ -1,0 +1,1081 @@
+{% liquid
+
+%}
+{% comment %}
+  Slideshow 4
+  A product slideshow where each slide brings its own colours: a coloured
+  ground, a soft halo, and a cut-out product floating on top with the words
+  beside it.
+
+  The navigation is a sibling of the slides, so it cannot inherit their
+  per-slide colours — every dot and arrow would fall back to the section ink
+  and disappear on a dark slide. The stage therefore carries the ACTIVE slide's
+  colours: rendered here for the first slide so first paint is right with no
+  JavaScript, and updated by the script on every change.
+
+  With autoplay on, the active dot fills a progress ring as the timer runs, so
+  a slide never changes without warning.
+{% endcomment %}
+
+{%- liquid
+  assign show_header = section.settings.show_header
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign align = section.settings.header_align | default: 'center'
+
+  assign has_header = false
+  if show_header
+    if eyebrow != blank or heading != blank or subheading != blank
+      assign has_header = true
+    endif
+  endif
+
+  # Never skip a heading level: the slide headings drop to h3 when the section
+  # header has already taken h2.
+  assign slide_tag = 'h2'
+  if has_header
+    assign slide_tag = 'h3'
+  endif
+
+  assign autoplay = section.settings.autoplay
+  assign interval = section.settings.autoplay_interval | plus: 0
+  assign show_arrows = section.settings.show_arrows
+  assign show_dots = section.settings.show_dots
+
+  assign media_side = section.settings.media_side | default: 'right'
+  assign stage_h = section.settings.stage_height | plus: 0
+  assign stage_h_m = section.settings.mobile_min_height | plus: 0
+  assign radius = section.settings.corner_radius | plus: 0
+  assign width_mode = section.settings.section_width | default: 'full'
+  assign max_w = section.settings.max_width | plus: 0
+
+  assign heading_size = section.settings.heading_size | plus: 0
+  assign body_size = section.settings.body_size | plus: 0
+
+  assign pad_top = section.settings.padding_top | plus: 0
+  assign pad_bottom = section.settings.padding_bottom | plus: 0
+
+  assign header_ink = section.settings.header_text_color | default: '#1A1A1A'
+  assign header_muted = section.settings.header_muted_color | default: '#4A4A4A'
+  assign header_accent = section.settings.header_accent_color | default: '#C4485B'
+
+  assign slides = section.blocks
+  assign total = slides.size
+  assign is_show = false
+  if total > 1
+    assign is_show = true
+  endif
+
+  assign nav_arrows = false
+  assign nav_dots = false
+  if is_show
+    if show_arrows
+      assign nav_arrows = true
+    endif
+    if show_dots
+      assign nav_dots = true
+    endif
+  endif
+  assign has_nav = false
+  if nav_arrows or nav_dots
+    assign has_nav = true
+  endif
+
+  # Autoplay needs somewhere to show the time it is counting. With the dots
+  # hidden the ring has no host, so it falls back to a plain timer.
+  assign do_autoplay = false
+  if autoplay and is_show
+    assign do_autoplay = true
+  endif
+
+  assign first = slides.first
+  assign nav_ground = first.settings.ground_color | default: '#FFF0F0'
+  assign nav_halo = first.settings.halo_color | default: '#FFDCDC'
+  assign nav_ink = first.settings.ink_color | default: '#1A1A1A'
+  assign nav_muted = first.settings.text_color | default: '#4A4A4A'
+
+  assign root = 'ss-slide4 ss-slide4--media-' | append: media_side
+  if width_mode == 'boxed'
+    assign root = root | append: ' ss-slide4--boxed'
+  endif
+  unless has_nav
+    assign root = root | append: ' ss-slide4--nonav'
+  endunless
+  unless is_show
+    assign root = root | append: ' ss-slide4--single'
+  endunless
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-slide4{
+    --sssl4-h-ink: {{ header_ink }};
+    --sssl4-h-muted: {{ header_muted }};
+    --sssl4-h-accent: {{ header_accent }};
+    --sssl4-radius: {{ radius }}px;
+    --sssl4-stage-h: {{ stage_h }}px;
+    --sssl4-stage-h-m: {{ stage_h_m }}px;
+    --sssl4-heading: {{ heading_size }}px;
+    --sssl4-body: {{ body_size }}px;
+    --sssl4-max: {{ max_w }}px;
+    --sssl4-interval: {{ interval }}s;
+    box-sizing: border-box;
+    display: block;
+    padding: {{ pad_top }}px 16px {{ pad_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .ss-slide4 *,
+  #shopify-section-{{ section.id }} .ss-slide4 *::before,
+  #shopify-section-{{ section.id }} .ss-slide4 *::after{ box-sizing: border-box; }
+
+  #shopify-section-{{ section.id }} .ss-slide4__wrap{ max-width: var(--sssl4-max); margin: 0 auto; }
+  #shopify-section-{{ section.id }} .ss-slide4--boxed .ss-slide4__wrap{ max-width: 1180px; }
+
+  #shopify-section-{{ section.id }} .ss-slide4__header{ margin: 0 auto 28px; max-width: 720px; text-align: center; color: var(--sssl4-h-ink); }
+  #shopify-section-{{ section.id }} .ss-slide4__header--left{ text-align: left; margin-left: 0; }
+  #shopify-section-{{ section.id }} .ss-slide4__kicker{ margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sssl4-h-accent); }
+  #shopify-section-{{ section.id }} .ss-slide4__title{ margin: 0; font-size: clamp(26px, 4.6vw, 42px); line-height: 1.12; }
+  #shopify-section-{{ section.id }} .ss-slide4__title b,
+  #shopify-section-{{ section.id }} .ss-slide4__title strong{ color: var(--sssl4-h-accent); }
+  #shopify-section-{{ section.id }} .ss-slide4__lede{ margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: var(--sssl4-h-muted); }
+
+  /* The stage carries the ACTIVE slide's colours so the navigation, which is a
+     sibling of the slides, can read them. */
+  #shopify-section-{{ section.id }} .ss-slide4__stage{
+    position: relative;
+    border-radius: var(--sssl4-radius);
+    overflow: hidden;
+  }
+
+  #shopify-section-{{ section.id }} .ss-slide4__slide{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 24px;
+    min-height: var(--sssl4-stage-h);
+    padding: 48px;
+    background: var(--sssl4-ground);
+    color: var(--sssl4-dim);
+  }
+  #shopify-section-{{ section.id }} .ss-slide4--media-left .ss-slide4__copy{ order: 2; }
+  #shopify-section-{{ section.id }} .ss-slide4--media-left .ss-slide4__media{ order: 1; }
+
+  /* Every slide but the current one is taken out of the flow, so the stage is
+     exactly as tall as the slide on screen and nothing below it jumps. */
+  #shopify-section-{{ section.id }} .ss-slide4__slide{ display: none; }
+  #shopify-section-{{ section.id }} .ss-slide4__slide.is-current{ display: grid; }
+
+  #shopify-section-{{ section.id }} .ss-slide4__heading{
+    margin: 0 0 14px;
+    font-size: clamp(28px, 5.4vw, var(--sssl4-heading));
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: var(--sssl4-ink);
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__heading b,
+  #shopify-section-{{ section.id }} .ss-slide4__heading strong{ color: var(--sssl4-halo); }
+  #shopify-section-{{ section.id }} .ss-slide4__body{
+    margin: 0 0 20px;
+    max-width: 44ch;
+    font-size: var(--sssl4-body);
+    line-height: 1.65;
+    color: var(--sssl4-dim);
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__link{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--sssl4-ink);
+    text-decoration: none;
+    border-bottom: 2px solid currentColor;
+    padding-bottom: 3px;
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__link:hover{ opacity: 0.75; }
+
+  #shopify-section-{{ section.id }} .ss-slide4__media{ position: relative; display: flex; align-items: center; justify-content: center; }
+  #shopify-section-{{ section.id }} .ss-slide4__halo{
+    position: absolute;
+    width: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sssl4-halo);
+    filter: blur(2px);
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__shot{ position: relative; width: 100%; display: flex; justify-content: center; }
+  #shopify-section-{{ section.id }} .ss-slide4__img{
+    max-width: 78%;
+    max-height: calc(var(--sssl4-stage-h) - 120px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .ss-slide4__nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+    min-height: 34px;
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__nav[hidden]{ display: none !important; }
+  #shopify-section-{{ section.id }} .ss-slide4__dots{ display: flex; gap: 10px; }
+  #shopify-section-{{ section.id }} .ss-slide4__dot{
+    position: relative;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    color: var(--sssl4-ink);
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__dot::after{
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.32;
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__dot[aria-current="true"]::after{ opacity: 1; }
+  #shopify-section-{{ section.id }} .ss-slide4__ring{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.09;
+    opacity: 0;
+  }
+  /* pathLength="1" makes the dash offset a plain 1 to 0 whatever the rendered
+     radius is, so resizing the dot can never desync the ring from the timer. */
+  #shopify-section-{{ section.id }} .ss-slide4__dot[aria-current="true"] .ss-slide4__ring{ opacity: 1; }
+  #shopify-section-{{ section.id }} .ss-slide4--ticking .ss-slide4__dot[aria-current="true"] .ss-slide4__ring circle{
+    stroke-dasharray: 1;
+    animation: ss-slide4-ring var(--sssl4-interval) linear forwards;
+  }
+  @keyframes ss-slide4-ring{ from{ stroke-dashoffset: 1; } to{ stroke-dashoffset: 0; } }
+
+  #shopify-section-{{ section.id }} .ss-slide4__arrows{ display: flex; gap: 8px; }
+  #shopify-section-{{ section.id }} .ss-slide4__arrow{
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--sssl4-ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--sssl4-ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #shopify-section-{{ section.id }} .ss-slide4__arrow:hover{ background: var(--sssl4-ink); color: var(--sssl4-ground); }
+  #shopify-section-{{ section.id }} .ss-slide4__arrow svg{ width: 17px; height: 17px; display: block; }
+
+  #shopify-section-{{ section.id }} .ss-slide4__sr{
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media screen and (max-width: 859px){
+    #shopify-section-{{ section.id }} .ss-slide4__slide.is-current{
+      grid-template-columns: 1fr;
+      min-height: var(--sssl4-stage-h-m);
+      padding: 32px 22px;
+      gap: 18px;
+    }
+    #shopify-section-{{ section.id }} .ss-slide4--media-left .ss-slide4__copy,
+    #shopify-section-{{ section.id }} .ss-slide4__copy{ order: 2; }
+    #shopify-section-{{ section.id }} .ss-slide4--media-left .ss-slide4__media,
+    #shopify-section-{{ section.id }} .ss-slide4__media{ order: 1; }
+    #shopify-section-{{ section.id }} .ss-slide4__img{ max-height: 260px; max-width: 62%; }
+    #shopify-section-{{ section.id }} .ss-slide4__nav{ justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #shopify-section-{{ section.id }} .ss-slide4__ring circle{ animation: none !important; }
+  }
+{%- endstyle -%}
+
+<div class="{{ root }}">
+  <div class="ss-slide4__wrap">
+    {%- if has_header -%}
+      <div class="ss-slide4__header ss-slide4__header--{{ align }}">
+        {%- if eyebrow != blank -%}<p class="ss-slide4__kicker">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if heading != blank -%}<h2 class="ss-slide4__title">{{ heading }}</h2>{%- endif -%}
+        {%- if subheading != blank -%}<p class="ss-slide4__lede">{{ subheading | escape }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div
+      class="ss-slide4__stage"
+      data-ss-stage
+      style="--sssl4-ground:{{ nav_ground }};--sssl4-halo:{{ nav_halo }};--sssl4-ink:{{ nav_ink }};--sssl4-dim:{{ nav_muted }};"
+      {% if is_show %}role="group" aria-roledescription="carousel" aria-label="{{ section.settings.a11y_label | default: 'Featured products' | escape }}" tabindex="0"{% endif %}
+    >
+      {%- if total > 0 -%}
+        {%- for block in slides -%}
+{% liquid
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-1-011d703f96c9.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-2-3704c6e8740e.jpg'
+endif
+when 2
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-3-f8882f7dd6df.jpg'
+endif
+endcase
+endif
+%}
+          {%- liquid
+            assign ground = block.settings.ground_color | default: '#FFF0F0'
+            assign halo = block.settings.halo_color | default: '#FFDCDC'
+            assign s_ink = block.settings.ink_color | default: '#1A1A1A'
+            assign s_dim = block.settings.text_color | default: '#4A4A4A'
+            assign s_head = block.settings.heading
+            assign s_body = block.settings.body
+            assign s_label = block.settings.link_label
+            assign s_url = block.settings.link_url
+            assign s_img = sshop_block_image
+
+            # A link needs both halves: a label with no destination is dead, and
+            # a destination with no label is an unnamed link.
+            assign linked = false
+            if s_label != blank and s_url != blank
+              assign linked = true
+            endif
+
+            assign alt = ''
+            if s_img != blank and s_img.alt != blank
+              assign alt = s_img.alt
+            elsif s_head != blank
+              assign alt = s_head | strip_html | strip
+            endif
+          -%}
+          <div
+            class="ss-slide4__slide{% if forloop.first %} is-current{% endif %}"
+            data-ss-slide
+            data-ground="{{ ground }}"
+            data-halo="{{ halo }}"
+            data-ink="{{ s_ink }}"
+            data-dim="{{ s_dim }}"
+            style="--sssl4-ground:{{ ground }};--sssl4-halo:{{ halo }};--sssl4-ink:{{ s_ink }};--sssl4-dim:{{ s_dim }};"
+            role="group"
+            aria-roledescription="slide"
+            aria-label="Slide {{ forloop.index }} of {{ total }}"
+            {% unless forloop.first %}aria-hidden="true"{% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            <div class="ss-slide4__copy">
+              {%- if s_head != blank -%}
+                <{{ slide_tag }} class="ss-slide4__heading">{{ s_head }}</{{ slide_tag }}>
+              {%- endif -%}
+              {%- if s_body != blank -%}
+                <p class="ss-slide4__body">{{ s_body | escape | newline_to_br }}</p>
+              {%- endif -%}
+              {%- if linked -%}
+                <a class="ss-slide4__link" href="{{ s_url }}"{% unless forloop.first %} tabindex="-1"{% endunless %}>
+                  <span>{{ s_label | escape }}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg>
+                </a>
+              {%- endif -%}
+            </div>
+
+            <div class="ss-slide4__media">
+              {%- if block.settings.show_halo -%}
+                <span class="ss-slide4__halo" aria-hidden="true"></span>
+              {%- endif -%}
+              <div class="ss-slide4__shot">
+                {%- if s_img != blank -%}
+                  <img
+                    class="ss-slide4__img"
+                    src="{% if s_img.width != blank %}{{ s_img | image_url: width: 900 }}{% else %}{{ s_img | escape }}{% endif %}"
+                    srcset="{% if s_img.width != blank %}{{ s_img | image_url: width: 450 }}{% else %}{{ s_img | escape }}{% endif %} 450w, {% if s_img.width != blank %}{{ s_img | image_url: width: 700 }}{% else %}{{ s_img | escape }}{% endif %} 700w, {% if s_img.width != blank %}{{ s_img | image_url: width: 900 }}{% else %}{{ s_img | escape }}{% endif %} 900w"
+                    sizes="(max-width: 859px) 62vw, 34vw"
+                    alt="{{ alt | escape }}"
+                    width="{{ s_img.width }}"
+                    height="{{ s_img.height }}"
+                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                    {% if forloop.first %}fetchpriority="high"{% endif %}
+                    decoding="async"
+                  >
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'ss-slide4__img' }}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="ss-slide4__slide is-current" data-ss-slide style="--sssl4-ground:#FFF0F0;--sssl4-halo:#FFDCDC;--sssl4-ink:#1A1A1A;--sssl4-dim:#4A4A4A;">
+          <div class="ss-slide4__copy"></div>
+          <div class="ss-slide4__media"><div class="ss-slide4__shot">{{ 'product-1' | placeholder_svg_tag: 'ss-slide4__img' }}</div></div>
+        </div>
+      {%- endif -%}
+
+      {%- if is_show -%}
+        <span class="ss-slide4__sr" aria-live="polite" data-ss-live></span>
+      {%- endif -%}
+    </div>
+
+    {%- if has_nav -%}
+      {%- comment -%}
+        The navigation ships hidden and JavaScript reveals it: with no script
+        these would be controls that do nothing. The row keeps its height
+        either way, so revealing them costs no layout shift.
+      {%- endcomment -%}
+      <div class="ss-slide4__nav" data-ss-nav hidden style="--sssl4-ground:{{ nav_ground }};--sssl4-ink:{{ nav_ink }};">
+        {%- if nav_dots -%}
+          <div class="ss-slide4__dots" role="group" aria-label="Choose a slide">
+            {%- for block in slides -%}
+{% liquid
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-1-011d703f96c9.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-2-3704c6e8740e.jpg'
+endif
+when 2
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sunglasses-3-f8882f7dd6df.jpg'
+endif
+endcase
+endif
+%}
+              <button class="ss-slide4__dot" type="button" data-ss-dot data-index="{{ forloop.index0 }}" aria-label="Slide {{ forloop.index }} of {{ total }}"{% if forloop.first %} aria-current="true"{% endif %}>
+                <svg class="ss-slide4__ring" viewBox="0 0 1 1" aria-hidden="true" focusable="false"><circle cx=".5" cy=".5" r=".44" pathLength="1"></circle></svg>
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if nav_arrows -%}
+          <div class="ss-slide4__arrows">
+            <button class="ss-slide4__arrow" type="button" data-ss-prev aria-label="Previous slide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="ss-slide4__arrow" type="button" data-ss-next aria-label="Next slide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if is_show -%}
+  <script>
+    (function () {
+      var root = document.getElementById('shopify-section-{{ section.id }}');
+      if (!root) return;
+      var show = root.querySelector('.ss-slide4');
+      var stage = show && show.querySelector('[data-ss-stage]');
+      if (!stage) return;
+
+      var slides = stage.querySelectorAll('[data-ss-slide]');
+      if (slides.length < 2) return;
+      var nav = show.querySelector('[data-ss-nav]');
+      var dots = show.querySelectorAll('[data-ss-dot]');
+      var live = stage.querySelector('[data-ss-live]');
+      if (nav) nav.hidden = false;
+
+      var at = 0;
+      var timer = null;
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var wanted = {% if do_autoplay %}true{% else %}false{% endif %} && !calm;
+      var every = {{ interval | times: 1000 }};
+
+      function paintColours() {
+        var s = slides[at];
+        var pairs = [['--sssl4-ground', 'ground'], ['--sssl4-halo', 'halo'], ['--sssl4-ink', 'ink'], ['--sssl4-dim', 'dim']];
+        for (var i = 0; i < pairs.length; i++) {
+          var value = s.getAttribute('data-' + pairs[i][1]);
+          if (!value) continue;
+          stage.style.setProperty(pairs[i][0], value);
+          if (nav) nav.style.setProperty(pairs[i][0], value);
+        }
+      }
+
+      function go(next, announce) {
+        at = (next + slides.length) % slides.length;
+        for (var i = 0; i < slides.length; i++) {
+          var on = i === at;
+          slides[i].classList.toggle('is-current', on);
+          if (on) slides[i].removeAttribute('aria-hidden');
+          else slides[i].setAttribute('aria-hidden', 'true');
+          var link = slides[i].querySelector('.ss-slide4__link');
+          // A link on a slide that is not on screen must not be tabbable.
+          if (link) { if (on) link.removeAttribute('tabindex'); else link.setAttribute('tabindex', '-1'); }
+        }
+        for (var j = 0; j < dots.length; j++) {
+          if (j === at) dots[j].setAttribute('aria-current', 'true');
+          else dots[j].removeAttribute('aria-current');
+        }
+        paintColours();
+        restartRing();
+        if (announce && live) live.textContent = 'Slide ' + (at + 1) + ' of ' + slides.length;
+      }
+
+      // Retrigger the ring animation from the start on every change: removing
+      // and re-adding the class in one frame is ignored, so it waits a frame.
+      function restartRing() {
+        show.classList.remove('ss-slide4--ticking');
+        if (!timer) return;
+        void show.offsetWidth;
+        requestAnimationFrame(function () { if (timer) show.classList.add('ss-slide4--ticking'); });
+      }
+
+      function start() {
+        if (wanted && !timer) { timer = setInterval(function () { go(at + 1, false); }, every); restartRing(); }
+      }
+      function stop() {
+        if (timer) { clearInterval(timer); timer = null; }
+        show.classList.remove('ss-slide4--ticking');
+      }
+      function rest() { stop(); start(); }
+
+      var prev = show.querySelector('[data-ss-prev]');
+      var next = show.querySelector('[data-ss-next]');
+      if (prev) prev.addEventListener('click', function () { go(at - 1, true); rest(); });
+      if (next) next.addEventListener('click', function () { go(at + 1, true); rest(); });
+      for (var k = 0; k < dots.length; k++) {
+        (function (dot) {
+          dot.addEventListener('click', function () { go(parseInt(dot.getAttribute('data-index'), 10) || 0, true); rest(); });
+        })(dots[k]);
+      }
+      stage.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(at - 1, true); rest(); }
+        else if (e.key === 'ArrowRight') { go(at + 1, true); rest(); }
+      });
+
+      show.addEventListener('mouseenter', stop);
+      show.addEventListener('mouseleave', start);
+      show.addEventListener('focusin', stop);
+      show.addEventListener('focusout', start);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+
+      go(0, false);
+      start();
+
+      document.addEventListener('shopify:section:unload', function (e) {
+        if (e.target === root) stop();
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Slideshow 4",
+  "tag": "section",
+  "class": "sshop-slideshow-4 sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show a heading above the slideshow",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "THE SUNGLASSES EDIT"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A sunnier point of view.",
+      "info": "Bold a word to paint it in the highlight colour."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Supporting line",
+      "default": "Meet the frames you will wear all season."
+    },
+    {
+      "type": "select",
+      "id": "header_align",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "center",
+          "label": "Centred"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "How it moves"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Change slides on their own",
+      "default": false,
+      "info": "The active dot fills a ring as the timer runs, so a slide never changes without warning. It pauses on hover, on keyboard focus, and while the tab is in the background, and never starts for visitors who ask for reduced motion."
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "Seconds on each slide",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true,
+      "info": "The progress ring lives on the dots. With them hidden the slides still change, just without the countdown."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "media_side",
+      "label": "Product side",
+      "default": "right",
+      "options": [
+        {
+          "value": "right",
+          "label": "Right of the words"
+        },
+        {
+          "value": "left",
+          "label": "Left of the words"
+        }
+      ],
+      "info": "On phones the product always sits above the words, whichever side you pick."
+    },
+    {
+      "type": "range",
+      "id": "stage_height",
+      "label": "Slide height on desktop",
+      "min": 380,
+      "max": 820,
+      "step": 20,
+      "unit": "px",
+      "default": 620
+    },
+    {
+      "type": "range",
+      "id": "mobile_min_height",
+      "label": "Least height on mobile",
+      "min": 320,
+      "max": 700,
+      "step": 20,
+      "unit": "px",
+      "default": 460
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner rounding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "boxed",
+          "label": "Contained"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Section width limit",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1400,
+      "info": "Used only when the section is full width."
+    },
+    {
+      "type": "header",
+      "content": "Type size"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Slide heading size",
+      "min": 28,
+      "max": 88,
+      "step": 2,
+      "unit": "px",
+      "default": 64,
+      "info": "Shrinks automatically on smaller screens."
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Slide text size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "header",
+      "content": "Heading colours",
+      "info": "Each slide brings its own colours; these are only for the heading above the slideshow."
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Heading text",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "color",
+      "id": "header_muted_color",
+      "label": "Supporting line",
+      "default": "#4A4A4A"
+    },
+    {
+      "type": "color",
+      "id": "header_accent_color",
+      "label": "Small label and highlights",
+      "default": "#C4485B"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Accessibility"
+    },
+    {
+      "type": "text",
+      "id": "a11y_label",
+      "label": "Screen reader label for the slideshow",
+      "default": "Featured products"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Product photo",
+          "info": "A cut-out on a transparent background works best. It is placed on the halo and never cropped."
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Healthy skin is a reflection of wellness",
+          "info": "Bold a word to paint it in this slide's halo colour."
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Text",
+          "default": "A three-step ritual built on ceramides and cold-pressed oils, made for skin that has been over-treated."
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link text",
+          "default": "See the range",
+          "info": "A link needs both a label and a destination. With either missing it is left out rather than shown broken."
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "This slide's colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_halo",
+          "label": "Show the halo behind the product",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "ground_color",
+          "label": "Slide background",
+          "default": "#FFF0F0"
+        },
+        {
+          "type": "color",
+          "id": "halo_color",
+          "label": "Halo and highlighted words",
+          "default": "#FFDCDC"
+        },
+        {
+          "type": "color",
+          "id": "ink_color",
+          "label": "Heading, link and navigation",
+          "default": "#1A1A1A"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Body text",
+          "default": "#4A4A4A"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "SShop:Slideshow 4",
+      "settings": {
+        "eyebrow": "THE SUNGLASSES EDIT",
+        "heading": "A sunnier point of view.",
+        "subheading": "Meet the frames you will wear all season.",
+        "autoplay": false,
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "heading": "The Classic · Black",
+            "body": "Meet the frames you will wear all season.",
+            "link_label": "Find your frames",
+            "show_halo": true,
+            "ground_color": "#F3EBDD",
+            "halo_color": "#FFFFFF",
+            "ink_color": "#1A1A1A",
+            "text_color": "#4A4A4A"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "heading": "The Round · Tortoise",
+            "body": "Meet the frames you will wear all season.",
+            "link_label": "Find your frames",
+            "show_halo": true,
+            "ground_color": "#EEF1E7",
+            "halo_color": "#FFFFFF",
+            "ink_color": "#12211A",
+            "text_color": "#4E5C54"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "heading": "The Oval · Burgundy",
+            "body": "Meet the frames you will wear all season.",
+            "link_label": "Find your frames",
+            "show_halo": true,
+            "ground_color": "#F5E8EC",
+            "halo_color": "#FFFFFF",
+            "ink_color": "#1A1712",
+            "text_color": "#5A5348"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

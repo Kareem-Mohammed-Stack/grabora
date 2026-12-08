@@ -1,0 +1,1131 @@
+{% liquid
+assign sshop_section_image = section.settings.image
+if sshop_section_image == blank and section.settings.sshop_demo_images
+  assign sshop_section_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-petbeds-hero-a72052a80bf5.jpg'
+endif
+assign sshop_section_mobile_image = section.settings.mobile_image
+if sshop_section_mobile_image == blank and section.settings.sshop_demo_images
+  assign sshop_section_mobile_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-petbeds-hero-a72052a80bf5.jpg'
+endif
+%}
+{% comment %}
+  Hero Image 1
+  One photograph, edge to edge, with the words set over it. A separate mobile
+  photo can be uploaded, because a wide shot cropped to a phone loses roughly
+  two thirds of its width and the subject with it.
+  Self-contained: styles and every icon are scoped inline. No webfont is
+  fetched — each type option maps to faces already on the visitor's device.
+{% endcomment %}
+
+{%- liquid
+  assign show_eyebrow = section.settings.show_eyebrow
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign show_sub = section.settings.show_subheading
+  assign subheading = section.settings.subheading
+
+  assign cta_label = section.settings.cta_label
+  assign cta_link = section.settings.cta_link
+  assign cta_style = section.settings.cta_style | default: 'ghost'
+  assign cta2_label = section.settings.cta2_label
+  assign cta2_link = section.settings.cta2_link
+  assign cta2_style = section.settings.cta2_style | default: 'text'
+
+  assign image = sshop_section_image
+  assign mobile_image = sshop_section_mobile_image
+  assign fx = section.settings.image_focal_x | default: 'center'
+  assign fy = section.settings.image_focal_y | default: 'center'
+  assign focal = fx | append: ' ' | append: fy
+
+  assign scrim = section.settings.scrim_opacity | plus: 0
+  assign scrim_dir = section.settings.scrim_direction | default: 'bottom'
+  assign scrim_color = section.settings.scrim_color | default: '#000000'
+
+  assign height = section.settings.section_height | plus: 0
+  assign m_height = section.settings.mobile_height | plus: 0
+  assign spot = section.settings.content_position | default: 'bottom-left'
+  assign m_spot = section.settings.mobile_position | default: 'bottom'
+  assign content_max = section.settings.content_max_width | plus: 0
+  assign motion = section.settings.enable_motion
+
+  case spot
+    when 'top-left'
+      assign ay = 'flex-start'
+      assign ax = 'flex-start'
+    when 'top-center'
+      assign ay = 'flex-start'
+      assign ax = 'center'
+    when 'top-right'
+      assign ay = 'flex-start'
+      assign ax = 'flex-end'
+    when 'middle-left'
+      assign ay = 'center'
+      assign ax = 'flex-start'
+    when 'middle-center'
+      assign ay = 'center'
+      assign ax = 'center'
+    when 'middle-right'
+      assign ay = 'center'
+      assign ax = 'flex-end'
+    when 'bottom-center'
+      assign ay = 'flex-end'
+      assign ax = 'center'
+    when 'bottom-right'
+      assign ay = 'flex-end'
+      assign ax = 'flex-end'
+    else
+      assign ay = 'flex-end'
+      assign ax = 'flex-start'
+  endcase
+
+  assign font = section.settings.font_family | default: 'serif-warm'
+  assign h_size = section.settings.heading_size | plus: 0
+  assign mh_size = section.settings.mobile_heading_size | plus: 0
+  assign eb_size = section.settings.eyebrow_size | plus: 0
+  assign sub_size = section.settings.subheading_size | plus: 0
+  assign cta_size = section.settings.cta_size | plus: 0
+
+  assign ink = section.settings.text_color | default: '#FFFFFF'
+  assign accent = section.settings.accent_color | default: '#F4E4D4'
+  assign edge = section.settings.cta_border_color | default: '#FFFFFF'
+  assign fill_bg = section.settings.cta_hover_bg | default: '#FFFFFF'
+  assign fill_ink = section.settings.cta_hover_text | default: '#171310'
+
+  # The filled button and the hover fill are two surfaces a merchant picks
+  # separately, so each label is measured against its OWN fill rather than
+  # assumed. color_brightness returns nil on an unset or invalid pick and would
+  # poison color_contrast, so probe first.
+  assign fill_probe = fill_bg | color_brightness
+  if fill_probe
+    assign chosen = fill_ink | color_brightness
+    assign ratio = 0
+    if chosen
+      assign ratio = fill_bg | color_contrast: fill_ink
+    endif
+    if ratio < 4.5
+      assign fw = fill_bg | color_contrast: '#FFFFFF'
+      assign fb = fill_bg | color_contrast: '#000000'
+      assign fill_ink = '#000000'
+      if fw > fb
+        assign fill_ink = '#FFFFFF'
+      endif
+    endif
+  endif
+
+  assign boxed = false
+  if section.settings.section_width == 'boxed'
+    assign boxed = true
+  endif
+  assign radius = section.settings.section_outer_radius | plus: 0
+  assign pad_x = section.settings.padding_x | plus: 0
+  assign m_pad_x = section.settings.mobile_padding_x | plus: 0
+
+  assign scrim_float = scrim | divided_by: 100.0
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-hero1{
+    --ssh1-ink: {{ ink }};
+    --ssh1-accent: {{ accent }};
+    --ssh1-edge: {{ edge }};
+    --ssh1-fill: {{ fill_bg }};
+    --ssh1-fill-ink: {{ fill_ink }};
+    --ssh1-scrim: {{ scrim_color }};
+    --ssh1-scrim-op: {{ scrim_float }};
+    --ssh1-h: {{ height }};
+    --ssh1-mh: {{ m_height }};
+    --ssh1-max: {{ content_max }}px;
+    --ssh1-ax: {{ ax }};
+    --ssh1-ay: {{ ay }};
+    --ssh1-hsize: {{ h_size }}px;
+    --ssh1-mhsize: {{ mh_size }}px;
+    --ssh1-eb: {{ eb_size }}px;
+    --ssh1-sub: {{ sub_size }}px;
+    --ssh1-cta: {{ cta_size }}px;
+    --ssh1-radius: {{ radius }}px;
+    --ssh1-padx: {{ pad_x }}px;
+    --ssh1-mpadx: {{ m_pad_x }}px;
+    box-sizing: border-box;
+    display: block;
+    {% if boxed %}margin: 16px; border-radius: var(--ssh1-radius); overflow: hidden;{% endif %}
+  }
+  #shopify-section-{{ section.id }} .ss-hero1 *,
+  #shopify-section-{{ section.id }} .ss-hero1 *::before,
+  #shopify-section-{{ section.id }} .ss-hero1 *::after{ box-sizing: border-box; }
+
+  #shopify-section-{{ section.id }} .ss-hero1__frame{
+    position: relative;
+    /* svh, not vh: on a phone vh is the tallest the viewport ever gets, so a
+       100vh hero is taller than the screen until the browser bars retract. */
+    height: calc(var(--ssh1-h) * 1vh);
+    min-height: 380px;
+    overflow: hidden;
+    {% unless boxed %}border-radius: var(--ssh1-radius);{% endunless %}
+    display: flex;
+    align-items: var(--ssh1-ay);
+    justify-content: var(--ssh1-ax);
+  }
+  @supports (height: 1svh){
+    #shopify-section-{{ section.id }} .ss-hero1__frame{ height: calc(var(--ssh1-h) * 1svh); }
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1__img{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ focal }};
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1__scrim{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--scrim-full .ss-hero1__scrim{
+    background: var(--ssh1-scrim);
+    opacity: var(--ssh1-scrim-op);
+  }
+  /* A gradient scrim carries its own alpha stops, so the opacity rides on the
+     element instead of being baked into the colour. */
+  #shopify-section-{{ section.id }} .ss-hero1--scrim-bottom .ss-hero1__scrim{
+    background: linear-gradient(to top, var(--ssh1-scrim) 0%, transparent 72%);
+    opacity: var(--ssh1-scrim-op);
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--scrim-top .ss-hero1__scrim{
+    background: linear-gradient(to bottom, var(--ssh1-scrim) 0%, transparent 72%);
+    opacity: var(--ssh1-scrim-op);
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--scrim-left .ss-hero1__scrim{
+    background: linear-gradient(to right, var(--ssh1-scrim) 0%, transparent 76%);
+    opacity: var(--ssh1-scrim-op);
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1__content{
+    position: relative;
+    z-index: 2;
+    max-width: var(--ssh1-max);
+    padding: 40px var(--ssh1-padx);
+    color: var(--ssh1-ink);
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--top-center .ss-hero1__content,
+  #shopify-section-{{ section.id }} .ss-hero1--middle-center .ss-hero1__content,
+  #shopify-section-{{ section.id }} .ss-hero1--bottom-center .ss-hero1__content{
+    text-align: center;
+    justify-items: center;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--top-right .ss-hero1__content,
+  #shopify-section-{{ section.id }} .ss-hero1--middle-right .ss-hero1__content,
+  #shopify-section-{{ section.id }} .ss-hero1--bottom-right .ss-hero1__content{
+    text-align: right;
+    justify-items: end;
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1__eyebrow{
+    margin: 0;
+    font-size: var(--ssh1-eb);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__eyebrow::before{
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+    flex: none;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--bottom-center .ss-hero1__eyebrow::before,
+  #shopify-section-{{ section.id }} .ss-hero1--middle-center .ss-hero1__eyebrow::before,
+  #shopify-section-{{ section.id }} .ss-hero1--top-center .ss-hero1__eyebrow::before{ display: none; }
+
+  #shopify-section-{{ section.id }} .ss-hero1__heading{
+    margin: 0;
+    font-size: var(--ssh1-hsize);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__heading strong,
+  #shopify-section-{{ section.id }} .ss-hero1__heading b{
+    font-weight: inherit;
+    font-style: italic;
+    color: var(--ssh1-accent);
+  }
+  /* Each option resolves to faces already installed, so the hero never waits on
+     a font request before it can paint. */
+  #shopify-section-{{ section.id }} .ss-hero1--serif-warm .ss-hero1__heading{
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--serif-classic .ss-hero1__heading{
+    font-family: Didot, "Bodoni MT", Garamond, Georgia, serif;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--sans-modern .ss-hero1__heading{
+    font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--sans-neutral .ss-hero1__heading{
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1__sub{
+    margin: 0;
+    font-size: var(--ssh1-sub);
+    line-height: 1.6;
+    opacity: .92;
+    max-width: 48ch;
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1__ctas{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__cta{
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-size: var(--ssh1-cta);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ssh1-ink);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__cta svg{ width: 15px; height: 15px; flex: none; }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--ghost{ border: 1px solid var(--ssh1-edge); }
+  /* The fill rises from the bottom on hover. It is a pseudo-element rather than
+     a background transition so the label can sit above it and swap colour
+     cleanly. */
+  #shopify-section-{{ section.id }} .ss-hero1__cta--ghost::after{
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 0;
+    background: var(--ssh1-fill);
+    transition: height .28s ease;
+    z-index: -1;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--ghost:hover::after{ height: 100%; }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--ghost:hover{ color: var(--ssh1-fill-ink); }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--filled{
+    background: var(--ssh1-fill);
+    color: var(--ssh1-fill-ink);
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--filled:hover{ opacity: .9; }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--text{
+    padding: 13px 2px;
+    border-radius: 0;
+    border-bottom: 1px solid transparent;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1__cta--text:hover{ border-bottom-color: currentColor; }
+  @media (hover: none){
+    /* No hover on touch, so the ghost fill would never appear — the outline
+       alone has to carry the button, which it does. */
+    #shopify-section-{{ section.id }} .ss-hero1__cta--ghost::after{ display: none; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-hero1--motion .ss-hero1__content > *{
+    animation: ssh1-rise-{{ section.id }} .7s cubic-bezier(.2,.7,.3,1) backwards;
+  }
+  #shopify-section-{{ section.id }} .ss-hero1--motion .ss-hero1__content > *:nth-child(2){ animation-delay: .08s; }
+  #shopify-section-{{ section.id }} .ss-hero1--motion .ss-hero1__content > *:nth-child(3){ animation-delay: .16s; }
+  #shopify-section-{{ section.id }} .ss-hero1--motion .ss-hero1__content > *:nth-child(4){ animation-delay: .24s; }
+  @keyframes ssh1-rise-{{ section.id }}{
+    from{ opacity: 0; transform: translateY(16px); }
+    to{ opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #shopify-section-{{ section.id }} .ss-hero1--motion .ss-hero1__content > *{ animation: none; }
+  }
+
+  @media (max-width: 749px){
+    #shopify-section-{{ section.id }} .ss-hero1__frame{
+      height: calc(var(--ssh1-mh) * 1vh);
+      min-height: 340px;
+      align-items: {% if m_spot == 'top' %}flex-start{% elsif m_spot == 'middle' %}center{% else %}flex-end{% endif %};
+      justify-content: {% if section.settings.mobile_align == 'center' %}center{% else %}flex-start{% endif %};
+    }
+    @supports (height: 1svh){
+      #shopify-section-{{ section.id }} .ss-hero1__frame{ height: calc(var(--ssh1-mh) * 1svh); }
+    }
+    #shopify-section-{{ section.id }} .ss-hero1__content{
+      padding: 28px var(--ssh1-mpadx);
+      gap: 13px;
+      max-width: 100%;
+      {% if section.settings.mobile_align == 'center' %}text-align: center; justify-items: center;{% else %}text-align: left; justify-items: start;{% endif %}
+    }
+    #shopify-section-{{ section.id }} .ss-hero1__heading{ font-size: var(--ssh1-mhsize); }
+    {% if section.settings.mobile_align == 'center' %}
+      #shopify-section-{{ section.id }} .ss-hero1__eyebrow::before{ display: none; }
+    {% endif %}
+    /* Full-width buttons on a phone: a 48px tap target that spans the column is
+       far easier to hit than two pills sharing a cramped row. */
+    #shopify-section-{{ section.id }} .ss-hero1__ctas{ width: 100%; }
+    {% if section.settings.mobile_cta == 'stacked' %}
+      #shopify-section-{{ section.id }} .ss-hero1__ctas{ flex-direction: column; align-items: stretch; }
+      #shopify-section-{{ section.id }} .ss-hero1__cta{ justify-content: center; }
+    {% endif %}
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign root = 'ss-hero1 sshop-section ss-hero1--' | append: spot
+  assign root = root | append: ' ss-hero1--' | append: font
+  assign root = root | append: ' ss-hero1--scrim-' | append: scrim_dir
+  if motion
+    assign root = root | append: ' ss-hero1--motion'
+  endif
+-%}
+
+<div class="{{ root }}">
+  <div class="ss-hero1__frame">
+    {%- if image != blank -%}
+      {%- liquid
+        # Never claim a width the upload cannot deliver: image_url does not
+        # upscale, so a descriptor above the native width would lie to the
+        # browser and it would pick a file that does not exist at that size.
+        assign d_max = 2000
+        if image.width < d_max
+          assign d_max = image.width
+        endif
+        assign steps = '480,720,1000,1400,1800' | split: ','
+      -%}
+      <picture>
+        {%- if mobile_image != blank -%}
+          {%- liquid
+            assign m_max = 1200
+            if mobile_image.width < m_max
+              assign m_max = mobile_image.width
+            endif
+          -%}
+          {%- capture m_srcset -%}
+            {%- for w in steps -%}
+              {%- assign wn = w | plus: 0 -%}
+              {%- if wn < m_max -%}{% if mobile_image.width != blank %}{{ mobile_image | image_url: width: wn }}{% else %}{{ mobile_image | escape }}{% endif %} {{ wn }}w, {% endif -%}
+            {%- endfor -%}
+            {% if mobile_image.width != blank %}{{ mobile_image | image_url: width: m_max }}{% else %}{{ mobile_image | escape }}{% endif %} {{ m_max }}w
+          {%- endcapture -%}
+          <source media="(max-width: 749px)" srcset="{{ m_srcset }}" sizes="100vw">
+        {%- endif -%}
+        {%- capture d_srcset -%}
+          {%- for w in steps -%}
+            {%- assign wn = w | plus: 0 -%}
+            {%- if wn < d_max -%}{% if image.width != blank %}{{ image | image_url: width: wn }}{% else %}{{ image | escape }}{% endif %} {{ wn }}w, {% endif -%}
+          {%- endfor -%}
+          {% if image.width != blank %}{{ image | image_url: width: d_max }}{% else %}{{ image | escape }}{% endif %} {{ d_max }}w
+        {%- endcapture -%}
+        <img
+          class="ss-hero1__img"
+          src="{% if image.width != blank %}{{ image | image_url: width: d_max }}{% else %}{{ image | escape }}{% endif %}"
+          srcset="{{ d_srcset }}"
+          sizes="100vw"
+          alt="{{ image.alt | escape }}"
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        >
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'ss-hero1__img' }}
+    {%- endif -%}
+
+    {%- if scrim > 0 -%}
+      <span class="ss-hero1__scrim" aria-hidden="true"></span>
+    {%- endif -%}
+
+    <div class="ss-hero1__content">
+      {%- if show_eyebrow and eyebrow != blank -%}
+        <p class="ss-hero1__eyebrow">{{ eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if heading != blank -%}
+        <h2 class="ss-hero1__heading">{{ heading }}</h2>
+      {%- endif -%}
+
+      {%- if show_sub and subheading != blank -%}
+        <p class="ss-hero1__sub">{{ subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if cta_label != blank or cta2_label != blank -%}
+        <div class="ss-hero1__ctas">
+          {%- if cta_label != blank -%}
+            <a class="ss-hero1__cta ss-hero1__cta--{{ cta_style }}" href="{{ cta_link | default: routes.all_products_collection_url }}">
+              <span>{{ cta_label | escape }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if cta2_label != blank -%}
+            <a class="ss-hero1__cta ss-hero1__cta--{{ cta2_style }}" href="{{ cta2_link | default: routes.all_products_collection_url }}">
+              <span>{{ cta2_label | escape }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Hero Image 1",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "What it says"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow",
+      "label": "Show the small label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "BEDS FOR GOOD DOGS",
+      "info": "A short line above the heading. A dash is drawn in front of it automatically."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Their favourite spot.",
+      "info": "Bold a word to set it in italic, in your accent colour."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subheading",
+      "label": "Show a supporting line",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Supporting line",
+      "default": "Cosy beds for the best part of coming home."
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "First button text",
+      "default": "Shop the collection",
+      "info": "Leave empty to hide the button."
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Where it goes",
+      "info": "Falls back to all products."
+    },
+    {
+      "type": "select",
+      "id": "cta_style",
+      "label": "First button style",
+      "default": "ghost",
+      "options": [
+        {
+          "value": "ghost",
+          "label": "Outlined — fills on hover"
+        },
+        {
+          "value": "filled",
+          "label": "Filled"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cta2_label",
+      "label": "Second button text",
+      "info": "Leave empty to hide it."
+    },
+    {
+      "type": "url",
+      "id": "cta2_link",
+      "label": "Where it goes"
+    },
+    {
+      "type": "select",
+      "id": "cta2_style",
+      "label": "Second button style",
+      "default": "text",
+      "options": [
+        {
+          "value": "text",
+          "label": "Plain text, underlined on hover"
+        },
+        {
+          "value": "ghost",
+          "label": "Outlined, like the first"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "The photograph"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Fills the whole hero. Shows a placeholder until you upload one."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Photo for phones",
+      "info": "Strongly recommended. A wide photo loses about two thirds of its width on a phone, so upload a tall crop of the same shot. Falls back to the main photo."
+    },
+    {
+      "type": "select",
+      "id": "image_focal_x",
+      "label": "Keep this side in frame",
+      "default": "center",
+      "info": "Which part of the photo survives when it is cropped to the frame.",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_focal_y",
+      "label": "Keep this height in frame",
+      "default": "center",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "scrim_opacity",
+      "label": "Shade over the photo",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 20,
+      "info": "Darkens the photo so the words stay readable. Leave at 0 if your photo is already dark where the text sits."
+    },
+    {
+      "type": "select",
+      "id": "scrim_direction",
+      "label": "Where the shade sits",
+      "default": "left",
+      "info": "Only used when the shade is above 0.",
+      "options": [
+        {
+          "value": "full",
+          "label": "Over the whole photo"
+        },
+        {
+          "value": "bottom",
+          "label": "Fading up from the bottom"
+        },
+        {
+          "value": "top",
+          "label": "Fading down from the top"
+        },
+        {
+          "value": "left",
+          "label": "Fading in from the left"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "scrim_color",
+      "label": "Shade colour",
+      "default": "#000000",
+      "info": "Use a pale colour instead if your words are dark."
+    },
+    {
+      "type": "header",
+      "content": "Where the words sit"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "label": "Height on a computer",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 85,
+      "info": "As a share of the screen."
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Position on a computer",
+      "default": "bottom-left",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top centre"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle centre"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom centre"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "How wide the words run",
+      "min": 320,
+      "max": 760,
+      "step": 20,
+      "unit": "px",
+      "default": 540
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Space from the edge",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Fade the words in on load",
+      "default": false,
+      "info": "Skipped for anyone whose device asks for reduced motion."
+    },
+    {
+      "type": "header",
+      "content": "On a phone"
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Height on a phone",
+      "min": 45,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 75,
+      "info": "Measured against the visible screen, so the hero is never taller than what a shopper can actually see."
+    },
+    {
+      "type": "select",
+      "id": "mobile_position",
+      "label": "Position on a phone",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_align",
+      "label": "Alignment on a phone",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Heading size on a phone",
+      "min": 22,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_x",
+      "label": "Space from the edge on a phone",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "select",
+      "id": "mobile_cta",
+      "label": "Buttons on a phone",
+      "default": "stacked",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "Full width, one under the other"
+        },
+        {
+          "value": "inline",
+          "label": "Side by side"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Type"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Heading font",
+      "default": "serif-warm",
+      "info": "Each option uses a font already on the shopper's device, so the hero never waits on a download before it can appear.",
+      "options": [
+        {
+          "value": "serif-warm",
+          "label": "Warm serif"
+        },
+        {
+          "value": "serif-classic",
+          "label": "Classic serif"
+        },
+        {
+          "value": "sans-modern",
+          "label": "Modern sans"
+        },
+        {
+          "value": "sans-neutral",
+          "label": "Neutral sans"
+        },
+        {
+          "value": "inherit",
+          "label": "Match my theme"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 28,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Small label size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Supporting line size",
+      "min": 13,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "cta_size",
+      "label": "Button text size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#24352E"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#4C654A",
+      "info": "Colours any bold word in the heading."
+    },
+    {
+      "type": "color",
+      "id": "cta_border_color",
+      "label": "Outlined button edge",
+      "default": "#24352E"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_bg",
+      "label": "Button fill",
+      "default": "#FFFFFF",
+      "info": "Fills the outlined button on hover, and fills the filled button outright."
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_text",
+      "label": "Button text on that fill",
+      "default": "#171310",
+      "info": "Swapped for black or white automatically if what you pick would be unreadable."
+    },
+    {
+      "type": "header",
+      "content": "Shape"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Edge to edge"
+        },
+        {
+          "value": "boxed",
+          "label": "Inset with a margin"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "section_outer_radius",
+      "label": "Corner rounding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Hero Image 1",
+      "settings": {
+        "eyebrow": "BEDS FOR GOOD DOGS",
+        "heading": "Their favourite spot.",
+        "subheading": "Cosy beds for the best part of coming home.",
+        "cta_label": "Shop the collection",
+        "scrim_opacity": 20,
+        "scrim_direction": "left",
+        "enable_motion": false,
+        "text_color": "#24352E",
+        "accent_color": "#4C654A",
+        "cta_border_color": "#24352E",
+        "sshop_demo_images": true
+      }
+    }
+  ],
+  "class": "sshop-section"
+}
+{% endschema %}

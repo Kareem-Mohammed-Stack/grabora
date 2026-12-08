@@ -1,0 +1,761 @@
+{% liquid
+
+%}
+{% comment %}
+  Results Timeline 1
+  What happens, and when: milestones down a centre line, each with a big time
+  label, a heading, a few lines, a customer's words in a card and a photo on
+  the other side. Sides alternate unless a milestone picks one; on phones the
+  line moves to the left and everything stacks.
+  Self-contained: styles and the star are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign head_align = section.settings.head_align | default: 'center'
+
+  # ─── Palette
+  assign surface = section.settings.canvas_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+  assign shell_max = '1100px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1320px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+  assign line_kind = 'solid'
+  if section.settings.line_style == 'dashed'
+    assign line_kind = 'dashed'
+  endif
+  assign turn = 0
+-%}
+
+{%- capture star -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>{%- endcapture -%}
+
+<div class="ss-timeline">
+  <div class="ss-timeline__shell">
+    {%- if section.settings.show_head -%}
+      <header class="ss-timeline__head is-{{ head_align }}">
+        {%- if eyebrow != blank -%}<p class="ss-timeline__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if heading != blank -%}<h2 class="ss-timeline__heading">{{ heading }}</h2>{%- endif -%}
+        {%- if subheading != blank -%}<p class="ss-timeline__sub">{{ subheading | escape | newline_to_br }}</p>{%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <ol class="ss-timeline__track is-{{ line_kind }}{% unless section.settings.show_media %} no-media{% endunless %}">
+      {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-serums-1-4f23402bd77a.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-serums-4-38db7355e1f2.jpg'
+endif
+endcase
+endif
+%}
+        {%- liquid
+          assign b = block.settings
+          assign shows = true
+          if b.show_item == false
+            assign shows = false
+          endif
+          if b.label == blank and b.title == blank and b.body == blank and sshop_block_image == blank
+            assign shows = false
+          endif
+        -%}
+        {%- if shows -%}
+          {%- liquid
+            # A side picked on the milestone wins; the others take turns
+            # among themselves, in the order they were added.
+            assign side = b.side | default: 'auto'
+            if side == 'auto'
+              assign parity = turn | modulo: 2
+              assign side = 'left'
+              if parity == 1
+                assign side = 'right'
+              endif
+              assign turn = turn | plus: 1
+            endif
+            assign stars = b.quote_stars | default: 0
+          -%}
+          <li class="ss-timeline__step is-{{ side }}" {{ block.shopify_attributes }}>
+            <span class="ss-timeline__dot" aria-hidden="true"></span>
+            <div class="ss-timeline__copy">
+              {%- if b.label != blank -%}<p class="ss-timeline__label">{{ b.label | escape }}</p>{%- endif -%}
+              {%- if b.title != blank -%}<h3 class="ss-timeline__title">{{ b.title | escape }}</h3>{%- endif -%}
+              {%- if b.body != blank -%}<div class="ss-timeline__body">{{ b.body }}</div>{%- endif -%}
+              {%- if b.quote != blank -%}
+                <figure class="ss-timeline__quote">
+                  {%- if stars > 0 -%}
+                    <span class="ss-timeline__stars" role="img" aria-label="{{ stars }} out of 5">{%- for n in (1..stars) -%}{{ star }}{%- endfor -%}</span>
+                  {%- endif -%}
+                  <blockquote class="ss-timeline__words">{{ b.quote | escape | newline_to_br }}</blockquote>
+                  {%- if b.quote_name != blank or b.quote_meta != blank -%}
+                    <figcaption class="ss-timeline__who">
+                      {%- if b.quote_name != blank -%}<b>{{ b.quote_name | escape }}</b>{%- endif -%}
+                      {%- if b.quote_meta != blank -%}<span>{{ b.quote_meta | escape }}</span>{%- endif -%}
+                    </figcaption>
+                  {%- endif -%}
+                </figure>
+              {%- endif -%}
+            </div>
+            {%- if section.settings.show_media -%}
+              <div class="ss-timeline__media">
+                {%- if sshop_block_image != blank -%}
+                  <img src="{% if sshop_block_image.width != blank %}{{ sshop_block_image | image_url: width: 1200 }}{% else %}{{ sshop_block_image | escape }}{% endif %}" alt="{{ sshop_block_image.alt | escape }}" width="{{ sshop_block_image.width }}" height="{{ sshop_block_image.height }}" loading="lazy">
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'ss-timeline__ph' }}
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+  </div>
+</div>
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-timeline {
+    --sstl-bg: {{ bg }};
+    --sstl-ink: {{ section.settings.text_color | default: '#2E2E2E' }};
+    --sstl-muted: {{ section.settings.muted_color | default: '#5F6B7A' }};
+    --sstl-accent: {{ section.settings.accent_color | default: '#00C466' }};
+    --sstl-heading: {{ section.settings.heading_color | default: '#11243B' }};
+    --sstl-line: {{ section.settings.line_color | default: '#D6E2F5' }};
+    --sstl-quote: {{ section.settings.quote_fill | default: '#EEF5FF' }};
+    --sstl-star: {{ section.settings.star_color | default: '#F5B301' }};
+
+    --sstl-shell: {{ shell_max }};
+    --sstl-ratio: {{ section.settings.image_ratio | default: '4 / 3' }};
+    --sstl-radius: {{ section.settings.image_radius | default: 16 }}px;
+    --sstl-gap: {{ section.settings.step_gap | default: 64 }}px;
+    --sstl-head: {{ section.settings.head_size | default: 40 }}px;
+    --sstl-head-phone: {{ section.settings.head_size_mobile | default: 28 }}px;
+    --sstl-weight: {{ section.settings.head_weight | default: '700' }};
+    --sstl-label: {{ section.settings.label_size | default: 30 }}px;
+    --sstl-title: {{ section.settings.title_size | default: 18 }}px;
+    --sstl-body: {{ section.settings.body_size | default: 16 }}px;
+
+    background: var(--sstl-bg);
+    color: var(--sstl-ink);
+    padding: {{ section.settings.pad_top | default: 72 }}px {{ section.settings.pad_inline | default: 24 }}px {{ section.settings.pad_bottom | default: 72 }}px;
+    font-size: var(--sstl-body);
+    line-height: 1.6;
+  }
+  #shopify-section-{{ section.id }} .ss-timeline__shell { max-width: var(--sstl-shell); margin: 0 auto; }
+  #shopify-section-{{ section.id }} .ss-timeline__head { margin: 0 0 48px; }
+  #shopify-section-{{ section.id }} .ss-timeline__head.is-center { text-align: center; }
+  #shopify-section-{{ section.id }} .ss-timeline__eyebrow { margin: 0 0 10px; color: var(--sstl-accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .ss-timeline__heading { margin: 0; color: var(--sstl-heading); font-size: var(--sstl-head); font-weight: var(--sstl-weight); line-height: 1.15; }
+  #shopify-section-{{ section.id }} .ss-timeline__heading em { font-style: normal; color: var(--sstl-accent); }
+  #shopify-section-{{ section.id }} .ss-timeline__heading strong { color: var(--sstl-accent); }
+  #shopify-section-{{ section.id }} .ss-timeline__sub { max-width: 640px; margin: 12px auto 0; color: var(--sstl-muted); font-size: calc(var(--sstl-body) + 1px); }
+  #shopify-section-{{ section.id }} .ss-timeline__head:not(.is-center) .ss-timeline__sub { margin-left: 0; }
+
+  #shopify-section-{{ section.id }} .ss-timeline__track { position: relative; display: grid; gap: var(--sstl-gap); margin: 0; padding: 0; list-style: none; }
+  #shopify-section-{{ section.id }} .ss-timeline__track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 0; margin-left: -1px; border-left: 2px solid var(--sstl-line); }
+  #shopify-section-{{ section.id }} .ss-timeline__track.is-dashed::before { border-left-style: dashed; }
+  #shopify-section-{{ section.id }} .ss-timeline__step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
+  #shopify-section-{{ section.id }} .ss-timeline__step.is-right .ss-timeline__copy { order: 2; }
+  #shopify-section-{{ section.id }} .ss-timeline__step.is-right .ss-timeline__media { order: 1; }
+  #shopify-section-{{ section.id }} .ss-timeline__dot { position: absolute; top: 6px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--sstl-accent); box-shadow: 0 0 0 5px var(--sstl-bg); }
+  #shopify-section-{{ section.id }} .ss-timeline__copy { min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-timeline__label { margin: 0 0 6px; color: var(--sstl-accent); font-size: var(--sstl-label); font-weight: 800; letter-spacing: .02em; line-height: 1.1; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .ss-timeline__title { margin: 0 0 10px; color: var(--sstl-heading); font-size: var(--sstl-title); font-weight: 700; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .ss-timeline__body p { margin: 0 0 .8em; color: inherit; font-size: inherit; line-height: inherit; }
+  #shopify-section-{{ section.id }} .ss-timeline__body > :last-child { margin-bottom: 0; }
+  #shopify-section-{{ section.id }} .ss-timeline__body ul { margin: 0 0 .8em; padding-left: 20px; }
+  #shopify-section-{{ section.id }} .ss-timeline__quote { margin: 18px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--sstl-quote); }
+  #shopify-section-{{ section.id }} .ss-timeline__stars { display: inline-flex; gap: 2px; margin-bottom: 8px; }
+  #shopify-section-{{ section.id }} .ss-timeline__stars svg { width: 15px; height: 15px; fill: var(--sstl-star); }
+  #shopify-section-{{ section.id }} .ss-timeline__words { margin: 0; padding: 0; border: 0; color: var(--sstl-ink); font-size: calc(var(--sstl-body) - 1px); font-style: normal; line-height: 1.55; }
+  #shopify-section-{{ section.id }} .ss-timeline__who { margin: 10px 0 0; font-size: 13px; color: var(--sstl-muted); }
+  #shopify-section-{{ section.id }} .ss-timeline__who b { color: var(--sstl-heading); font-weight: 700; }
+  #shopify-section-{{ section.id }} .ss-timeline__who span { margin-left: 6px; }
+  #shopify-section-{{ section.id }} .ss-timeline__media { min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-timeline__media img,
+  #shopify-section-{{ section.id }} .ss-timeline__ph { display: block; width: 100%; height: auto; aspect-ratio: var(--sstl-ratio); object-fit: cover; border-radius: var(--sstl-radius); background: var(--sstl-quote); }
+
+  /* Without photos: the line moves to the left and every milestone reads full width. */
+  #shopify-section-{{ section.id }} .ss-timeline__track.no-media::before { left: 8px; margin-left: 0; }
+  #shopify-section-{{ section.id }} .ss-timeline__track.no-media .ss-timeline__step { grid-template-columns: minmax(0, 1fr); padding-left: 40px; }
+  #shopify-section-{{ section.id }} .ss-timeline__track.no-media .ss-timeline__step .ss-timeline__copy { order: 0; max-width: 720px; }
+  #shopify-section-{{ section.id }} .ss-timeline__track.no-media .ss-timeline__dot { left: 0; margin-left: 0; }
+
+  @media (max-width: 767px) {
+    #shopify-section-{{ section.id }} .ss-timeline { padding-left: 16px; padding-right: 16px; }
+    #shopify-section-{{ section.id }} .ss-timeline__heading { font-size: var(--sstl-head-phone); }
+    #shopify-section-{{ section.id }} .ss-timeline__track { gap: 40px; }
+    #shopify-section-{{ section.id }} .ss-timeline__track::before { left: 8px; margin-left: 0; }
+    #shopify-section-{{ section.id }} .ss-timeline__step { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-left: 32px; }
+    #shopify-section-{{ section.id }} .ss-timeline__step.is-right .ss-timeline__copy { order: 0; }
+    #shopify-section-{{ section.id }} .ss-timeline__step.is-right .ss-timeline__media { order: 0; }
+    #shopify-section-{{ section.id }} .ss-timeline__dot { left: 0; margin-left: 0; }
+    #shopify-section-{{ section.id }} .ss-timeline__label { font-size: calc(var(--sstl-label) * .8); }
+  }
+{%- endstyle -%}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Results Timeline 1",
+  "tag": "section",
+  "class": "sshop-results-timeline sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_head",
+      "label": "Show the heading",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A routine, made simple.",
+      "info": "Italicise or bold a word to tint it with the accent colour."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Small moments of care, from morning to evening."
+    },
+    {
+      "type": "select",
+      "id": "head_align",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "head_weight",
+      "label": "Heading weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Line and photos"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_media",
+      "label": "Show photos",
+      "default": true,
+      "info": "Off, the line moves to the left and each milestone reads full width: right for a story in dates."
+    },
+    {
+      "type": "select",
+      "id": "line_style",
+      "label": "Centre line",
+      "default": "solid",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "dashed",
+          "label": "Dashed"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Photo shape",
+      "default": "16 / 9",
+      "options": [
+        {
+          "value": "4 / 3",
+          "label": "Landscape 4:3"
+        },
+        {
+          "value": "3 / 2",
+          "label": "Landscape 3:2"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Wide 16:9"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Photo corners",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "step_gap",
+      "label": "Space between milestones",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Heading size on phones",
+      "min": 20,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "label": "Time label size",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Milestone title size",
+      "min": 14,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Text size",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "default": "#11243B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#2E2E2E"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Secondary text",
+      "default": "#5F6B7A"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Time labels and dots",
+      "default": "#845267"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Centre line",
+      "default": "#D6E2F5"
+    },
+    {
+      "type": "color",
+      "id": "quote_fill",
+      "label": "Quote card",
+      "default": "#EEF5FF"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Stars",
+      "default": "#F5B301"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "Milestone",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_item",
+          "label": "Show",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "When",
+          "default": "24 hours"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "The first change"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Text",
+          "default": "<p>What most people notice first, in two or three lines.</p>"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "select",
+          "id": "side",
+          "label": "Text side",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Take turns"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "A customer's words"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote"
+        },
+        {
+          "type": "text",
+          "id": "quote_name",
+          "label": "Name"
+        },
+        {
+          "type": "text",
+          "id": "quote_meta",
+          "label": "Under the name",
+          "default": "Verified buyer"
+        },
+        {
+          "type": "range",
+          "id": "quote_stars",
+          "label": "Stars",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Results Timeline 1",
+      "settings": {
+        "heading": "A routine, made simple.",
+        "subheading": "Small moments of care, from morning to evening.",
+        "image_ratio": "16 / 9",
+        "step_gap": 24,
+        "accent_color": "#845267",
+        "pad_top": 40,
+        "pad_bottom": 40,
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "milestone",
+          "settings": {
+            "show_item": true,
+            "label": "Morning",
+            "title": "Start with a little care",
+            "body": "<p>A fresh start and a few simple steps to make your routine your own.</p>",
+            "side": "auto",
+            "quote_stars": 0
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "show_item": true,
+            "label": "Evening",
+            "title": "Make time to unwind",
+            "body": "<p>Bring your day to a gentle close with your favourite daily essentials.</p>",
+            "side": "auto",
+            "quote_stars": 0
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

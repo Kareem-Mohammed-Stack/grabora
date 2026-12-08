@@ -1,0 +1,677 @@
+{% comment %}
+  Product Gallery Section
+  Product with image gallery and thumbnails
+{% endcomment %}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --prod-bg: {{ section.settings.bg_color }};
+    --prod-card-bg: {{ section.settings.card_bg }};
+    --prod-text: {{ section.settings.text_color }};
+    --prod-heading: {{ section.settings.heading_color }};
+    --prod-accent: {{ section.settings.accent_color }};
+    --prod-border: {{ section.settings.border_color }};
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-section {
+    background: var(--prod-bg);
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-container {
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: flex-start;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-images {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-main {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--prod-card-bg);
+    border: 1px solid var(--prod-border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-main img.active {
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--prod-border);
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-placeholder svg {
+    width: 80px;
+    height: 80px;
+    fill: var(--prod-text);
+    opacity: 0.3;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-thumb {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    border: 2px solid var(--prod-border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-thumb.active {
+    border-color: var(--prod-accent);
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--prod-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-thumb-placeholder svg {
+    width: 24px;
+    height: 24px;
+    fill: var(--prod-text);
+    opacity: 0.3;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-title {
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: 600;
+    color: var(--prod-heading);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-stars {
+    display: flex;
+    gap: 3px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-stars svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--prod-accent);
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-reviews {
+    font-size: 13px;
+    color: var(--prod-text);
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-price {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-price-current {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--prod-heading);
+  }
+
+  #shopify-section-{{ section.id }} .prod-price-compare {
+    font-size: 16px;
+    color: var(--prod-text);
+    text-decoration: line-through;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-desc {
+    font-size: 15px;
+    color: var(--prod-text);
+    line-height: 1.7;
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px 0;
+    border-top: 1px solid var(--prod-border);
+    border-bottom: 1px solid var(--prod-border);
+  }
+
+  #shopify-section-{{ section.id }} .prod-option-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--prod-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-option-values {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #shopify-section-{{ section.id }} .prod-option-btn {
+    padding: 10px 18px;
+    border: 1px solid var(--prod-border);
+    background: var(--prod-card-bg);
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--prod-text);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  #shopify-section-{{ section.id }} .prod-option-btn:hover,
+  #shopify-section-{{ section.id }} .prod-option-btn.selected {
+    border-color: var(--prod-accent);
+    color: var(--prod-accent);
+  }
+
+  #shopify-section-{{ section.id }} .prod-gallery-actions {
+    display: flex;
+    gap: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .prod-add-btn {
+    flex: 1;
+    padding: 16px 32px;
+    background: var(--prod-accent);
+    color: #fff;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+
+  #shopify-section-{{ section.id }} .prod-add-btn:hover {
+    opacity: 0.9;
+  }
+
+  #shopify-section-{{ section.id }} .prod-wishlist-btn {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--prod-border);
+    background: var(--prod-card-bg);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  #shopify-section-{{ section.id }} .prod-wishlist-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--prod-text);
+    stroke-width: 2;
+  }
+
+  #shopify-section-{{ section.id }} .prod-wishlist-btn:hover {
+    border-color: var(--prod-accent);
+  }
+
+  #shopify-section-{{ section.id }} .prod-wishlist-btn:hover svg {
+    stroke: var(--prod-accent);
+  }
+
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .prod-gallery-grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    #shopify-section-{{ section.id }} .prod-gallery-title {
+      font-size: calc({{ section.settings.heading_size }}px * 0.75);
+    }
+  }
+</style>
+
+<div class="prod-gallery-section">
+  <div class="prod-gallery-container">
+    <div class="prod-gallery-grid">
+      <div class="prod-gallery-images">
+        <div class="prod-gallery-main">
+          {% assign has_images = false %}
+          {% for block in section.blocks %}
+            {% if block.type == 'image' and block.settings.image != blank %}
+              {% assign has_images = true %}
+              <img src="{{ block.settings.image | image_url: width: 800 }}" alt="{{ block.settings.image.alt | default: 'Product image' }}" {% if forloop.first %}class="active"{% endif %} {{ block.shopify_attributes }}>
+            {% endif %}
+          {% endfor %}
+          {% unless has_images %}
+            <div class="prod-gallery-placeholder">
+              <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </div>
+          {% endunless %}
+        </div>
+        <div class="prod-gallery-thumbs">
+          {% for block in section.blocks %}
+            {% if block.type == 'image' %}
+              <div class="prod-gallery-thumb{% if forloop.first %} active{% endif %}" data-index="{{ forloop.index0 }}">
+                {% if block.settings.image != blank %}
+                  <img src="{{ block.settings.image | image_url: width: 160 }}" alt="{{ block.settings.image.alt | default: 'Thumbnail' }}">
+                {% else %}
+                  <div class="prod-gallery-thumb-placeholder">
+                    <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="prod-gallery-info">
+        {% if section.settings.title != blank %}
+          <h2 class="prod-gallery-title">{{ section.settings.title }}</h2>
+        {% endif %}
+
+        {% if section.settings.show_rating %}
+          <div class="prod-gallery-rating">
+            <div class="prod-gallery-stars">
+              {% for i in (1..5) %}
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              {% endfor %}
+            </div>
+            <span class="prod-gallery-reviews">{{ section.settings.reviews_count }} reviews</span>
+          </div>
+        {% endif %}
+
+        {% if section.settings.price != blank %}
+          <div class="prod-gallery-price">
+            <span class="prod-price-current">{{ section.settings.price }}</span>
+            {% if section.settings.compare_price != blank %}
+              <span class="prod-price-compare">{{ section.settings.compare_price }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if section.settings.description != blank %}
+          <p class="prod-gallery-desc">{{ section.settings.description }}</p>
+        {% endif %}
+
+        <div class="prod-gallery-options">
+          {% if section.settings.option_1_name != blank %}
+            <div>
+              <div class="prod-option-label">{{ section.settings.option_1_name }}</div>
+              <div class="prod-option-values">
+                {% assign values = section.settings.option_1_values | split: ',' %}
+                {% for value in values %}
+                  <button class="prod-option-btn{% if forloop.first %} selected{% endif %}">{{ value | strip }}</button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="prod-gallery-actions">
+          <button class="prod-add-btn">{{ section.settings.button_text }}</button>
+          <button class="prod-wishlist-btn">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const section = document.querySelector('#shopify-section-{{ section.id }}');
+    const thumbs = section.querySelectorAll('.prod-gallery-thumb');
+    const mainImages = section.querySelectorAll('.prod-gallery-main img');
+    const optionBtns = section.querySelectorAll('.prod-option-btn');
+
+    thumbs.forEach((thumb, index) => {
+      thumb.addEventListener('click', () => {
+        thumbs.forEach(t => t.classList.remove('active'));
+        mainImages.forEach(i => i.classList.remove('active'));
+        thumb.classList.add('active');
+        if (mainImages[index]) mainImages[index].classList.add('active');
+      });
+    });
+
+    optionBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.prod-option-values');
+        parent.querySelectorAll('.prod-option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+  })();
+</script>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Product Gallery",
+  "tag": "section",
+  "class": "product-gallery-section sshop-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Product Title",
+      "default": "Premium Product Name"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show Rating",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "reviews_count",
+      "label": "Reviews Count",
+      "default": "128"
+    },
+    {
+      "type": "text",
+      "id": "price",
+      "label": "Price",
+      "default": "$149.00"
+    },
+    {
+      "type": "text",
+      "id": "compare_price",
+      "label": "Compare at Price",
+      "default": "$199.00"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Experience premium quality with our bestselling product. Crafted with care and designed for excellence."
+    },
+    {
+      "type": "text",
+      "id": "option_1_name",
+      "label": "Option Name",
+      "default": "Size"
+    },
+    {
+      "type": "text",
+      "id": "option_1_values",
+      "label": "Option Values (comma separated)",
+      "default": "Small, Medium, Large, XL"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Title Size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max Width",
+      "min": 900,
+      "max": 1400,
+      "step": 20,
+      "default": 1100,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color",
+      "default": "#BF8C4C"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Gallery Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Product Gallery",
+      "category": "Product",
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,223 @@
+<div class="visible-results section-{{ section.id }}">
+  <div class="visible-results__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="visible-results__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <div class="visible-results__text">{{ section.settings.text }}</div>
+    {%- endif -%}
+    {%- if section.settings.image != blank -%}
+      <div class="visible-results__media">
+        {{
+          section.settings.image
+          | image_url: width: 1800
+          | image_tag:
+            loading: 'lazy',
+            widths: '600, 900, 1200, 1800',
+            sizes: '(min-width: 990px) 900px, 100vw',
+            alt: section.settings.image.alt
+        }}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="visible-results__stats">
+        {%- if section.settings.results_label != blank -%}
+          <h3 class="visible-results__label">{{ section.settings.results_label }}</h3>
+        {%- endif -%}
+        <ul class="visible-results__list" role="list">
+          {%- for block in section.blocks -%}
+            <li class="visible-results__item" {{ block.shopify_attributes }}>
+              <div class="visible-results__ring" style="--pct: {{ block.settings.percent }};">
+                <span>{{ block.settings.percent }}%</span>
+              </div>
+              <p>{{ block.settings.text }}</p>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  .section-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    color: #1f1d24;
+  }
+
+  .section-{{ section.id }} .visible-results__inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-{{ section.id }} .visible-results__heading {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 1.7rem;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #1f1d24;
+  }
+
+  .section-{{ section.id }} .visible-results__text {
+    margin: 0 auto 22px;
+    max-width: 720px;
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgba(31, 29, 36, 0.8);
+  }
+
+  .section-{{ section.id }} .visible-results__text p {
+    margin: 0;
+  }
+
+  .section-{{ section.id }} .visible-results__media {
+    margin-bottom: 28px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .section-{{ section.id }} .visible-results__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .section-{{ section.id }} .visible-results__label {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .visible-results__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .section-{{ section.id }} .visible-results__item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 92px;
+  }
+
+  .section-{{ section.id }} .visible-results__ring {
+    width: 70px;
+    height: 70px;
+    flex: 0 0 70px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(closest-side, #ffffff 79%, transparent 80% 100%),
+      conic-gradient({{ section.settings.accent_color }} calc(var(--pct) * 1%), #ffffff 0);
+    color: {{ section.settings.accent_color }};
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .visible-results__item p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #1f1d24;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Visible results",
+  "tag": "section",
+  "class": "visible-results-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See Visible Results in Just 30 Days"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Here's how our LED under-eye glasses are transforming routines, one session at a time.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "results_label",
+      "label": "Results label",
+      "default": "Results"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 28
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Result",
+      "settings": [
+        {
+          "type": "range",
+          "id": "percent",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Percent",
+          "default": 90
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Noticed brighter under-eyes in just 2 weeks."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Visible results"
+    }
+  ]
+}
+{% endschema %}

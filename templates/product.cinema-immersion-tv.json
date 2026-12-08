@@ -1,0 +1,681 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "breadcrumbs_mhcn3t": {
+          "type": "breadcrumbs",
+          "settings": {
+            "title_home": "Home",
+            "padding_top": 0,
+            "padding_top_mb": 0,
+            "padding_bottom": 0,
+            "margin_top": 0,
+            "margin_bottom": 0
+          }
+        },
+        "testimonial_images_dwVMnc": {
+          "type": "testimonial-images",
+          "disabled": true,
+          "settings": {
+            "image_size": 0.8,
+            "image_space": -18,
+            "hide_img_2": false,
+            "hide_img_3": false,
+            "hide_img_4": false,
+            "hide_img_5": false,
+            "text_block": "<p>★★★★★ Excellent 4.8</p>",
+            "text_size": 13,
+            "text_style": "body"
+          }
+        },
+        "2fead2d5-7a3f-49d9-bacf-1d813be9861e": {
+          "type": "review",
+          "settings": {
+            "lrw_text": "<strong>4.8 - 1356 Reviews</strong>",
+            "text_size": 14,
+            "star_style": "star",
+            "star_size": 0.7,
+            "star_rating": 4.5,
+            "lrw_star_color": "#000000",
+            "lrw_star_color_disable": "#eeeeee",
+            "lrw_color": "#AB2EFB",
+            "margin_top": 15,
+            "margin_bottom": 10
+          }
+        },
+        "title_JizAxD": {
+          "type": "title",
+          "settings": {
+            "title_size": 28,
+            "title_height": 120,
+            "text_transform": "none"
+          }
+        },
+        "8f8d8903-27e7-4cac-99c4-ec1b60b7f309": {
+          "type": "fomo",
+          "settings": {
+            "fomo_text_before": "<strong>(x) people are looking at this!</strong>",
+            "text_style": "uppercase",
+            "text_size": 10,
+            "color_scheme": "accent-2",
+            "fomo_border_activate": false,
+            "fomo_border": 0,
+            "fomo_border_color": "#ffffff",
+            "pill_color": "#AB2EFB",
+            "fomo_min": 8,
+            "fomo_max": 16,
+            "fomo_speed": 3,
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "margin_top": 16,
+            "margin_bottom": 0
+          }
+        },
+        "promo_iRay6a": {
+          "type": "promo",
+          "settings": {
+            "icon": "return",
+            "icon_width": 20,
+            "content": "<p>100% Satisfaction Guaranteed</p>",
+            "font_size": 90
+          }
+        },
+        "promo_H7CMnc": {
+          "type": "promo",
+          "settings": {
+            "icon": "chat_bubble",
+            "icon_width": 20,
+            "content": "<p>We Usually Reply Within 24 Hours</p>",
+            "font_size": 90
+          }
+        },
+        "promo_MiFPrA": {
+          "type": "promo",
+          "settings": {
+            "icon": "lock",
+            "icon_width": 20,
+            "content": "<p>Trusted by Thousands</p>",
+            "font_size": 90
+          }
+        },
+        "promo_EhjWkh": {
+          "type": "promo",
+          "settings": {
+            "icon": "plant",
+            "icon_width": 20,
+            "content": "<p>Eco-Friendly Packaging</p>",
+            "font_size": 90
+          }
+        },
+        "description_7rxnqF": {
+          "type": "description",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "price_style": "price",
+            "price_size": 20,
+            "badge_text_1": 13,
+            "price_first": false,
+            "badge_bg_1": "#AB2EFB",
+            "badge_price_1": "#ffffff",
+            "price_size_2": 1,
+            "badge_price": "#8b8d8f",
+            "price_bold_2": false,
+            "sale_price_color": "#AB2EFB",
+            "regular_price_color": "#212121",
+            "price_bold": true,
+            "badge_hide": false,
+            "taxes_hide": false,
+            "shipping_hide": false,
+            "padding_top": 4,
+            "padding_bottom": 4
+          }
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "label_style": "body",
+            "font_size": 14,
+            "font_style": "normal",
+            "swatchType": "color",
+            "optionName": "Color",
+            "swatchStyle": "round",
+            "swatchSize": 30,
+            "swatchHeight": 30,
+            "size_trigger": "Size",
+            "chart_id": "Size Chart",
+            "size_page": ""
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "disabled": true,
+          "settings": {
+            "enable_quantity_discounts": false,
+            "headline": "BUNDLE & SAVE",
+            "txt_size_head_qb": 18,
+            "sub_headline": "This offer is for limited time only",
+            "txt_size_subhead_qb": 12,
+            "background_top_qb": "#ffffff",
+            "background_top_text_qb": "#212121",
+            "background_qb": "#ffffff",
+            "border_qb": "#000000",
+            "check_bg_qb": "#e9ecef",
+            "check_border_qb": "#000000",
+            "check_dot": "#000000",
+            "hover_bg_qb": "#ffffff",
+            "hover_border_qb": "#000000",
+            "badge_qb": "#000000",
+            "badge_qb_text": "#ffffff",
+            "compare_price": "#000000",
+            "qb_border_wd": 2,
+            "qb_border": 4,
+            "padding_top": 20,
+            "padding_bottom": 20,
+            "preselected": "option_1",
+            "display_badge": "none",
+            "badge_text": "Most Popular",
+            "option_1_quantity": 1,
+            "option_1_label": "",
+            "option_1_benefit": "",
+            "option_1_caption": "You save [amount]",
+            "option_1_discount_type": "none",
+            "option_1_percentage_off": 0,
+            "option_1_fixed_amount_off": "0",
+            "option_2_quantity": 2,
+            "option_2_label": "",
+            "option_2_benefit": "",
+            "option_2_caption": "Only [item_price] per Item",
+            "option_2_discount_type": "none",
+            "option_2_percentage_off": 0,
+            "option_2_fixed_amount_off": "0",
+            "option_3_quantity": 3,
+            "option_3_label": "",
+            "option_3_benefit": "",
+            "option_3_caption": "You save [amount]",
+            "option_3_discount_type": "none",
+            "option_3_percentage_off": 0,
+            "option_3_fixed_amount_off": "0",
+            "option_4_quantity": 4,
+            "option_4_label": "",
+            "option_4_benefit": "",
+            "option_4_caption": "You save [amount]",
+            "option_4_discount_type": "none",
+            "option_4_percentage_off": 0,
+            "option_4_fixed_amount_off": "0"
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_full_button": true,
+            "lm_main_button": "#AB2EFB",
+            "lm_main_button_gr": "",
+            "lm_main_text": "#ffffff",
+            "lm_button_animation": "soft",
+            "show_gift_card_recipient": true,
+            "skip_cart": false,
+            "cart_text": ""
+          }
+        },
+        "auto_tabs_epeaKh": {
+          "type": "auto_tabs",
+          "disabled": true,
+          "settings": {
+            "tabs_color_scheme": "scheme-c8c05c75-1914-4148-9446-95aa92ade006",
+            "compact": false,
+            "auto_tab_heading": 13,
+            "padding_top": 16,
+            "padding_bottom": 16
+          }
+        },
+        "promo_slide_8CpDYK": {
+          "type": "promo-slide",
+          "disabled": true,
+          "settings": {
+            "block_heading": "Nourished and youthful!",
+            "text_1": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store. ★★★★★</p>",
+            "show_slide_2": true,
+            "block_heading_2": "Smooth and refreshed.",
+            "text_2": "<p>This product has transformed my skin! It’s never felt so smooth and refreshed.</p>",
+            "show_slide_3": true,
+            "block_heading_3": "Game-changer",
+            "text_3": "<p>A game-changer for my skincare routine. My complexion is brighter and clearer.</p>",
+            "color_scheme": "accent-2",
+            "slide_padding": 20,
+            "show_border": true,
+            "border_color": "#e4e4e4",
+            "slide_wrapper_radius": 6,
+            "slide_img_size": 60,
+            "slide_img_radius": 100,
+            "head_size": 12,
+            "text_size": 12,
+            "padding_top": 0,
+            "padding_bottom": 0
+          }
+        },
+        "ad4a2bc2-8dd2-4105-9923-5bd7d66f77f3": {
+          "type": "icon-with-text",
+          "settings": {
+            "layout": "horizontal",
+            "color_scheme": "background-1",
+            "icon_font_size": 11,
+            "icon_1": "box",
+            "heading_1": "<strong>FREE SHIPPING GLOBLY</strong>",
+            "icon_2": "return",
+            "heading_2": "<strong>14 DAY RETURNS</strong>",
+            "icon_3": "chat_bubble",
+            "heading_3": "<strong>Reply Within 24 Hours</strong>"
+          }
+        },
+        "collapsible_description_wCwPnq": {
+          "type": "collapsible_description",
+          "settings": {
+            "heading": "Description",
+            "icon": "none",
+            "content": "",
+            "page": ""
+          }
+        },
+        "eb02bfdc-836f-40fa-bc36-a93ccbb6f998": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_first_collapsible_row": false,
+            "heading": "Customer Service",
+            "icon": "none",
+            "content": "<p>Need help? Our friendly team is just an email away.<br/><a href=\"mailto:Contact@grabora.net\">Contact@grabora.net</a></p>",
+            "page": ""
+          }
+        },
+        "collapsible_tab_myYwqV": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_first_collapsible_row": false,
+            "heading": "Shipping Policy",
+            "icon": "none",
+            "content": "<p>Shipping takes around 14 business days. All orders include tracked shipping.</p>",
+            "page": ""
+          }
+        },
+        "d3e392fa-572e-4895-a7d3-dd12277627ff": {
+          "type": "collapsible_tab",
+          "settings": {
+            "open_first_collapsible_row": false,
+            "heading": "Return Policy",
+            "icon": "none",
+            "content": "<p>Your satisfaction is our priority. Return within 14 days.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "breadcrumbs_mhcn3t",
+        "testimonial_images_dwVMnc",
+        "2fead2d5-7a3f-49d9-bacf-1d813be9861e",
+        "title_JizAxD",
+        "8f8d8903-27e7-4cac-99c4-ec1b60b7f309",
+        "promo_iRay6a",
+        "promo_H7CMnc",
+        "promo_MiFPrA",
+        "promo_EhjWkh",
+        "description_7rxnqF",
+        "price",
+        "variant_picker",
+        "quantity_selector",
+        "buy_buttons",
+        "auto_tabs_epeaKh",
+        "promo_slide_8CpDYK",
+        "ad4a2bc2-8dd2-4105-9923-5bd7d66f77f3",
+        "collapsible_description_wCwPnq",
+        "eb02bfdc-836f-40fa-bc36-a93ccbb6f998",
+        "collapsible_tab_myYwqV",
+        "d3e392fa-572e-4895-a7d3-dd12277627ff"
+      ],
+      "custom_css": [],
+      "settings": {
+        "enable_sticky_info": true,
+        "show_feature_media": false,
+        "color_scheme": "",
+        "show_container": true,
+        "container_radius": 10,
+        "container_padding": 30,
+        "container_color": "#ffffff",
+        "container_border_color": "#ffffff",
+        "container_text": "",
+        "container_text_bg": "#212121",
+        "container_text_txt": "#ffffff",
+        "show_container_mb": true,
+        "container_padding_mb": 20,
+        "container_radius_mb": 8,
+        "container_color_mb": "#ffffff",
+        "container_border_color_mb": "#ffffff",
+        "media_size": "medium",
+        "constrain_to_viewport": false,
+        "media_fit": "contain",
+        "gallery_layout": "thumbnail",
+        "thumbnail_size": 70,
+        "thumbnail_radius": 4,
+        "media_position": "left",
+        "image_zoom": "none",
+        "mobile_thumbnails": "show",
+        "show_full_image": true,
+        "first_image_size": 100,
+        "second_image_size": 0,
+        "hide_variants": true,
+        "enable_video_looping": true,
+        "padding_top": 8,
+        "padding_bottom": 76,
+        "padding_top_mb": 0,
+        "padding_bottom_mb": 36
+      }
+    },
+    "ebd38537-357b-4b9d-94d3-8480c1f8694b": {
+      "type": "random-number",
+      "settings": {
+        "layout": "full_bleed",
+        "color_scheme": "background-2",
+        "pill_color": "#AB2EFB",
+        "fomo_border": 6,
+        "fomo_border_color": "rgba(0,0,0,0)",
+        "fomo_min": 8,
+        "fomo_max": 16,
+        "fomo_speed": 3,
+        "fomo_text_before": "<strong>[Limited stock]</strong>",
+        "number_bold": true,
+        "fomo_text_after": "Peoples are checking out right now",
+        "text_alignment": "center",
+        "padding_top": 16,
+        "padding_bottom": 12,
+        "margin_top": 0,
+        "margin_bottom": 0
+      }
+    },
+    "custom_liquid_Ny4bQX": {
+      "type": "custom-liquid",
+      "disabled": true,
+      "name": "t:sections.custom-liquid.presets.name",
+      "settings": {
+        "custom_liquid": "{% assign landing_images_mobile = product.metafields.custom.landing_images.value %}\n{% assign landing_images_desktop = product.metafields.custom.landing_images_desktop.value %}\n\n{% if landing_images_mobile != blank or landing_images_desktop != blank %}\n<div class=\"landing-images-wrapper\">\n  {% if landing_images_mobile != blank %}\n  <div class=\"landing-images landing-images--mobile\">\n    {% for image in landing_images_mobile %}\n      <div class=\"landing-image\">\n        <img\n          src=\"{{ image | image_url: width: 2000 }}\"\n          alt=\"{{ product.title }} - Landing Image {{ forloop.index }}\"\n          loading=\"{% if forloop.first %}eager{% else %}lazy{% endif %}\"\n          width=\"{{ image.width }}\"\n          height=\"{{ image.height }}\"\n        >\n      </div>\n    {% endfor %}\n  </div>\n  {% endif %}\n\n  {% if landing_images_desktop != blank %}\n  <div class=\"landing-images landing-images--desktop\">\n    {% for image in landing_images_desktop %}\n      <div class=\"landing-image\">\n        <img\n          src=\"{{ image | image_url: width: 2000 }}\"\n          alt=\"{{ product.title }} - Landing Image {{ forloop.index }}\"\n          loading=\"{% if forloop.first %}eager{% else %}lazy{% endif %}\"\n          width=\"{{ image.width }}\"\n          height=\"{{ image.height }}\"\n        >\n      </div>\n    {% endfor %}\n  </div>\n  {% endif %}\n</div>\n\n<style>\n.landing-images-wrapper{\n    width:100%;\n    margin:0;\n    padding:0;\n}\n\n.landing-image{\n    margin:0;\n    padding:0;\n    line-height:0;\n}\n\n.landing-image img{\n    display:block;\n    width:100%;\n    height:auto;\n    margin:0;\n    padding:0;\n    border:0;\n    border-radius:0;\n    box-shadow:none;\n}\n\n.landing-images--desktop {\n    display: none;\n}\n\n@media screen and (min-width: 750px) {\n  .landing-images--mobile {\n    display: none;\n  }\n\n  .landing-images--desktop {\n    display: block;\n  }\n}\n</style>\n{% endif %}",
+        "color_scheme": "",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "ugc_videos": {
+      "type": "ugc-videos",
+      "blocks": {
+        "video_1": {
+          "type": "video",
+          "settings": {
+            "mp4_url": "https://cdn.shopify.com/videos/c/o/v/d1bcc05de2fe40a6bf9a4fe41505adcb.mp4",
+            "vimeo_id": "",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1026/9566/5986/files/preview_images/d1bcc05de2fe40a6bf9a4fe41505adcb.thumbnail.0000000000.jpg?v=1793886517",
+            "caption": ""
+          }
+        },
+        "video_2": {
+          "type": "video",
+          "settings": {
+            "mp4_url": "https://cdn.shopify.com/videos/c/o/v/34dda81a45044dc5b7f5e1a6b553ba56.mp4",
+            "vimeo_id": "",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1026/9566/5986/files/preview_images/34dda81a45044dc5b7f5e1a6b553ba56.thumbnail.0000000000.jpg?v=1793886519",
+            "caption": ""
+          }
+        },
+        "video_3": {
+          "type": "video",
+          "settings": {
+            "mp4_url": "https://cdn.shopify.com/videos/c/o/v/7fe2672af7a6407ab8dc5e1f6ac10bab.mp4",
+            "vimeo_id": "",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1026/9566/5986/files/preview_images/7fe2672af7a6407ab8dc5e1f6ac10bab.thumbnail.0000000000.jpg?v=1793886518",
+            "caption": ""
+          }
+        },
+        "video_4": {
+          "type": "video",
+          "settings": {
+            "mp4_url": "https://cdn.shopify.com/videos/c/o/v/fc6e766047d44f91b7056225a900e83b.mp4",
+            "vimeo_id": "",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1026/9566/5986/files/preview_images/fc6e766047d44f91b7056225a900e83b.thumbnail.0000000000.jpg?v=1793886521",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "video_1",
+        "video_2",
+        "video_3",
+        "video_4"
+      ],
+      "name": "UGC videos",
+      "settings": {
+        "eyebrow": "Real customers",
+        "heading": "See It In Action",
+        "heading_size": "h2",
+        "subheading": "Real moments from customers using it every day.",
+        "badge_label": "Customer film",
+        "accent_color": "#AB2EFB",
+        "video_radius": 16,
+        "color_scheme": "background-1",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "sshop_image_text_zigzag_crmfmb": {
+      "type": "sshop-image-text-zigzag",
+      "blocks": {
+        "item_rcKbCz": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-11-05_at_5.28.26_AM.jpg",
+            "title": "Grabora Cinema Immersion RGBIC TV Backlight",
+            "text": "<p>Bring your viewing space to life with the Grabora Cinema Immersion TV Backlight. Designed to complement your screen, it adds a vibrant glow that helps create a more immersive atmosphere for movies, shows, and gaming.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        },
+        "item_dD6pyT": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-11-05_at_5.46.00_AM.jpg",
+            "title": "Grabora Smart LED TV Backlight with Sync Box",
+            "text": "<p>Create a more immersive viewing experience with the Cinema Immersion TV Backlight. Add a soft glow behind your screen to bring a cinematic feel to movie nights, shows, and gaming sessions.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        },
+        "item_GJfYt9": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-11-05_at_5.46.00_AM_1.jpg",
+            "title": "Grabora Ambient Lighting Kit for TV Screen",
+            "text": "<p>Bring your screen to life with the Cinema Immersion TV Backlight. Add a vibrant glow behind your TV and create a more immersive atmosphere for movie nights, gaming, and everyday viewing.</p>",
+            "button_text": "",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "item_rcKbCz",
+        "item_dD6pyT",
+        "item_GJfYt9"
+      ],
+      "name": "SShop:Image Text Zigzag",
+      "settings": {
+        "heading": "",
+        "subheading": "",
+        "show_numbers": false,
+        "heading_size": 32,
+        "max_width": 1100,
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "bg_color": "#ffffff",
+        "text_color": "#666666",
+        "heading_color": "#1a1a1a",
+        "accent_color": "#AB2EFB",
+        "border_color": "#e5e5e5",
+        "sshop_font_source": "theme",
+        "sshop_heading_font": "assistant_n4",
+        "sshop_body_font": "assistant_n4"
+      }
+    },
+    "image_banner_eR3bLr": {
+      "type": "image-banner",
+      "name": "t:sections.image-banner.presets.name",
+      "settings": {
+        "image": "shopify://shop_images/Gemini_Generated_Image_t77gvat77gvat77g.jpg",
+        "image_overlay_opacity": 0,
+        "image_height": "adapt",
+        "desktop_content_position": "middle-center",
+        "show_text_box": false,
+        "desktop_content_alignment": "center",
+        "color_scheme": "",
+        "image_behavior": "none",
+        "mobile_content_alignment": "center",
+        "stack_images_on_mobile": true,
+        "show_text_below": true
+      }
+    },
+    "testimonials_marquee_section": {
+      "type": "testimonials-marquee",
+      "settings": {
+        "badge_text": "VERIFIED REVIEWS",
+        "title": "Loved by shoppers worldwide",
+        "subtitle": "Real orders. Real results. The reason people come back.",
+        "bg_color": "#ffffff",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "faq_section": {
+      "type": "faq",
+      "blocks": {
+        "faq_shipping": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "<p>Shipping takes around 14 business days. All orders include tracked shipping.</p>"
+          }
+        },
+        "faq_returns": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What is your return & refund policy?",
+            "answer": "<p>If an item isn’t right, you can request a return within 14 days of delivery for unused products in original packaging. Refunds are issued within 14 days after we receive and approve your return. Start a return from your order confirmation email or our <a href=\"/pages/contact\">Contact Page</a>, and we’ll walk you through the next steps.</p>"
+          }
+        },
+        "faq_security": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Are payments safe and secure?",
+            "answer": "<p>Yes, absolutely! We use bank-level 256-bit SSL encryption to ensure that all personal and payment information is 100% protected and secure.</p>"
+          }
+        },
+        "faq_support": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I contact customer support?",
+            "answer": "<p>You can reach out to our customer support team via our contact form or send us an email at <a href=\"mailto:Contact@grabora.net\">Contact@grabora.net</a> — we usually reply within 24 hours.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_shipping",
+        "faq_returns",
+        "faq_security",
+        "faq_support"
+      ],
+      "settings": {
+        "title": "Frequently Asked Questions",
+        "subtitle": "Have questions? Everything you need to know about our products & service.",
+        "only_handle": "",
+        "skip_handle": "",
+        "heading_alignment": "center",
+        "heading_size": "h1",
+        "content_width": 840,
+        "open_first": true,
+        "color_scheme": "background-1",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You may also like",
+        "heading_size": "h2",
+        "collection_text_alignment": "center",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "color_scheme": "background-1",
+        "image_ratio": "portrait",
+        "image_no_crop": true,
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "enable_quick_desc": true,
+        "quick_desc_legth": 90,
+        "quick_desc_size": 13,
+        "columns_mobile": "2",
+        "padding_top": 36,
+        "padding_bottom": 28
+      }
+    },
+    "41eff030-bfe6-4439-9af3-bc24e7cb0559": {
+      "type": "custom-fonts",
+      "blocks": {
+        "abd19213-10d7-45b5-b8e0-532450e7ddab": {
+          "type": "image",
+          "settings": {
+            "name": "customfont",
+            "custom_font_weight": "none",
+            "custom_font_style": "none",
+            "custom_font_url": "",
+            "apply_h1": true,
+            "apply_h2": true,
+            "apply_h3": true,
+            "apply_h4": true,
+            "apply_h5": true,
+            "apply_h6": true,
+            "apply_span": true,
+            "apply_p": true,
+            "apply_custom": ""
+          }
+        }
+      },
+      "block_order": [
+        "abd19213-10d7-45b5-b8e0-532450e7ddab"
+      ],
+      "disabled": true,
+      "settings": {
+        "enable": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "ebd38537-357b-4b9d-94d3-8480c1f8694b",
+    "custom_liquid_Ny4bQX",
+    "ugc_videos",
+    "sshop_image_text_zigzag_crmfmb",
+    "image_banner_eR3bLr",
+    "testimonials_marquee_section",
+    "faq_section",
+    "related-products",
+    "41eff030-bfe6-4439-9af3-bc24e7cb0559"
+  ]
+}

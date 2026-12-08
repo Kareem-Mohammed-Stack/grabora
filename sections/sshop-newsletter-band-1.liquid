@@ -1,0 +1,642 @@
+{% liquid
+assign sshop_section_image = section.settings.image
+if sshop_section_image == blank and section.settings.sshop_demo_images
+  assign sshop_section_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-cushions-hero-79c10ebdf70c.jpg'
+endif
+%}
+{% comment %}
+  Newsletter Band 1
+  A sign-up band with an offer: a heading, three perks with a tick, the email
+  field and the button, and a photo beside it if you like. The form is
+  Shopify's customer form, so subscribers land in Customers with the
+  "newsletter" tag; the thank-you shows in place of the field.
+  Self-contained: styles and the tick are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign text = section.settings.text
+  assign layout = section.settings.layout | default: 'band'
+  assign media_side = section.settings.image_side | default: 'left'
+  assign align = section.settings.text_align | default: 'left'
+  assign has_image = false
+  if sshop_section_image != blank
+    assign has_image = true
+  endif
+
+  # ─── Palette
+  assign surface = section.settings.canvas_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+  assign shell_max = '1100px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1320px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+  assign form_id = 'ss-newsband-' | append: section.id
+-%}
+
+{%- capture tick -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.6 12.6l4.6 4.6L19.4 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}
+
+<div class="ss-newsband layout-{{ layout }} media-{{ media_side }} align-{{ align }}{% if has_image %} has-media{% endif %}">
+  <div class="ss-newsband__shell">
+    <div class="ss-newsband__panel">
+      {%- if has_image -%}
+        <div class="ss-newsband__media">
+          <img src="{% if sshop_section_image.width != blank %}{{ sshop_section_image | image_url: width: 1200 }}{% else %}{{ sshop_section_image | escape }}{% endif %}" alt="{{ sshop_section_image.alt | escape }}" width="{{ sshop_section_image.width }}" height="{{ sshop_section_image.height }}" loading="lazy">
+        </div>
+      {%- endif -%}
+      <div class="ss-newsband__copy">
+        {%- if eyebrow != blank -%}<p class="ss-newsband__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if heading != blank -%}<h2 class="ss-newsband__heading">{{ heading }}</h2>{%- endif -%}
+        {%- if text != blank -%}<div class="ss-newsband__text">{{ text }}</div>{%- endif -%}
+        {%- if section.settings.perk_1 != blank or section.settings.perk_2 != blank or section.settings.perk_3 != blank -%}
+          <ul class="ss-newsband__perks" role="list">
+            {%- for n in (1..3) -%}
+              {%- assign key = 'perk_' | append: n -%}
+              {%- if section.settings[key] != blank -%}<li><span class="ss-newsband__tick">{{ tick }}</span>{{ section.settings[key] | escape }}</li>{%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- form 'customer', id: form_id, class: 'ss-newsband__form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="ss-newsband__done" role="status">{{ section.settings.success_text | default: 'Thank you. Your first email is on its way.' | escape }}</p>
+          {%- else -%}
+            {%- if form.errors -%}
+              <p class="ss-newsband__error" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+            {%- endif -%}
+            <div class="ss-newsband__row">
+              <label class="ss-newsband__label" for="{{ form_id }}-email">{{ section.settings.field_label | default: 'Email' | escape }}</label>
+              <input id="{{ form_id }}-email" class="ss-newsband__input" type="email" name="contact[email]" value="{{ form.email }}" placeholder="{{ section.settings.placeholder | default: 'Your email address' | escape }}" autocomplete="email" required>
+              <button type="submit" class="ss-newsband__button">{{ section.settings.button | default: 'Sign up' | escape }}</button>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.note != blank -%}<p class="ss-newsband__note">{{ section.settings.note | escape }}</p>{%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-newsband {
+    --ssnb-bg: {{ bg }};
+    --ssnb-panel: {{ section.settings.panel_color | default: '#F8F1F0' }};
+    --ssnb-ink: {{ section.settings.text_color | default: '#2E2E2E' }};
+    --ssnb-heading: {{ section.settings.heading_color | default: '#1A1A1A' }};
+    --ssnb-muted: {{ section.settings.muted_color | default: '#6B6B6B' }};
+    --ssnb-accent: {{ section.settings.accent_color | default: '#B04300' }};
+    --ssnb-button-ink: {{ section.settings.button_text_color | default: '#FFFFFF' }};
+    --ssnb-field: {{ section.settings.field_color | default: '#FFFFFF' }};
+    --ssnb-line: {{ section.settings.line_color | default: '#E4DCD3' }};
+
+    --ssnb-shell: {{ shell_max }};
+    --ssnb-radius: {{ section.settings.radius | default: 20 }}px;
+    --ssnb-button-radius: {{ section.settings.button_radius | default: 999 }}px;
+    --ssnb-media: {{ section.settings.image_width | default: 42 }}%;
+    --ssnb-ratio: {{ section.settings.image_ratio | default: '4 / 3' }};
+    --ssnb-head: {{ section.settings.head_size | default: 34 }}px;
+    --ssnb-head-phone: {{ section.settings.head_size_mobile | default: 26 }}px;
+    --ssnb-weight: {{ section.settings.head_weight | default: '700' }};
+    --ssnb-text: {{ section.settings.text_size | default: 16 }}px;
+
+    background: var(--ssnb-bg);
+    color: var(--ssnb-ink);
+    padding: {{ section.settings.pad_top | default: 48 }}px {{ section.settings.pad_inline | default: 24 }}px {{ section.settings.pad_bottom | default: 48 }}px;
+    font-size: var(--ssnb-text);
+    line-height: 1.55;
+  }
+  #shopify-section-{{ section.id }} .ss-newsband__shell { max-width: var(--ssnb-shell); margin: 0 auto; }
+  #shopify-section-{{ section.id }} .ss-newsband__panel { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--ssnb-radius); background: var(--ssnb-panel); }
+  #shopify-section-{{ section.id }} .layout-plain .ss-newsband__panel { background: transparent; border-radius: 0; }
+  #shopify-section-{{ section.id }} .has-media .ss-newsband__panel { grid-template-columns: var(--ssnb-media) minmax(0, 1fr); }
+  #shopify-section-{{ section.id }} .has-media.media-right .ss-newsband__media { order: 2; }
+  #shopify-section-{{ section.id }} .ss-newsband__media { min-height: 100%; }
+  #shopify-section-{{ section.id }} .ss-newsband__media img { display: block; width: 100%; height: 100%; min-height: 100%; aspect-ratio: var(--ssnb-ratio); object-fit: cover; }
+  #shopify-section-{{ section.id }} .ss-newsband__copy { padding: 40px 44px; }
+  #shopify-section-{{ section.id }} .layout-plain .ss-newsband__copy { padding: 0; }
+  #shopify-section-{{ section.id }} .align-center .ss-newsband__copy { text-align: center; }
+  #shopify-section-{{ section.id }} .ss-newsband__eyebrow { margin: 0 0 8px; color: var(--ssnb-accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .ss-newsband__heading { margin: 0; color: var(--ssnb-heading); font-size: var(--ssnb-head); font-weight: var(--ssnb-weight); line-height: 1.15; }
+  #shopify-section-{{ section.id }} .ss-newsband__heading em { font-style: normal; color: var(--ssnb-accent); }
+  #shopify-section-{{ section.id }} .ss-newsband__heading strong { color: var(--ssnb-accent); }
+  #shopify-section-{{ section.id }} .ss-newsband__text { margin: 10px 0 0; }
+  #shopify-section-{{ section.id }} .ss-newsband__text p { margin: 0 0 .6em; color: inherit; font-size: inherit; line-height: inherit; }
+  #shopify-section-{{ section.id }} .ss-newsband__text p:last-child { margin: 0; }
+  #shopify-section-{{ section.id }} .ss-newsband__perks { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: calc(var(--ssnb-text) - 1px); }
+  #shopify-section-{{ section.id }} .align-center .ss-newsband__perks { justify-items: center; }
+  #shopify-section-{{ section.id }} .ss-newsband__perks li { display: flex; align-items: center; gap: 8px; }
+  #shopify-section-{{ section.id }} .ss-newsband__tick { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ssnb-accent); color: var(--ssnb-button-ink); flex: 0 0 auto; }
+  #shopify-section-{{ section.id }} .ss-newsband__tick svg { width: 12px; height: 12px; }
+  #shopify-section-{{ section.id }} .ss-newsband__form { margin: 20px 0 0; }
+  #shopify-section-{{ section.id }} .ss-newsband__row { display: flex; gap: 10px; max-width: 520px; }
+  #shopify-section-{{ section.id }} .align-center .ss-newsband__row { margin: 0 auto; }
+  #shopify-section-{{ section.id }} .ss-newsband__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #shopify-section-{{ section.id }} .ss-newsband__input { flex: 1 1 auto; min-width: 0; padding: 13px 16px; border: 1px solid var(--ssnb-line); border-radius: var(--ssnb-button-radius); background: var(--ssnb-field); color: var(--ssnb-ink); font: inherit; font-size: 15px; }
+  #shopify-section-{{ section.id }} .ss-newsband__input:focus { outline: 2px solid var(--ssnb-accent); outline-offset: 1px; }
+  #shopify-section-{{ section.id }} .ss-newsband__button { flex: 0 0 auto; padding: 13px 24px; border: 0; border-radius: var(--ssnb-button-radius); background: var(--ssnb-accent); color: var(--ssnb-button-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #shopify-section-{{ section.id }} .ss-newsband__button:hover { opacity: .92; }
+  #shopify-section-{{ section.id }} .ss-newsband__note { margin: 10px 0 0; color: var(--ssnb-muted); font-size: 12.5px; }
+  #shopify-section-{{ section.id }} .ss-newsband__done { margin: 0; padding: 13px 16px; border-radius: var(--ssnb-button-radius); background: var(--ssnb-field); color: var(--ssnb-heading); font-weight: 700; }
+  #shopify-section-{{ section.id }} .ss-newsband__error { margin: 0 0 10px; color: #B42318; font-size: 13px; }
+
+  @media (max-width: 767px) {
+    #shopify-section-{{ section.id }} .ss-newsband { padding-left: 16px; padding-right: 16px; }
+    #shopify-section-{{ section.id }} .has-media .ss-newsband__panel { grid-template-columns: minmax(0, 1fr); }
+    #shopify-section-{{ section.id }} .has-media.media-right .ss-newsband__media { order: 0; }
+    #shopify-section-{{ section.id }} .ss-newsband__media img { min-height: 0; max-height: 260px; }
+    #shopify-section-{{ section.id }} .ss-newsband__copy { padding: 26px 22px; }
+    #shopify-section-{{ section.id }} .ss-newsband__heading { font-size: var(--ssnb-head-phone); }
+    #shopify-section-{{ section.id }} .ss-newsband__row { flex-direction: column; }
+  }
+{%- endstyle -%}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Newsletter Band 1",
+  "tag": "section",
+  "class": "sshop-newsletter-band sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Words"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Welcome offer"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A little inspiration, in your inbox.",
+      "info": "Italicise or bold a word to tint it with the accent colour."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "perk_1",
+      "label": "Perk 1",
+      "default": "5% off your first order"
+    },
+    {
+      "type": "text",
+      "id": "perk_2",
+      "label": "Perk 2",
+      "default": "Our starter guide, free, by email"
+    },
+    {
+      "type": "text",
+      "id": "perk_3",
+      "label": "Perk 3"
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "field_label",
+      "label": "Field label (screen readers)",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Send me my gift"
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "After signing up",
+      "default": "Thank you. Your first email is on its way."
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Small print",
+      "default": "One email a week, unsubscribe in a click."
+    },
+    {
+      "type": "header",
+      "content": "Photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "select",
+      "id": "image_side",
+      "label": "Photo side",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Photo width",
+      "min": 30,
+      "max": 55,
+      "step": 1,
+      "unit": "%",
+      "default": 42
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Photo shape",
+      "default": "4 / 3",
+      "options": [
+        {
+          "value": "4 / 3",
+          "label": "Landscape 4:3"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Portrait 3:4"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Look"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Look",
+      "default": "band",
+      "options": [
+        {
+          "value": "band",
+          "label": "Rounded panel"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Panel corners",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Field and button corners",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "select",
+      "id": "head_weight",
+      "label": "Heading weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Heading size",
+      "min": 22,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Heading size on phones",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": true,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "Panel",
+      "default": "#EDF2EE"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#2E2E2E"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Small print",
+      "default": "#6B6B6B"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Button and ticks",
+      "default": "#315747"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "field_color",
+      "label": "Field",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Field border",
+      "default": "#E4DCD3"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Newsletter Band 1",
+      "settings": {
+        "heading": "A little inspiration, in your inbox.",
+        "panel_color": "#EDF2EE",
+        "accent_color": "#315747",
+        "sshop_demo_images": true
+      }
+    }
+  ]
+}
+{% endschema %}

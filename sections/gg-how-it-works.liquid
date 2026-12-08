@@ -1,0 +1,215 @@
+{%- liquid
+  assign accent = section.settings.accent_color | default: '#AB2EFB'
+  assign only_handle = section.settings.only_handle | strip
+-%}
+{%- if only_handle == blank or product.handle == only_handle -%}
+<div class="gg-root" id="gg-{{ section.id }}">
+  <div class="gg-section gg-alt gg-steps-sec">
+    <div class="gg-wrap">
+      <div class="gg-head gg-head-center">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="gg-eyebrow2">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="gg-h2">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+      <div class="gg-steps">
+        {%- for block in section.blocks -%}
+          <div class="gg-step" {{ block.shopify_attributes }}>
+            <div class="gg-step-num">{{ forloop.index }}</div>
+            {%- if block.settings.title != blank -%}
+              <h4 class="gg-h4">{{ block.settings.title }}</h4>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="gg-step-desc">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "How it works",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "only_handle",
+      "label": "Only show on this product handle"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "How it works"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Four steps. About five minutes."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Step"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Describe this step."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "How it works",
+      "blocks": [
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{%- if only_handle == blank or product.handle == only_handle -%}
+{%- style -%}
+  #gg-{{ section.id }} {
+    --gg-num: {{ accent }};
+    --gg-ink: #1f1d24;
+    --gg-smoke: #5c5866;
+  }
+  #gg-{{ section.id }} .gg-steps-sec {
+    background: {{ section.settings.background_color }};
+    padding: 40px 18px 20px;
+    text-align: center;
+  }
+  #gg-{{ section.id }} .gg-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  #gg-{{ section.id }} .gg-head {
+    text-align: center;
+    margin: 0 auto 20px;
+  }
+  #gg-{{ section.id }} .gg-eyebrow2 {
+    color: var(--gg-ink);
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+  }
+  #gg-{{ section.id }} .gg-h2 {
+    color: var(--gg-ink);
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto;
+    text-wrap: balance;
+  }
+  #gg-{{ section.id }} .gg-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  #gg-{{ section.id }} .gg-step {
+    margin: 0;
+    min-width: 0;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px 12px;
+  }
+  #gg-{{ section.id }} .gg-step-num {
+    color: var(--gg-num);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 auto 6px;
+  }
+  #gg-{{ section.id }} .gg-h4 {
+    color: var(--gg-ink);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+    line-height: 1.25;
+  }
+  #gg-{{ section.id }} .gg-step-desc {
+    color: var(--gg-smoke);
+    font-size: 1.3rem;
+    line-height: 1.45;
+    margin: 0;
+  }
+  @media screen and (min-width: 750px) {
+    #gg-{{ section.id }} .gg-steps-sec {
+      padding: {{ section.settings.padding_top }}px 24px {{ section.settings.padding_bottom }}px;
+    }
+    #gg-{{ section.id }} .gg-h2 {
+      font-size: 3.4rem;
+    }
+    #gg-{{ section.id }} .gg-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #gg-{{ section.id }} .gg-h4 {
+      font-size: 1.7rem;
+    }
+    #gg-{{ section.id }} .gg-step-desc {
+      font-size: 1.4rem;
+    }
+  }
+{%- endstyle -%}
+{%- endif -%}

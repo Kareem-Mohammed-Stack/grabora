@@ -1,0 +1,809 @@
+{% liquid
+
+%}
+{% comment %}
+  Benefit Cards 1
+  A heading, then one card per benefit: a photo set in from the card's edge,
+  a couple of short tags, a title and a sentence. Side by side on computers;
+  on phones the cards swipe sideways or stack.
+{% endcomment %}
+
+{%- liquid
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign align = section.settings.head_align | default: 'left'
+  assign card_style = section.settings.card_style | default: 'framed'
+  assign tag_style = section.settings.tag_style | default: 'solid'
+  assign phone_layout = section.settings.phone_layout | default: 'swipe'
+  assign pad_inline = section.settings.pad_inline | default: 24
+
+  assign live = 0
+  for block in section.blocks
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sshop-wellness-gallery-1-ff1f073f2537.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sshop-wellness-gallery-2-42f5c27a58aa.jpg'
+endif
+when 2
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sshop-wellness-gallery-3-15b352694e3c.jpg'
+endif
+endcase
+endif
+    if block.settings.title != blank or block.settings.text != blank
+      assign live = live | plus: 1
+    endif
+  endfor
+
+  # Four cards across is too tight on a tablet; two is the most it takes.
+  assign cols = section.settings.columns | default: '3' | plus: 0
+  assign cols_mid = cols
+  if cols_mid > 2
+    assign cols_mid = 2
+  endif
+
+  # ─── Palette
+  assign surface = section.settings.canvas_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+
+  assign shell_max = '1200px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1440px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-bencards ss-bencards--' | append: align | append: ' ss-bencards--' | append: card_style | append: ' ss-bencards--tags-' | append: tag_style | append: ' ss-bencards--phone-' | append: phone_layout
+  if section.settings.photo_inset
+    assign root_class = root_class | append: ' ss-bencards--inset'
+  endif
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-bencards {
+    --ssbc-bg: {{ bg }};
+    --ssbc-ink: {{ section.settings.text_color | default: '#1C1B22' }};
+    --ssbc-muted: {{ section.settings.muted_color | default: '#6B6878' }};
+    --ssbc-accent: {{ section.settings.accent_color | default: '#AB2EFB' }};
+    --ssbc-card: {{ section.settings.card_color | default: '#FFFFFF' }};
+    --ssbc-line: {{ section.settings.line_color | default: '#ECE8F2' }};
+    --ssbc-tag: {{ section.settings.tag_fill | default: '#AB2EFB' }};
+    --ssbc-tag-ink: {{ section.settings.tag_ink | default: '#FFFFFF' }};
+
+    --ssbc-shell: {{ shell_max }};
+    --ssbc-cols: {{ cols }};
+    --ssbc-gap: {{ section.settings.gap | default: 28 }}px;
+    --ssbc-ratio: {{ section.settings.photo_ratio | default: '4 / 3' }};
+    --ssbc-radius: {{ section.settings.radius | default: 16 }}px;
+    --ssbc-photo-radius: {{ section.settings.photo_radius | default: 12 }}px;
+    --ssbc-head: {{ section.settings.head_size | default: 30 }}px;
+    --ssbc-weight: {{ section.settings.head_weight | default: '700' }};
+    --ssbc-title: {{ section.settings.title_size | default: 17 }}px;
+    --ssbc-text: {{ section.settings.text_size | default: 14 }}px;
+
+    background: var(--ssbc-bg);
+    color: var(--ssbc-ink);
+    padding-block: {{ section.settings.pad_top | default: 64 }}px {{ section.settings.pad_bottom | default: 64 }}px;
+  }
+  @media (min-width: 750px) and (max-width: 989px) {
+    #shopify-section-{{ section.id }} .ss-bencards { --ssbc-cols: {{ cols_mid }}; }
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-bencards { --ssbc-head: {{ section.settings.head_size_mobile | default: 24 }}px; }
+  }
+
+  #shopify-section-{{ section.id }} .ss-bencards__shell {
+    max-width: var(--ssbc-shell);
+    margin-inline: auto;
+    padding-inline: {{ pad_inline }}px;
+    box-sizing: border-box;
+  }
+
+  #shopify-section-{{ section.id }} .ss-bencards__head { max-width: 760px; margin: 0 0 40px; }
+  #shopify-section-{{ section.id }} .ss-bencards--center .ss-bencards__head { margin-inline: auto; text-align: center; }
+  #shopify-section-{{ section.id }} .ss-bencards__eyebrow {
+    margin: 0 0 10px; color: var(--ssbc-accent);
+    font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  }
+  #shopify-section-{{ section.id }} .ss-bencards__heading { margin: 0; color: inherit; font-size: var(--ssbc-head); font-weight: var(--ssbc-weight); line-height: 1.18; letter-spacing: normal; }
+  #shopify-section-{{ section.id }} .ss-bencards__heading em,
+  #shopify-section-{{ section.id }} .ss-bencards__heading strong { color: var(--ssbc-accent); font-weight: inherit; }
+  #shopify-section-{{ section.id }} .ss-bencards__sub { margin: 12px 0 0; color: var(--ssbc-muted); font-size: 16px; line-height: 1.55; }
+
+  #shopify-section-{{ section.id }} .ss-bencards__grid {
+    display: grid; grid-template-columns: repeat(var(--ssbc-cols), minmax(0, 1fr)); gap: var(--ssbc-gap);
+    margin: 0; padding: 0; list-style: none;
+  }
+  #shopify-section-{{ section.id }} .ss-bencards__card {
+    display: flex; flex-direction: column; min-width: 0;
+    margin: 0; padding: 0; list-style: none;
+    overflow: hidden; border-radius: var(--ssbc-radius);
+  }
+  #shopify-section-{{ section.id }} .ss-bencards--framed .ss-bencards__card { background: var(--ssbc-card); border: 1px solid var(--ssbc-line); }
+  #shopify-section-{{ section.id }} .ss-bencards--framed.ss-bencards--inset .ss-bencards__card { padding: 26px 26px 28px; }
+
+  #shopify-section-{{ section.id }} .ss-bencards__photo {
+    position: relative; overflow: hidden; aspect-ratio: var(--ssbc-ratio);
+    background: color-mix(in srgb, var(--ssbc-accent) 12%, var(--ssbc-card));
+  }
+  {%- comment -%}
+    Set in, or with no card around it, the photo has corners of its own. Run
+    to the card's edge, it borrows the card's.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-bencards--inset .ss-bencards__photo,
+  #shopify-section-{{ section.id }} .ss-bencards--plain .ss-bencards__photo { border-radius: var(--ssbc-photo-radius); }
+  #shopify-section-{{ section.id }} .ss-bencards__photo img,
+  #shopify-section-{{ section.id }} .ss-bencards__photo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+
+  #shopify-section-{{ section.id }} .ss-bencards__body { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 20px; }
+  #shopify-section-{{ section.id }} .ss-bencards--framed:not(.ss-bencards--inset) .ss-bencards__body { padding: 20px 24px 26px; }
+  #shopify-section-{{ section.id }} .ss-bencards__tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+  #shopify-section-{{ section.id }} .ss-bencards__tag {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 3px 12px; border-radius: 999px; box-sizing: border-box;
+    font-size: 11px; font-weight: 600; line-height: 1.3;
+  }
+  #shopify-section-{{ section.id }} .ss-bencards--tags-solid .ss-bencards__tag { background: var(--ssbc-tag); color: var(--ssbc-tag-ink); }
+  #shopify-section-{{ section.id }} .ss-bencards--tags-soft .ss-bencards__tag { background: color-mix(in srgb, var(--ssbc-tag) 14%, var(--ssbc-card)); color: var(--ssbc-tag); }
+  #shopify-section-{{ section.id }} .ss-bencards--tags-outline .ss-bencards__tag { box-shadow: inset 0 0 0 1px var(--ssbc-tag); color: var(--ssbc-tag); }
+  #shopify-section-{{ section.id }} .ss-bencards__title { margin: 0; color: inherit; font-size: var(--ssbc-title); font-weight: 700; line-height: 1.3; letter-spacing: normal; }
+  #shopify-section-{{ section.id }} .ss-bencards__text { margin: 0; color: var(--ssbc-muted); font-size: var(--ssbc-text); line-height: 1.6; }
+  #shopify-section-{{ section.id }} .ss-bencards__hint { margin: 0; color: var(--ssbc-muted); text-align: center; }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-bencards__head { margin-bottom: 28px; }
+    #shopify-section-{{ section.id }} .ss-bencards--framed.ss-bencards--inset .ss-bencards__card { padding: 18px 18px 22px; }
+    #shopify-section-{{ section.id }} .ss-bencards--phone-stack .ss-bencards__grid { grid-template-columns: minmax(0, 1fr); }
+    {%- comment -%}
+      Swiping, the next card shows its edge so the row reads as one that moves.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} .ss-bencards--phone-swipe .ss-bencards__grid {
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%;
+      overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+      margin-inline: calc({{ pad_inline }}px * -1);
+      padding-inline: {{ pad_inline }}px;
+      scroll-padding-inline: {{ pad_inline }}px;
+    }
+    #shopify-section-{{ section.id }} .ss-bencards--phone-swipe .ss-bencards__grid::-webkit-scrollbar { display: none; }
+    #shopify-section-{{ section.id }} .ss-bencards--phone-swipe .ss-bencards__card { scroll-snap-align: start; }
+  }
+{%- endstyle -%}
+
+<div class="{{ root_class }}">
+  <div class="ss-bencards__shell">
+    {%- if eyebrow != blank or heading != blank or subheading != blank -%}
+      <div class="ss-bencards__head">
+        {%- if eyebrow != blank -%}<p class="ss-bencards__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if heading != blank -%}<h2 class="ss-bencards__heading">{{ heading }}</h2>{%- endif -%}
+        {%- if subheading != blank -%}<p class="ss-bencards__sub">{{ subheading | escape }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if live > 0 -%}
+      <ul class="ss-bencards__grid" role="list">
+        {%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_image = block.settings.image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sshop-wellness-gallery-1-ff1f073f2537.jpg'
+endif
+when 1
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sshop-wellness-gallery-2-42f5c27a58aa.jpg'
+endif
+when 2
+assign sshop_block_image = block.settings.image
+if sshop_block_image == blank and section.settings.sshop_demo_images
+  assign sshop_block_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-sshop-wellness-gallery-3-15b352694e3c.jpg'
+endif
+endcase
+endif
+%}
+          {%- assign b = block.settings -%}
+          {%- if b.title != blank or b.text != blank -%}
+            <li class="ss-bencards__card" {{ block.shopify_attributes }}>
+              {%- if section.settings.show_photos -%}
+                <div class="ss-bencards__photo">
+                  {%- if sshop_block_image != blank -%}
+                    <img src="{% if sshop_block_image.width != blank %}{{ sshop_block_image | image_url: width: 900 }}{% else %}{{ sshop_block_image | escape }}{% endif %}"
+                      srcset="{% if sshop_block_image.width != blank %}{{ sshop_block_image | image_url: width: 450 }}{% else %}{{ sshop_block_image | escape }}{% endif %} 450w, {% if sshop_block_image.width != blank %}{{ sshop_block_image | image_url: width: 900 }}{% else %}{{ sshop_block_image | escape }}{% endif %} 900w"
+                      sizes="(max-width: 749px) 82vw, 30vw"
+                      alt="{{ sshop_block_image.alt | default: b.title | escape }}"
+                      width="{{ sshop_block_image.width }}" height="{{ sshop_block_image.height }}"
+                      loading="lazy" decoding="async">
+                  {%- else -%}
+                    {{ 'lifestyle-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+              <div class="ss-bencards__body">
+                {%- if b.tag_1 != blank or b.tag_2 != blank -%}
+                  <p class="ss-bencards__tags">
+                    {%- if b.tag_1 != blank -%}<span class="ss-bencards__tag">{{ b.tag_1 | escape }}</span>{%- endif -%}
+                    {%- if b.tag_2 != blank -%}<span class="ss-bencards__tag">{{ b.tag_2 | escape }}</span>{%- endif -%}
+                  </p>
+                {%- endif -%}
+                {%- if b.title != blank -%}<h3 class="ss-bencards__title">{{ b.title | escape }}</h3>{%- endif -%}
+                {%- if b.text != blank -%}<p class="ss-bencards__text">{{ b.text | escape | newline_to_br }}</p>{%- endif -%}
+              </div>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- elsif request.design_mode -%}
+      <p class="ss-bencards__hint">Add a Card block with a title to show the first card.</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Benefit Cards 1",
+  "tag": "section",
+  "class": "sshop-benefit-cards sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Made to fit into <em>every day</em>",
+      "info": "Italicise or bold a word to tint it with the accent colour."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "head_align",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centred"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "head_weight",
+      "label": "Heading weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Cards across on computers",
+      "default": "3",
+      "options": [
+        {
+          "value": "2",
+          "label": "Two"
+        },
+        {
+          "value": "3",
+          "label": "Three"
+        },
+        {
+          "value": "4",
+          "label": "Four"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "phone_layout",
+      "label": "Cards on phones",
+      "default": "swipe",
+      "options": [
+        {
+          "value": "swipe",
+          "label": "A row to swipe"
+        },
+        {
+          "value": "stack",
+          "label": "One under another"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "default": "framed",
+      "options": [
+        {
+          "value": "framed",
+          "label": "On a card with a border"
+        },
+        {
+          "value": "plain",
+          "label": "Photo and words, no card"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_photos",
+      "label": "Show the photos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "photo_inset",
+      "label": "Set the photo in from the card's edge",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "photo_ratio",
+      "label": "Photo shape",
+      "default": "4 / 3",
+      "options": [
+        {
+          "value": "4 / 3",
+          "label": "Landscape 4:3"
+        },
+        {
+          "value": "3 / 2",
+          "label": "Landscape 3:2"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "tag_style",
+      "label": "Tag style",
+      "default": "solid",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Filled"
+        },
+        {
+          "value": "soft",
+          "label": "Tinted"
+        },
+        {
+          "value": "outline",
+          "label": "Outlined"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "photo_radius",
+      "label": "Photo corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Space between cards",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Heading size (desktop)",
+      "min": 20,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 18,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Headings and titles",
+      "default": "#1C1B22"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Text",
+      "default": "#6B6878"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#AB2EFB",
+      "info": "Highlighted words in the heading, and the eyebrow."
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Card border",
+      "default": "#ECE8F2"
+    },
+    {
+      "type": "color",
+      "id": "tag_fill",
+      "label": "Tags",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "tag_ink",
+      "label": "Tag text",
+      "default": "#FFFFFF",
+      "info": "Used by filled tags only."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "tag_1",
+          "label": "First tag"
+        },
+        {
+          "type": "text",
+          "id": "tag_2",
+          "label": "Second tag"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "A benefit in a few words"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "One sentence on what it changes for the customer."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "SShop:Benefit Cards 1",
+      "settings": {
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "tag_1": "Easy to use",
+            "tag_2": "Daily",
+            "title": "Ready in seconds",
+            "text": "Nothing to measure or mix: open it and you are set for the day."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "tag_1": "Discreet",
+            "tag_2": "Comfortable",
+            "title": "Made to go unnoticed",
+            "text": "Thin and flexible, so it stays out of sight under everyday clothes."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "tag_1": "Small batches",
+            "tag_2": "Checked",
+            "title": "Crafted with care",
+            "text": "Made in small runs and checked by hand before it is packed."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

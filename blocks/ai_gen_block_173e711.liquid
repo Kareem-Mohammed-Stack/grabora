@@ -1,0 +1,141 @@
+{% doc %}
+  @prompt
+    Create an editable product comparison section matching this reference layout: very light gray background, two balanced desktop columns, left with a large bold black sans-serif heading and a small gray explanatory paragraph, right with a white comparison table with subtle light-gray grid lines. Vertically center left content against the table. Table has a wide feature column and two narrower comparison columns, bold centered column headings, five editable feature rows, olive-green checkmarks and thin black X icons with accessible text labels. Current product context is a silicone ice cube mold, not skincare: default heading 'Compare the Details', paragraph 'Find the ice cube mold that fits your routine. Compare the details that matter to you.', column headings 'This Product' and 'Alternative'. Default feature labels 'Material', 'Cube size', 'Tray capacity', 'Release method', 'Care instructions'. Do not invent specifications or competitor shortcomings: initial table cells must be empty, with per-cell editable text and selectable check, cross, or none states defaulting to none so merchant can enter verified comparisons. All copy, row count, cell values, icon states, column labels, colors, widths, spacing and typography must be customizable. No images needed. On mobile stack introductory text above table, keep feature labels and both comparison columns readable without page overflow. Do not include cookie notices, chat widgets, scroll-to-top buttons, skincare branding or any screenshot overlays. Add as a new section without changing existing sections. English initial copy.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-compare-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: {{ block.settings.background_color }};
+    padding: {{ block.settings.vertical_padding }}px {{ block.settings.horizontal_padding }}px;
+    color: {{ block.settings.heading_color }};
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .ai-compare-{{ ai_gen_id }} *, .ai-compare-{{ ai_gen_id }} *::before, .ai-compare-{{ ai_gen_id }} *::after { box-sizing: border-box; }
+  .ai-compare-{{ ai_gen_id }}__inner { width: 100%; max-width: {{ block.settings.content_max_width }}px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr); gap: {{ block.settings.column_gap }}px; align-items: center; }
+  .ai-compare-{{ ai_gen_id }}__intro { min-width: 0; }
+  .ai-compare-{{ ai_gen_id }}__title { margin: 0 0 16px; color: {{ block.settings.heading_color }}; font-size: {{ block.settings.heading_size }}px; line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
+  .ai-compare-{{ ai_gen_id }}__description { margin: 0; color: {{ block.settings.paragraph_color }}; font-size: {{ block.settings.paragraph_size }}px; line-height: 1.6; }
+  .ai-compare-{{ ai_gen_id }}__table-wrap { min-width: 0; overflow-x: auto; border-radius: {{ block.settings.corner_radius }}px; }
+  .ai-compare-{{ ai_gen_id }}__table { width: 100%; min-width: 390px; border-collapse: collapse; table-layout: fixed; background: {{ block.settings.table_color }}; border: 1px solid {{ block.settings.grid_color }}; }
+  .ai-compare-{{ ai_gen_id }}__table th, .ai-compare-{{ ai_gen_id }}__table td { padding: {{ block.settings.cell_padding }}px; border: 1px solid {{ block.settings.grid_color }}; vertical-align: middle; overflow-wrap: anywhere; }
+  .ai-compare-{{ ai_gen_id }}__table th { color: {{ block.settings.heading_color }}; font-size: {{ block.settings.table_heading_size }}px; font-weight: 700; text-align: center; }
+  .ai-compare-{{ ai_gen_id }}__table th:first-child { width: {{ block.settings.feature_column_width }}%; text-align: left; }
+  .ai-compare-{{ ai_gen_id }}__table th:nth-child(2), .ai-compare-{{ ai_gen_id }}__table th:nth-child(3) { width: {{ 100 | minus: block.settings.feature_column_width | divided_by: 2.0 }}%; }
+  .ai-compare-{{ ai_gen_id }}__table td { color: {{ block.settings.paragraph_color }}; font-size: {{ block.settings.cell_text_size }}px; }
+  .ai-compare-{{ ai_gen_id }}__table td:nth-child(n+2) { text-align: center; }
+  .ai-compare-{{ ai_gen_id }}__feature { font-weight: 600; }
+  .ai-compare-{{ ai_gen_id }}__value { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .ai-compare-{{ ai_gen_id }}__icon { display: inline-block; font-size: {{ block.settings.icon_size }}px; line-height: 1; font-weight: 700; }
+  .ai-compare-{{ ai_gen_id }}__icon--check { color: {{ block.settings.check_color }}; }
+  .ai-compare-{{ ai_gen_id }}__icon--cross { color: {{ block.settings.cross_color }}; font-weight: 400; }
+  .ai-compare-{{ ai_gen_id }}__empty { display: none; }
+  @media screen and (max-width: 749px) {
+    .ai-compare-{{ ai_gen_id }} { padding: {{ block.settings.mobile_vertical_padding }}px {{ block.settings.mobile_horizontal_padding }}px; }
+    .ai-compare-{{ ai_gen_id }}__inner { grid-template-columns: minmax(0, 1fr); gap: {{ block.settings.mobile_gap }}px; }
+    .ai-compare-{{ ai_gen_id }}__title { font-size: {{ block.settings.mobile_heading_size }}px; margin-bottom: 10px; }
+    .ai-compare-{{ ai_gen_id }}__table { min-width: 0; }
+    .ai-compare-{{ ai_gen_id }}__table th, .ai-compare-{{ ai_gen_id }}__table td { padding: {{ block.settings.mobile_cell_padding }}px; }
+    .ai-compare-{{ ai_gen_id }}__table th:first-child { width: {{ block.settings.mobile_feature_column_width }}%; }
+    .ai-compare-{{ ai_gen_id }}__table th:nth-child(2), .ai-compare-{{ ai_gen_id }}__table th:nth-child(3) { width: {{ 100 | minus: block.settings.mobile_feature_column_width | divided_by: 2.0 }}%; }
+    .ai-compare-{{ ai_gen_id }}__table th { font-size: {{ block.settings.mobile_table_heading_size }}px; }
+    .ai-compare-{{ ai_gen_id }}__table td { font-size: {{ block.settings.mobile_cell_text_size }}px; }
+    .ai-compare-{{ ai_gen_id }}__icon { font-size: {{ block.settings.mobile_icon_size }}px; }
+  }
+{% endstyle %}
+
+<div class="ai-compare-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-compare-{{ ai_gen_id }}__inner">
+    <div class="ai-compare-{{ ai_gen_id }}__intro">
+      {% if block.settings.heading != blank %}<h2 class="ai-compare-{{ ai_gen_id }}__title">{{ block.settings.heading | escape }}</h2>{% endif %}
+      {% if block.settings.description != blank %}<p class="ai-compare-{{ ai_gen_id }}__description">{{ block.settings.description | escape }}</p>{% endif %}
+    </div>
+    <div class="ai-compare-{{ ai_gen_id }}__table-wrap">
+      <table class="ai-compare-{{ ai_gen_id }}__table">
+        <thead><tr><th scope="col">{{ block.settings.feature_heading | escape }}</th><th scope="col">{{ block.settings.product_heading | escape }}</th><th scope="col">{{ block.settings.alternative_heading | escape }}</th></tr></thead>
+        <tbody>
+          {% for i in (1..5) %}
+            {% assign feature_key = 'feature_' | append: i %}
+            {% assign left_value_key = 'left_value_' | append: i %}
+            {% assign right_value_key = 'right_value_' | append: i %}
+            {% assign left_state_key = 'left_state_' | append: i %}
+            {% assign right_state_key = 'right_state_' | append: i %}
+            <tr>
+              <th scope="row" class="ai-compare-{{ ai_gen_id }}__feature">{{ block.settings[feature_key] | escape }}</th>
+              <td>{% render 'ai-compare-cell', block: block, value_key: left_value_key, state_key: left_state_key, ai_gen_id: ai_gen_id %}</td>
+              <td>{% render 'ai-compare-cell', block: block, value_key: right_value_key, state_key: right_state_key, ai_gen_id: ai_gen_id %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product comparison",
+  "settings": [
+    {"type":"header","content":"Content"},
+    {"type":"text","id":"heading","label":"Heading","default":"Compare the Details"},
+    {"type":"textarea","id":"description","label":"Description","default":"Find the ice cube mold that fits your routine. Compare the details that matter to you."},
+    {"type":"text","id":"feature_heading","label":"Feature column heading","default":"Feature"},
+    {"type":"text","id":"product_heading","label":"Product column heading","default":"This Product"},
+    {"type":"text","id":"alternative_heading","label":"Alternative column heading","default":"Alternative"},
+    {"type":"header","content":"Comparison rows"},
+    {"type":"text","id":"feature_1","label":"Row 1 feature","default":"Material"},
+    {"type":"text","id":"left_value_1","label":"Row 1 product text"},{"type":"select","id":"left_state_1","label":"Row 1 product icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"right_value_1","label":"Row 1 alternative text"},{"type":"select","id":"right_state_1","label":"Row 1 alternative icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"feature_2","label":"Row 2 feature","default":"Cube size"},
+    {"type":"text","id":"left_value_2","label":"Row 2 product text"},{"type":"select","id":"left_state_2","label":"Row 2 product icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"right_value_2","label":"Row 2 alternative text"},{"type":"select","id":"right_state_2","label":"Row 2 alternative icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"feature_3","label":"Row 3 feature","default":"Tray capacity"},
+    {"type":"text","id":"left_value_3","label":"Row 3 product text"},{"type":"select","id":"left_state_3","label":"Row 3 product icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"right_value_3","label":"Row 3 alternative text"},{"type":"select","id":"right_state_3","label":"Row 3 alternative icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"feature_4","label":"Row 4 feature","default":"Release method"},
+    {"type":"text","id":"left_value_4","label":"Row 4 product text"},{"type":"select","id":"left_state_4","label":"Row 4 product icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"right_value_4","label":"Row 4 alternative text"},{"type":"select","id":"right_state_4","label":"Row 4 alternative icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"feature_5","label":"Row 5 feature","default":"Care instructions"},
+    {"type":"text","id":"left_value_5","label":"Row 5 product text"},{"type":"select","id":"left_state_5","label":"Row 5 product icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"text","id":"right_value_5","label":"Row 5 alternative text"},{"type":"select","id":"right_state_5","label":"Row 5 alternative icon","options":[{"value":"none","label":"None"},{"value":"check","label":"Check"},{"value":"cross","label":"Cross"}],"default":"none"},
+    {"type":"header","content":"Colors"},
+    {"type":"color","id":"background_color","label":"Background","default":"#F5F5F3"},
+    {"type":"color","id":"table_color","label":"Table background","default":"#FFFFFF"},
+    {"type":"color","id":"grid_color","label":"Grid lines","default":"#E5E5E2"},
+    {"type":"color","id":"heading_color","label":"Heading and table text","default":"#111111"},
+    {"type":"color","id":"paragraph_color","label":"Paragraph and cell text","default":"#626262"},
+    {"type":"color","id":"check_color","label":"Checkmark","default":"#586B2E"},
+    {"type":"color","id":"cross_color","label":"Cross icon","default":"#111111"},
+    {"type":"header","content":"Layout and typography"},
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"range","id":"content_max_width","label":"Content max width","min":600,"max":1400,"step":100,"unit":"px","default":1200},
+    {"type":"range","id":"column_gap","label":"Column spacing","min":20,"max":100,"step":10,"unit":"px","default":60},
+    {"type":"range","id":"feature_column_width","label":"Feature column width","min":40,"max":70,"step":5,"unit":"%","default":50},
+    {"type":"range","id":"heading_size","label":"Heading size","min":28,"max":64,"step":2,"unit":"px","default":44},
+    {"type":"range","id":"paragraph_size","label":"Paragraph size","min":12,"max":20,"step":1,"unit":"px","default":15},
+    {"type":"range","id":"table_heading_size","label":"Table heading size","min":12,"max":20,"step":1,"unit":"px","default":15},
+    {"type":"range","id":"cell_text_size","label":"Cell text size","min":12,"max":18,"step":1,"unit":"px","default":14},
+    {"type":"range","id":"icon_size","label":"Icon size","min":14,"max":28,"step":2,"unit":"px","default":20},
+    {"type":"range","id":"corner_radius","label":"Table corner radius","min":0,"max":20,"step":2,"unit":"px","default":6},
+    {"type":"range","id":"cell_padding","label":"Cell padding","min":8,"max":24,"step":2,"unit":"px","default":14},
+    {"type":"range","id":"vertical_padding","label":"Desktop vertical spacing","min":20,"max":100,"step":10,"unit":"px","default":60},
+    {"type":"range","id":"horizontal_padding","label":"Desktop side spacing","min":10,"max":60,"step":5,"unit":"px","default":30},
+    {"type":"range","id":"mobile_vertical_padding","label":"Mobile vertical spacing","min":12,"max":60,"step":4,"unit":"px","default":28},
+    {"type":"range","id":"mobile_horizontal_padding","label":"Mobile side spacing","min":8,"max":24,"step":2,"unit":"px","default":12},
+    {"type":"range","id":"mobile_gap","label":"Mobile content spacing","min":12,"max":40,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"mobile_heading_size","label":"Mobile heading size","min":22,"max":40,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"mobile_feature_column_width","label":"Mobile feature column width","min":40,"max":60,"step":5,"unit":"%","default":50},
+    {"type":"range","id":"mobile_table_heading_size","label":"Mobile table heading size","min":10,"max":16,"step":1,"unit":"px","default":12},
+    {"type":"range","id":"mobile_cell_text_size","label":"Mobile cell text size","min":10,"max":16,"step":1,"unit":"px","default":12},
+    {"type":"range","id":"mobile_icon_size","label":"Mobile icon size","min":12,"max":22,"step":2,"unit":"px","default":16},
+    {"type":"range","id":"mobile_cell_padding","label":"Mobile cell padding","min":4,"max":12,"step":2,"unit":"px","default":6}
+  ],
+  "presets": [{"name":"Product comparison"}],
+  "tag": null,
+  "class": "product-comparison-block"
+}
+{% endschema %}

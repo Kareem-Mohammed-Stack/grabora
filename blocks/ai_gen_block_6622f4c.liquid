@@ -1,0 +1,247 @@
+{% doc %}
+  @prompt
+    Design a standalone, responsive image-and-text section for a scalp shampoo brush. Show the same section in two previews: a 1440px desktop frame and a 390px mobile frame. Keep the component independent so it can be moved anywhere on the page. Show only the section itself.
+    
+    Use the two supplied photographs exactly as provided. The first shows fingertips bending the coral bristles. The second shows the brush massaging shampoo into wet hair. Preserve their original orientation and 4:5 proportions. Write all visible copy in English.
+    
+    **Desktop layout**
+    
+    Center the headline “A softer touch at the roots.” above two equal-width photographs. Place the bristle close-up on the left and the in-use photo on the right so the brush tips point toward each other. Align the top and bottom edges of the photos and leave a narrow 24px gap between them. Put each caption directly beneath its own image, aligned to its left edge.
+    
+    **Mobile layout**
+    
+    Use a single column with 20px side margins. Keep both photos large enough to see the brush clearly. Show the headline, then the first photo and its caption, followed by the second photo and its caption. Leave 12px between a photo and its caption, and 32px before the next photo. Let the headline wrap naturally.
+    
+    **Exact captions**
+    
+    Under the first photo:
+    
+    Feel the flex  
+    The soft tips bend under your fingertips.
+    
+    Under the second photo:
+    
+    Work in the lather  
+    Hold the brush in your palm and massage your shampoo into the roots in small circles.
+    
+    **Visual direction**
+    
+    Aim for a quiet beauty-editorial spread. Use a warm ivory background, deep espresso text, and square-edged photography. Set the main headline in an elegant serif, around 54px on desktop and 34px on mobile. Give the caption titles a smaller serif style and use a clean, readable sans serif for the descriptions. Keep all text editable and outside the photos.
+    
+    No CTA, buttons, badges, decorative icons, text overlays, navigation, or surrounding page sections.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-editorial-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    padding: 32px 5.5%;
+  }
+
+  .ai-editorial-{{ ai_gen_id }} *,
+  .ai-editorial-{{ ai_gen_id }} *::before,
+  .ai-editorial-{{ ai_gen_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__inner {
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__heading {
+    margin: 0 0 20px;
+    color: {{ block.settings.text_color }};
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-align: center;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__grid {
+    display: grid;
+    width: min(760px, 70%);
+    max-width: 760px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__item {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__placeholder {
+    position: relative;
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #e8e0d5;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__placeholder svg {
+    width: 100%;
+    height: 100%;
+    color: #6b594d;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__empty {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    margin: 0;
+    color: #49392f;
+    font: 14px/1.4 Arial, sans-serif;
+    text-align: center;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__caption {
+    padding-top: 14px;
+    text-align: center;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__title {
+    margin: 0 0 5px;
+    color: {{ block.settings.text_color }};
+    font: 400 24px/1.2 Georgia, 'Times New Roman', serif;
+  }
+
+  .ai-editorial-{{ ai_gen_id }}__description {
+    margin: 0;
+    color: {{ block.settings.text_color }};
+    font: 400 16px/1.55 Arial, Helvetica, sans-serif;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-editorial-{{ ai_gen_id }} {
+      padding: 36px 20px;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__inner {
+      width: 100%;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__heading {
+      margin-bottom: 24px;
+      font-size: 34px;
+      line-height: 1.12;
+      text-align: left;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__grid {
+      width: 100%;
+      max-width: 100%;
+      margin-left: 0;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__item {
+      width: 100%;
+      padding: 0;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__image {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__caption {
+      padding-top: 12px;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__title {
+      font-size: 22px;
+    }
+
+    .ai-editorial-{{ ai_gen_id }}__description {
+      font-size: 15px;
+    }
+  }
+{% endstyle %}
+
+<section class="ai-editorial-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-editorial-{{ ai_gen_id }}__inner">
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-editorial-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape }}</h2>
+    {% endif %}
+    <div class="ai-editorial-{{ ai_gen_id }}__grid">
+      <div class="ai-editorial-{{ ai_gen_id }}__item">
+        {% if block.settings.image_one %}
+          <img class="ai-editorial-{{ ai_gen_id }}__image" src="{{ block.settings.image_one | image_url: width: 1400 }}" alt="{{ block.settings.image_one.alt | escape }}" loading="lazy" width="{{ block.settings.image_one.width }}" height="{{ block.settings.image_one.height }}">
+        {% else %}
+          <div class="ai-editorial-{{ ai_gen_id }}__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+            <p class="ai-editorial-{{ ai_gen_id }}__empty">Add the close-up photograph of the flexible brush bristles.</p>
+          </div>
+        {% endif %}
+        <div class="ai-editorial-{{ ai_gen_id }}__caption">
+          <h3 class="ai-editorial-{{ ai_gen_id }}__title">{{ block.settings.title_one | escape }}</h3>
+          <p class="ai-editorial-{{ ai_gen_id }}__description">{{ block.settings.description_one | escape }}</p>
+        </div>
+      </div>
+      <div class="ai-editorial-{{ ai_gen_id }}__item">
+        {% if block.settings.image_two %}
+          <img class="ai-editorial-{{ ai_gen_id }}__image" src="{{ block.settings.image_two | image_url: width: 1400 }}" alt="{{ block.settings.image_two.alt | escape }}" loading="lazy" width="{{ block.settings.image_two.width }}" height="{{ block.settings.image_two.height }}">
+        {% else %}
+          <div class="ai-editorial-{{ ai_gen_id }}__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+            <p class="ai-editorial-{{ ai_gen_id }}__empty">Add the photograph showing the brush in use on wet hair.</p>
+          </div>
+        {% endif %}
+        <div class="ai-editorial-{{ ai_gen_id }}__caption">
+          <h3 class="ai-editorial-{{ ai_gen_id }}__title">{{ block.settings.title_two | escape }}</h3>
+          <p class="ai-editorial-{{ ai_gen_id }}__description">{{ block.settings.description_two | escape }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Brush editorial spread",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Headline", "default": "A softer touch at the roots." },
+    { "type": "image_picker", "id": "image_one", "label": "Bristle close-up photo" },
+    { "type": "text", "id": "title_one", "label": "First caption title", "default": "Feel the flex" },
+    { "type": "textarea", "id": "description_one", "label": "First caption description", "default": "The soft tips bend under your fingertips." },
+    { "type": "image_picker", "id": "image_two", "label": "Brush in-use photo" },
+    { "type": "text", "id": "title_two", "label": "Second caption title", "default": "Work in the lather" },
+    { "type": "textarea", "id": "description_two", "label": "Second caption description", "default": "Hold the brush in your palm and massage your shampoo into the roots in small circles." },
+    { "type": "header", "content": "Style" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#F6F0E6" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#352820" }
+  ],
+  "presets": [
+    { "name": "Brush editorial spread" }
+  ],
+  "tag": null,
+  "class": "brush-editorial-spread"
+}
+{% endschema %}

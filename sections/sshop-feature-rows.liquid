@@ -1,0 +1,1037 @@
+{% comment %}
+  Feature Rows
+  A stack of alternating image-and-text rows under one header. Distinct from the
+  other image-and-text sections, which carry a single picture — this one tells a
+  sequence, and each row can link its own image.
+  Self-contained: styles and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  # ─── Header
+  assign show_head = section.settings.show_head
+  assign eyebrow = section.settings.eyebrow
+  assign headline = section.settings.headline
+  assign subhead = section.settings.subhead
+
+  # Liquid's and/or bind right to left with no precedence, so this is resolved
+  # one condition at a time rather than in a single expression.
+  assign has_copy = false
+  if eyebrow != blank
+    assign has_copy = true
+  endif
+  if headline != blank
+    assign has_copy = true
+  endif
+  if subhead != blank
+    assign has_copy = true
+  endif
+  assign render_head = false
+  if show_head and has_copy
+    assign render_head = true
+  endif
+
+  # ─── Rows
+  assign start_side = section.settings.start_side | default: 'text'
+  assign media_side_sm = section.settings.media_side_mobile | default: 'above'
+
+  assign live_rows = 0
+  for block in section.blocks
+    if block.settings.show_row
+      assign live_rows = live_rows | plus: 1
+    endif
+  endfor
+
+  # ─── Palette
+  # bg is painted and nothing else: with the transparent switch it becomes the
+  # literal keyword, and a var() fallback does not fire for a valid property.
+  assign surface = section.settings.canvas_color | default: '#F6F4EF'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+
+  # Probed before color_modify reads it: an unset picker returns nil, which
+  # would leave the alpha filter with nothing and drop the background entirely.
+  assign chip_bg = section.settings.chip_bg | default: '#FFFFFF'
+  # The filter has to run in its own assign: Liquid parses a condition as an
+  # expression and stops at the pipe. Brightness 0 is truthy, so pure black
+  # still survives the probe.
+  assign chip_probe = chip_bg | color_brightness
+  unless chip_probe
+    assign chip_bg = '#FFFFFF'
+  endunless
+  assign chip_alpha = section.settings.chip_opacity | default: 90 | divided_by: 100.0
+  assign chip_fill = chip_bg | color_modify: 'alpha', chip_alpha
+
+  assign shell_max = '1200px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1440px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-rows ss-rows--start-' | append: start_side | append: ' ss-rows--sm-' | append: media_side_sm
+  assign root_class = root_class | append: ' ss-rows--head-' | append: section.settings.head_align
+  if section.settings.show_index
+    assign root_class = root_class | append: ' ss-rows--indexed'
+  endif
+-%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-rows {
+    --ssfr-bg: {{ bg }};
+    --ssfr-surface: {{ surface }};
+    --ssfr-ink: {{ section.settings.text_color | default: '#1F1D1A' }};
+    --ssfr-muted: {{ section.settings.muted_color | default: '#6B655C' }};
+    --ssfr-accent: {{ section.settings.accent_color | default: '#3F6B5A' }};
+
+    --ssfr-shell: {{ shell_max }};
+    --ssfr-gap: {{ section.settings.column_gap | default: 64 }}px;
+    --ssfr-row-gap: {{ section.settings.row_gap | default: 88 }}px;
+    --ssfr-ratio: {{ section.settings.media_ratio | default: '4 / 3' }};
+    --ssfr-radius: {{ section.settings.media_radius | default: 18 }}px;
+    --ssfr-media: {{ section.settings.media_width | default: 50 }}%;
+
+    --ssfr-head-size: {{ section.settings.head_size | default: 40 }}px;
+    --ssfr-row-head-size: {{ section.settings.row_head_size | default: 32 }}px;
+    --ssfr-body-size: {{ section.settings.body_size | default: 17 }}px;
+    --ssfr-chip-bg: {{ chip_fill }};
+    --ssfr-chip-ink: {{ section.settings.chip_ink | default: '#1F1D1A' }};
+
+    background: var(--ssfr-bg);
+    color: var(--ssfr-ink);
+    padding-block: {{ section.settings.pad_top | default: 96 }}px {{ section.settings.pad_bottom | default: 96 }}px;
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-rows {
+      --ssfr-head-size: {{ section.settings.head_size_mobile | default: 28 }}px;
+      --ssfr-row-head-size: {{ section.settings.row_head_size_mobile | default: 24 }}px;
+      --ssfr-row-gap: 52px;
+      --ssfr-gap: 28px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .ss-rows__shell {
+    max-width: var(--ssfr-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.pad_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+
+  #shopify-section-{{ section.id }} .ss-rows__head {
+    max-width: 640px;
+    margin-bottom: 56px;
+  }
+  #shopify-section-{{ section.id }} .ss-rows--head-center .ss-rows__head { margin-inline: auto; text-align: center; }
+  #shopify-section-{{ section.id }} .ss-rows__head-eyebrow {
+    margin: 0 0 10px;
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ssfr-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-rows__head-title {
+    margin: 0;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 700 }};
+    font-size: var(--ssfr-head-size);
+    line-height: 1.12;
+  }
+  #shopify-section-{{ section.id }} .ss-rows__head-title strong { color: var(--ssfr-accent); font-weight: inherit; }
+  #shopify-section-{{ section.id }} .ss-rows__head-sub {
+    margin: 12px 0 0; font-size: var(--ssfr-body-size); line-height: 1.55; color: var(--ssfr-muted);
+  }
+
+  #shopify-section-{{ section.id }} .ss-rows__list { display: flex; flex-direction: column; gap: var(--ssfr-row-gap); }
+  #shopify-section-{{ section.id }} .ss-rows__row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--ssfr-gap);
+  }
+  #shopify-section-{{ section.id }} .ss-rows__copy { flex: 1 1 300px; min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-rows__media {
+    flex: 0 0 calc(var(--ssfr-media) - var(--ssfr-gap) / 2);
+    min-width: 260px;
+  }
+
+  {%- comment -%}
+    Rows alternate on desktop. Which side row one starts on is the merchant's
+    choice, and every following row flips — so the setting reads as "first row"
+    rather than as a rule that has to be repeated per block.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-rows--start-text .ss-rows__row:nth-child(even) .ss-rows__media { order: -1; }
+  #shopify-section-{{ section.id }} .ss-rows--start-image .ss-rows__row:nth-child(odd) .ss-rows__media { order: -1; }
+
+  {%- comment -%}
+    A row that pins its side wins over the alternation: both selectors carry an
+    extra class, so this is more specific than the nth-child rules above
+    whatever order they end up in.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-rows__row.ss-rows__row--left .ss-rows__media { order: -1; }
+  #shopify-section-{{ section.id }} .ss-rows__row.ss-rows__row--right .ss-rows__media { order: 1; }
+
+  #shopify-section-{{ section.id }} .ss-rows__index {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px; font-weight: 700; letter-spacing: .12em;
+    color: var(--ssfr-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-rows__eyebrow {
+    margin: 0 0 8px;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ssfr-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-rows__title {
+    margin: 0 0 12px;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 700 }};
+    font-size: var(--ssfr-row-head-size);
+    line-height: 1.18;
+  }
+  #shopify-section-{{ section.id }} .ss-rows__title strong { color: var(--ssfr-accent); font-weight: inherit; }
+  #shopify-section-{{ section.id }} .ss-rows__body {
+    font-size: var(--ssfr-body-size); line-height: 1.6; color: var(--ssfr-muted);
+  }
+  #shopify-section-{{ section.id }} .ss-rows__body p { margin: 0 0 10px; }
+  #shopify-section-{{ section.id }} .ss-rows__body p:last-child { margin-bottom: 0; }
+  #shopify-section-{{ section.id }} .ss-rows__cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 16px;
+    font-weight: 600; text-decoration: none;
+    color: var(--ssfr-accent);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+  #shopify-section-{{ section.id }} .ss-rows__cta svg { width: 15px; height: 15px; }
+
+  #shopify-section-{{ section.id }} .ss-rows__frame {
+    display: block; position: relative;
+    width: 100%;
+    /* A row can set its own shape; without one it falls back to the section's. */
+    aspect-ratio: var(--ssfr-row-ratio, var(--ssfr-ratio));
+    overflow: hidden; border-radius: var(--ssfr-radius);
+    background: {{ surface | color_modify: 'alpha', 0.5 }};
+  }
+  #shopify-section-{{ section.id }} .ss-rows__frame img,
+  #shopify-section-{{ section.id }} .ss-rows__frame svg {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  {%- comment -%}
+    Original keeps the picture's own proportions: there is no ratio to fill, so
+    the height follows the width and nothing is cropped. object-fit has nothing
+    left to do once the box matches the image, and rows end up different heights
+    — which is the point of choosing it.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-rows__frame--natural { aspect-ratio: auto; }
+  #shopify-section-{{ section.id }} .ss-rows__frame--natural img,
+  #shopify-section-{{ section.id }} .ss-rows__frame--natural svg { height: auto; object-fit: initial; }
+  #shopify-section-{{ section.id }} a.ss-rows__frame { transition: opacity .2s ease; }
+  #shopify-section-{{ section.id }} a.ss-rows__frame:hover { opacity: .93; }
+  #shopify-section-{{ section.id }} .ss-rows__chip {
+    position: absolute; left: 12px; bottom: 12px; z-index: 2;
+    padding: 6px 11px; border-radius: {{ section.settings.chip_radius | default: 999 }}px;
+    background: var(--ssfr-chip-bg); color: var(--ssfr-chip-ink);
+    font-size: {{ section.settings.chip_size | default: 12 }}px; font-weight: 600;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  }
+
+  @media (max-width: 899px) {
+    #shopify-section-{{ section.id }} .ss-rows__copy,
+    #shopify-section-{{ section.id }} .ss-rows__media { flex: 1 1 100%; }
+    /* Stacked, alternation is meaningless — every row takes the same order,
+       chosen once, so the page does not zigzag in a single column. */
+    #shopify-section-{{ section.id }} .ss-rows--sm-above .ss-rows__row .ss-rows__media { order: -1; }
+    #shopify-section-{{ section.id }} .ss-rows--sm-below .ss-rows__row .ss-rows__media { order: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} a.ss-rows__frame { transition: none; }
+  }
+{%- endstyle -%}
+
+<div class="{{ root_class }}">
+  <div class="ss-rows__shell">
+
+    {%- if render_head -%}
+      <header class="ss-rows__head">
+        {%- if eyebrow != blank -%}<p class="ss-rows__head-eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if headline != blank -%}<h2 class="ss-rows__head-title">{{ headline }}</h2>{%- endif -%}
+        {%- if subhead != blank -%}<p class="ss-rows__head-sub">{{ subhead | escape }}</p>{%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- if live_rows > 0 -%}
+      <div class="ss-rows__list">
+        {%- assign shown = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.show_row -%}
+            {%- liquid
+              assign b = block.settings
+              assign shown = shown | plus: 1
+              assign alt_text = b.image.alt
+              if alt_text == blank
+                assign alt_text = b.title | strip_html
+              endif
+
+              # ─── Shape. A row may override the section, and either level may
+              # ask for the image's own proportions.
+              assign row_ratio = b.media_ratio | default: 'inherit'
+              assign effective_ratio = row_ratio
+              if row_ratio == 'inherit'
+                assign effective_ratio = section.settings.media_ratio | default: '4 / 3'
+              endif
+              assign natural = false
+              if effective_ratio == 'original'
+                assign natural = true
+              endif
+
+              # ─── Side. Left on Alternate the row keeps its turn in the zigzag.
+              assign row_side = b.media_side | default: 'auto'
+              assign row_class = 'ss-rows__row'
+              unless row_side == 'auto'
+                assign row_class = row_class | append: ' ss-rows__row--' | append: row_side
+              endunless
+
+              # ─── Number. Blank means the automatic count, which follows the
+              # row's position whatever the others do: a row showing a word
+              # instead, or nothing at all, does not renumber the rest.
+              assign row_number = b.index_label
+              if row_number == blank
+                assign row_number = shown | prepend: '0' | slice: -2, 2
+              endif
+              assign show_number = false
+              if section.settings.show_index and b.show_index
+                assign show_number = true
+              endif
+
+              assign frame_class = 'ss-rows__frame'
+              assign frame_style = ''
+              if natural
+                assign frame_class = frame_class | append: ' ss-rows__frame--natural'
+              elsif row_ratio != 'inherit'
+                assign frame_style = ' style="--ssfr-row-ratio: ' | append: effective_ratio | append: ';"'
+              endif
+            -%}
+            <article class="{{ row_class }}" {{ block.shopify_attributes }}>
+              <div class="ss-rows__copy">
+                {%- if show_number -%}
+                  <span class="ss-rows__index" aria-hidden="true">{{ row_number | escape }}</span>
+                {%- endif -%}
+                {%- if b.eyebrow != blank -%}<p class="ss-rows__eyebrow">{{ b.eyebrow | escape }}</p>{%- endif -%}
+                {%- if b.title != blank -%}<h3 class="ss-rows__title">{{ b.title }}</h3>{%- endif -%}
+                {%- if b.body != blank -%}<div class="ss-rows__body">{{ b.body }}</div>{%- endif -%}
+                {%- if b.cta_label != blank -%}
+                  <a class="ss-rows__cta" href="{{ b.cta_link | default: '#' }}"{% if b.cta_new_tab %} target="_blank" rel="noopener"{% endif %}>
+                    {{ b.cta_label | escape }}
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </a>
+                {%- endif -%}
+              </div>
+
+              <div class="ss-rows__media">
+                {%- capture row_media -%}
+                  {%- if b.image != blank -%}
+                    <img src="{{ b.image | image_url: width: 1200 }}"
+                      srcset="{{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 1200 }} 1200w"
+                      sizes="(max-width: 899px) 92vw, 50vw"
+                      alt="{{ alt_text | escape }}"
+                      width="{{ b.image.width }}" height="{{ b.image.height }}"
+                      loading="lazy" decoding="async">
+                  {%- else -%}
+                    {%- comment -%}
+                      Alternating placeholders, so an unfilled preset does not
+                      look like the same picture repeated down the page.
+                    {%- endcomment -%}
+                    {%- assign parity = shown | modulo: 2 -%}
+                    {%- if parity == 0 -%}
+                      {{ 'lifestyle-2' | placeholder_svg_tag }}
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  {%- endif -%}
+                  {%- if b.chip != blank -%}<span class="ss-rows__chip">{{ b.chip | escape }}</span>{%- endif -%}
+                {%- endcapture -%}
+                {%- if b.image_link != blank -%}
+                  <a class="{{ frame_class }}"{{ frame_style }} href="{{ b.image_link }}"{% if b.image_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ row_media }}</a>
+                {%- else -%}
+                  <div class="{{ frame_class }}"{{ frame_style }}>{{ row_media }}</div>
+                {%- endif -%}
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Feature Rows",
+  "tag": "section",
+  "class": "ss-rows-section sshop-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_head",
+      "label": "Show the header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "How it holds up"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "headline",
+      "label": "Heading",
+      "default": "Three things we <strong>did not cut</strong>",
+      "info": "Bold any words to tint them with the accent colour."
+    },
+    {
+      "type": "textarea",
+      "id": "subhead",
+      "label": "Subheading",
+      "default": "The parts nobody photographs are the parts that decide whether you keep it."
+    },
+    {
+      "type": "select",
+      "id": "head_align",
+      "label": "Header alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Rows"
+    },
+    {
+      "type": "select",
+      "id": "start_side",
+      "label": "First row layout",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text left, image right"
+        },
+        {
+          "value": "image",
+          "label": "Image left, text right"
+        }
+      ],
+      "default": "text",
+      "info": "Every following row flips, so the page alternates on its own."
+    },
+    {
+      "type": "select",
+      "id": "media_side_mobile",
+      "label": "Image position (mobile)",
+      "options": [
+        {
+          "value": "above",
+          "label": "Above the text"
+        },
+        {
+          "value": "below",
+          "label": "Below the text"
+        }
+      ],
+      "default": "above",
+      "info": "Stacked, alternating would just zigzag — every row takes the position you choose here."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_index",
+      "label": "Number the rows (01, 02…)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Image shape",
+      "options": [
+        {
+          "value": "original",
+          "label": "Original (the image's own)"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Portrait 3:4"
+        },
+        {
+          "value": "2 / 3",
+          "label": "Portrait 2:3"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape 4:3"
+        },
+        {
+          "value": "3 / 2",
+          "label": "Landscape 3:2"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Widescreen 16:9"
+        },
+        {
+          "value": "21 / 9",
+          "label": "Panoramic 21:9"
+        }
+      ],
+      "default": "4 / 3",
+      "info": "Each row can override this."
+    },
+    {
+      "type": "range",
+      "id": "media_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "media_width",
+      "label": "Image column width",
+      "min": 34,
+      "max": 62,
+      "step": 2,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Gap inside a row",
+      "min": 16,
+      "max": 128,
+      "step": 4,
+      "default": 64,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "Gap between rows",
+      "min": 24,
+      "max": 160,
+      "step": 4,
+      "default": 88,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Image label"
+    },
+    {
+      "type": "range",
+      "id": "chip_size",
+      "label": "Label text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "chip_bg",
+      "label": "Label background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "chip_ink",
+      "label": "Label text",
+      "default": "#1F1D1A"
+    },
+    {
+      "type": "range",
+      "id": "chip_opacity",
+      "label": "Label opacity",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "default": 90,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "chip_radius",
+      "label": "Label corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_head",
+      "label": "Heading font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Section heading (desktop)",
+      "min": 22,
+      "max": 64,
+      "step": 2,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Section heading (mobile)",
+      "min": 18,
+      "max": 44,
+      "step": 2,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "row_head_size",
+      "label": "Row heading (desktop)",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "row_head_size_mobile",
+      "label": "Row heading (mobile)",
+      "min": 16,
+      "max": 36,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body size",
+      "min": 14,
+      "max": 22,
+      "step": 1,
+      "default": 17,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#F6F4EF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Headings",
+      "default": "#1F1D1A"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Body text",
+      "default": "#6B655C"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#3F6B5A",
+      "info": "Eyebrow, row number, heading highlight and link."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 96,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 96,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Feature row",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_row",
+          "label": "Show this row",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_index",
+          "label": "Show this row's number",
+          "default": true,
+          "info": "Turn it off for a row that should carry no number at all."
+        },
+        {
+          "type": "text",
+          "id": "index_label",
+          "label": "Number or label",
+          "info": "Leave blank for the automatic count (01, 02…). Type anything to replace it — a step name, a letter, a year."
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Heading",
+          "info": "Bold a word to tint it with the accent colour."
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Body"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Link label",
+          "info": "A quiet text link with an arrow. Leave blank to hide."
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "cta_new_tab",
+          "label": "Open the link in a new tab",
+          "default": false
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "image_link",
+          "label": "Image link",
+          "info": "Optional. The whole image becomes clickable."
+        },
+        {
+          "type": "checkbox",
+          "id": "image_new_tab",
+          "label": "Open the image link in a new tab",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "media_side",
+          "label": "Image side",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Alternate (follow the section)"
+            },
+            {
+              "value": "left",
+              "label": "Left of the text"
+            },
+            {
+              "value": "right",
+              "label": "Right of the text"
+            }
+          ],
+          "default": "auto",
+          "info": "Pin a row to one side; the others keep alternating around it."
+        },
+        {
+          "type": "select",
+          "id": "media_ratio",
+          "label": "Image shape",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Same as the section"
+            },
+            {
+              "value": "original",
+              "label": "Original (the image's own)"
+            },
+            {
+              "value": "1 / 1",
+              "label": "Square"
+            },
+            {
+              "value": "4 / 5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3 / 4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "2 / 3",
+              "label": "Portrait 2:3"
+            },
+            {
+              "value": "4 / 3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "3 / 2",
+              "label": "Landscape 3:2"
+            },
+            {
+              "value": "16 / 9",
+              "label": "Widescreen 16:9"
+            },
+            {
+              "value": "21 / 9",
+              "label": "Panoramic 21:9"
+            }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "text",
+          "id": "chip",
+          "label": "Image label",
+          "info": "A small pill on the image. Leave blank to hide."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "SShop:Feature Rows",
+      "blocks": [
+        {
+          "type": "row",
+          "settings": {
+            "eyebrow": "The seam",
+            "title": "Stitched twice, <strong>not once</strong>",
+            "body": "<p>Every load-bearing seam is doubled back on itself. It costs us an extra minute per piece and it is the reason returns for splitting sit near zero.</p>",
+            "cta_label": "How it is made",
+            "chip": "Detail"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "eyebrow": "The cloth",
+            "title": "One mill, <strong>one lot</strong>",
+            "body": "<p>We buy a full lot rather than topping up between runs, so the colour you see is the colour you get — no drift between the photo and the parcel.</p>",
+            "cta_label": "About the mill",
+            "chip": "Sourcing"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "eyebrow": "The end",
+            "title": "Repaired before <strong>replaced</strong>",
+            "body": "<p>Send it back at any point in the first two years and we will mend it. Only when a repair will not hold do we send a new one.</p>",
+            "cta_label": "Our guarantee",
+            "chip": "Two years"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,220 @@
+{% doc %}
+  @prompt
+    Create an elegant, gift-inspired section for a starry sky projection night light product page. All customer-facing copy must be in English. Use a premium midnight-blue and warm ivory palette with subtle champagne accents, generous spacing, refined typography, softly rounded corners, and a tasteful gift ribbon detail. Headline: 'Give a Little Wonder'. Supporting copy: 'Turn an everyday evening into a moment worth sharing. A thoughtful surprise for someone special, or a little magic for yourself.' Include three understated occasion labels: 'Birthdays', 'Just Because', and 'A Gift for You'. Use an optional merchant-selectable product or lifestyle image, with an elegant layout that still looks complete without an image. Include an editable call-to-action labeled 'Make Their Night' with a configurable link. Do not claim gift wrapping, special packaging, shipping promises, discounts, or unverified product features. Make all text, colors, imagery, spacing, and button settings editable. Match the surrounding theme and provide a polished responsive mobile layout.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-gift-wonder-{{ ai_gen_id }} {
+    display: block;
+    box-sizing: border-box;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.section_padding }}px 32px;
+    color: {{ block.settings.ink_color }};
+    background: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.corner_radius }}px;
+  }
+
+  .ai-gift-wonder-{{ ai_gen_id }} *,
+  .ai-gift-wonder-{{ ai_gen_id }} *::before,
+  .ai-gift-wonder-{{ ai_gen_id }} *::after { box-sizing: border-box; }
+
+  .ai-gift-wonder-{{ ai_gen_id }}__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.86fr);
+    align-items: center;
+    gap: 64px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .ai-gift-wonder-{{ ai_gen_id }}__copy { position: relative; z-index: 1; }
+  .ai-gift-wonder-{{ ai_gen_id }}__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 22px;
+    color: {{ block.settings.accent_color }};
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__eyebrow::before { content: ''; width: 30px; height: 1px; background: currentColor; }
+  .ai-gift-wonder-{{ ai_gen_id }}__heading {
+    margin: 0;
+    color: {{ block.settings.heading_color }};
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(42px, 5vw, {{ block.settings.heading_size }}px);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__text {
+    max-width: 490px;
+    margin: 22px 0 0;
+    color: {{ block.settings.ink_color }};
+    font-size: {{ block.settings.body_size }}px;
+    line-height: 1.8;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__occasions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 28px 0 32px;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__occasion {
+    padding: 9px 14px;
+    border: 1px solid {{ block.settings.accent_color }};
+    border-radius: 999px;
+    color: {{ block.settings.ink_color }};
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__button {
+    display: inline-flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 24px;
+    border: 1px solid {{ block.settings.button_color }};
+    border-radius: {{ block.settings.button_radius }}px;
+    background: {{ block.settings.button_color }};
+    color: {{ block.settings.button_text_color }};
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__button:hover { background: {{ block.settings.button_hover_color }}; border-color: {{ block.settings.button_hover_color }}; color: {{ block.settings.button_text_color }}; }
+  .ai-gift-wonder-{{ ai_gen_id }}__button:focus-visible { outline: 3px solid {{ block.settings.accent_color }}; outline-offset: 4px; }
+  .ai-gift-wonder-{{ ai_gen_id }}__arrow { font-size: 18px; line-height: 1; }
+
+  .ai-gift-wonder-{{ ai_gen_id }}__visual {
+    position: relative;
+    min-height: 360px;
+    overflow: hidden;
+    border-radius: {{ block.settings.corner_radius }}px;
+    background: {{ block.settings.image_fallback_color }};
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__visual img { display: block; width: 100%; height: 100%; min-height: 360px; object-fit: cover; }
+  .ai-gift-wonder-{{ ai_gen_id }}__placeholder { display: flex; min-height: 360px; align-items: center; justify-content: center; padding: 36px; }
+  .ai-gift-wonder-{{ ai_gen_id }}__placeholder svg { width: 100%; max-width: 340px; height: 280px; color: {{ block.settings.placeholder_ink }}; }
+  .ai-gift-wonder-{{ ai_gen_id }}__ribbon {
+    position: absolute;
+    top: 0;
+    right: 34px;
+    width: 46px;
+    height: 100px;
+    background: {{ block.settings.accent_color }};
+    opacity: 0.94;
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__ribbon::before,
+  .ai-gift-wonder-{{ ai_gen_id }}__ribbon::after {
+    position: absolute;
+    bottom: -15px;
+    width: 24px;
+    height: 24px;
+    content: '';
+    background: {{ block.settings.accent_color }};
+    transform: rotate(45deg);
+  }
+  .ai-gift-wonder-{{ ai_gen_id }}__ribbon::before { left: 0; }
+  .ai-gift-wonder-{{ ai_gen_id }}__ribbon::after { right: 0; }
+
+  @media screen and (max-width: 749px) {
+    .ai-gift-wonder-{{ ai_gen_id }} { padding: {{ block.settings.mobile_padding }}px 20px; }
+    .ai-gift-wonder-{{ ai_gen_id }}__inner { grid-template-columns: 1fr; gap: 32px; }
+    .ai-gift-wonder-{{ ai_gen_id }}__copy { text-align: center; }
+    .ai-gift-wonder-{{ ai_gen_id }}__eyebrow { justify-content: center; }
+    .ai-gift-wonder-{{ ai_gen_id }}__text { margin-right: auto; margin-left: auto; }
+    .ai-gift-wonder-{{ ai_gen_id }}__occasions { justify-content: center; margin: 22px 0 26px; }
+    .ai-gift-wonder-{{ ai_gen_id }}__visual, .ai-gift-wonder-{{ ai_gen_id }}__visual img, .ai-gift-wonder-{{ ai_gen_id }}__placeholder { min-height: 250px; }
+    .ai-gift-wonder-{{ ai_gen_id }}__visual img { max-height: 360px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-gift-wonder-{{ ai_gen_id }}__button { transition: none; }
+  }
+{% endstyle %}
+
+<div class="ai-gift-wonder-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-gift-wonder-{{ ai_gen_id }}__inner">
+    <div class="ai-gift-wonder-{{ ai_gen_id }}__copy">
+      {% if block.settings.eyebrow != blank %}<p class="ai-gift-wonder-{{ ai_gen_id }}__eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+      {% if block.settings.heading != blank %}<h2 class="ai-gift-wonder-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape }}</h2>{% endif %}
+      {% if block.settings.supporting_copy != blank %}<p class="ai-gift-wonder-{{ ai_gen_id }}__text">{{ block.settings.supporting_copy | escape }}</p>{% endif %}
+      <ul class="ai-gift-wonder-{{ ai_gen_id }}__occasions" aria-label="Gift occasions">
+        {% if block.settings.occasion_one != blank %}<li class="ai-gift-wonder-{{ ai_gen_id }}__occasion">{{ block.settings.occasion_one | escape }}</li>{% endif %}
+        {% if block.settings.occasion_two != blank %}<li class="ai-gift-wonder-{{ ai_gen_id }}__occasion">{{ block.settings.occasion_two | escape }}</li>{% endif %}
+        {% if block.settings.occasion_three != blank %}<li class="ai-gift-wonder-{{ ai_gen_id }}__occasion">{{ block.settings.occasion_three | escape }}</li>{% endif %}
+      </ul>
+      {% if block.settings.button_link != blank %}
+        <a class="ai-gift-wonder-{{ ai_gen_id }}__button" href="{{ block.settings.button_link }}">
+          <span>{{ block.settings.button_label | escape }}</span><span class="ai-gift-wonder-{{ ai_gen_id }}__arrow" aria-hidden="true">→</span>
+        </a>
+      {% else %}
+        <span class="ai-gift-wonder-{{ ai_gen_id }}__button"><span>{{ block.settings.button_label | escape }}</span><span class="ai-gift-wonder-{{ ai_gen_id }}__arrow" aria-hidden="true">→</span></span>
+      {% endif %}
+    </div>
+    <div class="ai-gift-wonder-{{ ai_gen_id }}__visual">
+      {% if block.settings.image != blank %}
+        <img src="{{ block.settings.image | image_url: width: 1400 }}" alt="{{ block.settings.image.alt | default: block.settings.heading | escape }}" loading="lazy" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}">
+      {% else %}
+        <div class="ai-gift-wonder-{{ ai_gen_id }}__placeholder">
+          {{ 'image' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+      <span class="ai-gift-wonder-{{ ai_gen_id }}__ribbon" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Gift-inspired feature",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A LITTLE WONDER, BEAUTIFULLY GIVEN" },
+    { "type": "text", "id": "heading", "label": "Headline", "default": "Give a Little Wonder" },
+    { "type": "textarea", "id": "supporting_copy", "label": "Supporting copy", "default": "Turn an everyday evening into a moment worth sharing. A thoughtful surprise for someone special, or a little magic for yourself." },
+    { "type": "text", "id": "occasion_one", "label": "Occasion one", "default": "Birthdays" },
+    { "type": "text", "id": "occasion_two", "label": "Occasion two", "default": "Just Because" },
+    { "type": "text", "id": "occasion_three", "label": "Occasion three", "default": "A Gift for You" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Make Their Night" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "header", "content": "Image and layout" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "section_padding", "label": "Desktop spacing", "min": 20, "max": 100, "step": 5, "unit": "px", "default": 60 },
+    { "type": "range", "id": "mobile_padding", "label": "Mobile spacing", "min": 15, "max": 60, "step": 5, "unit": "px", "default": 30 },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "heading_size", "label": "Headline size", "min": 36, "max": 72, "step": 2, "unit": "px", "default": 58 },
+    { "type": "range", "id": "body_size", "label": "Body text size", "min": 14, "max": 22, "step": 1, "unit": "px", "default": 17 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#101B31" },
+    { "type": "color", "id": "heading_color", "label": "Headline", "default": "#F7F1E5" },
+    { "type": "color", "id": "ink_color", "label": "Body and labels", "default": "#F1EBDD" },
+    { "type": "color", "id": "accent_color", "label": "Champagne accent", "default": "#C8A96B" },
+    { "type": "color", "id": "image_fallback_color", "label": "Image background", "default": "#1B2941" },
+    { "type": "color", "id": "placeholder_ink", "label": "Placeholder artwork", "default": "#C8A96B" },
+    { "type": "header", "content": "Button" },
+    { "type": "color", "id": "button_color", "label": "Background", "default": "#C8A96B" },
+    { "type": "color", "id": "button_text_color", "label": "Text", "default": "#101B31" },
+    { "type": "color", "id": "button_hover_color", "label": "Hover background", "default": "#E0C994" },
+    { "type": "range", "id": "button_radius", "label": "Corner radius", "min": 0, "max": 30, "step": 2, "unit": "px", "default": 6 }
+  ],
+  "presets": [{ "name": "Gift-inspired feature" }],
+  "tag": null,
+  "class": "gift-inspired-feature"
+}
+{% endschema %}

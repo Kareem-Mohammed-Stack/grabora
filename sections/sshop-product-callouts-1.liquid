@@ -1,0 +1,945 @@
+{% liquid
+assign sshop_section_image = section.settings.image
+if sshop_section_image == blank and section.settings.sshop_demo_images
+  assign sshop_section_image = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-bags-2-85f6c0b3b56d.jpg'
+endif
+%}
+{% comment %}
+  Product Callouts 1
+  One photo in the middle and the reasons to buy set around it, half on each
+  side, so the piece is read from its details inwards. On a product page the
+  photo can be the product's own until another one is picked.
+  Self-contained: styles and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  assign eyebrow = section.settings.eyebrow
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+
+  assign image = sshop_section_image
+  if image == blank and section.settings.use_product_image and product != blank
+    assign image = product.featured_image
+  endif
+
+  assign align = section.settings.callout_align | default: 'center'
+  assign icon_style = section.settings.icon_style | default: 'circle'
+  assign phone_cols = section.settings.phone_columns | default: '2'
+
+  # ─── Palette
+  # bg is painted and nothing else: with the transparent switch it becomes the
+  # literal keyword, which a var() fallback would never replace.
+  assign surface = section.settings.canvas_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+
+  assign shell_max = '1200px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1440px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+
+  # ─── Callouts, dealt to the two sides
+  # A side picked on the block wins. The rest alternate left and right in the
+  # order they were added, so four callouts make two neat pairs by default.
+  assign turn = 0
+  assign live = 0
+  assign left_html = ''
+  assign right_html = ''
+-%}
+
+{%- for block in section.blocks -%}
+{% liquid
+assign sshop_block_icon_image = block.settings.icon_image
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_icon_image = block.settings.icon_image
+when 1
+assign sshop_block_icon_image = block.settings.icon_image
+when 2
+assign sshop_block_icon_image = block.settings.icon_image
+when 3
+assign sshop_block_icon_image = block.settings.icon_image
+endcase
+endif
+%}
+  {%- liquid
+    assign b = block.settings
+    assign shows = false
+    if b.show_item
+      if b.title != blank or b.text != blank
+        assign shows = true
+      endif
+    endif
+    assign side = b.side | default: 'auto'
+    if shows and side == 'auto'
+      assign parity = turn | modulo: 2
+      assign side = 'left'
+      if parity == 1
+        assign side = 'right'
+      endif
+      assign turn = turn | plus: 1
+    endif
+    assign glyph = b.icon | default: 'check'
+    assign has_icon = false
+    if b.icon_image != blank
+      assign has_icon = true
+    elsif glyph != 'none'
+      assign has_icon = true
+    endif
+  -%}
+  {%- if shows -%}
+    {%- assign live = live | plus: 1 -%}
+    {%- capture item -%}
+      <li class="ss-callouts__item" {{ block.shopify_attributes }}>
+        {%- if has_icon -%}
+          <span class="ss-callouts__icon" aria-hidden="true">
+            {%- if b.icon_image != blank -%}
+              <img src="{% if b.icon_image.width != blank %}{{ b.icon_image | image_url: width: 96 }}{% else %}{{ b.icon_image | escape }}{% endif %}" alt="" width="48" height="48" loading="lazy">
+            {%- else -%}
+              {%- case glyph -%}
+                {%- when 'star' -%}
+                  <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                {%- when 'users' -%}
+                  <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                {%- when 'check' -%}
+                  <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                {%- when 'chat' -%}
+                  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                {%- when 'heart' -%}
+                  <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                {%- when 'shield' -%}
+                  <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                {%- when 'truck' -%}
+                  <svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                {%- when 'tag' -%}
+                  <svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
+                {%- when 'clock' -%}
+                  <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                {%- when 'thumb_up' -%}
+                  <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                {%- when 'award' -%}
+                  <svg viewBox="0 0 24 24"><path d="M12 2C9.24 2 7 4.24 7 7c0 2.05 1.24 3.81 3 4.58V22l2-2 2 2V11.58c1.76-.77 3-2.53 3-4.58 0-2.76-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"/></svg>
+                {%- when 'globe' -%}
+                  <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                {%- when 'gift' -%}
+                  <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+                {%- when 'support' -%}
+                  <svg viewBox="0 0 24 24"><path d="M21 12.22C21 6.73 16.74 3 12 3c-4.69 0-9 3.65-9 9.28-.6.34-1 .98-1 1.72v2c0 1.1.9 2 2 2h1v-6.1c0-3.87 3.13-7 7-7s7 3.13 7 7V19h-8v2h8c1.1 0 2-.9 2-2v-1.22c.59-.31 1-.92 1-1.64v-2.3c0-.7-.41-1.31-1-1.62zM9 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm3-2.5c-.46-2.72-2.83-4.8-5.68-4.8-2.89 0-6 2.39-5.75 6.14 2.36-.96 4.13-3.06 4.63-5.62 1.24 2.49 3.79 4.2 6.75 4.28h.05z"/></svg>
+                {%- when 'leaf' -%}
+                  <svg viewBox="0 0 24 24"><path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.27 14.87 20 4 20 4S9.09 4.73 6.05 8.05z"/></svg>
+                {%- when 'lock' -%}
+                  <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"/></svg>
+              {%- endcase -%}
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+        {%- if b.title != blank -%}<h3 class="ss-callouts__title">{{ b.title | escape }}</h3>{%- endif -%}
+        {%- if b.text != blank -%}<div class="ss-callouts__text">{{ b.text }}</div>{%- endif -%}
+      </li>
+    {%- endcapture -%}
+    {%- if side == 'left' -%}
+      {%- assign left_html = left_html | append: item -%}
+    {%- else -%}
+      {%- assign right_html = right_html | append: item -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-callouts {
+    --ssco-bg: {{ bg }};
+    --ssco-ink: {{ section.settings.text_color | default: '#1F1B17' }};
+    --ssco-muted: {{ section.settings.muted_color | default: '#6B625A' }};
+    --ssco-accent: {{ section.settings.accent_color | default: '#A9805F' }};
+
+    --ssco-shell: {{ shell_max }};
+    --ssco-media: {{ section.settings.media_width | default: 36 }}%;
+    --ssco-gap: {{ section.settings.column_gap | default: 48 }}px;
+    --ssco-ratio: {{ section.settings.media_ratio | default: '3 / 4' }};
+    --ssco-radius: {{ section.settings.media_radius | default: 12 }}px;
+    --ssco-media-bg: {{ section.settings.media_bg | default: '#F1ECE4' }};
+
+    --ssco-head: {{ section.settings.head_size | default: 42 }}px;
+    --ssco-weight: {{ section.settings.head_weight | default: '500' }};
+    --ssco-icon: {{ section.settings.icon_size | default: 22 }}px;
+    --ssco-title: {{ section.settings.title_size | default: 18 }}px;
+    --ssco-text: {{ section.settings.text_size | default: 14 }}px;
+    --ssco-phone: {{ phone_cols }};
+
+    background: var(--ssco-bg);
+    color: var(--ssco-ink);
+    padding-block: {{ section.settings.pad_top | default: 72 }}px {{ section.settings.pad_bottom | default: 72 }}px;
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-callouts {
+      --ssco-head: {{ section.settings.head_size_mobile | default: 30 }}px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .ss-callouts__shell {
+    max-width: var(--ssco-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.pad_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+
+  #shopify-section-{{ section.id }} .ss-callouts__head { max-width: 720px; margin: 0 auto 48px; text-align: center; }
+  #shopify-section-{{ section.id }} .ss-callouts__eyebrow {
+    margin: 0 0 10px;
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ssco-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-callouts__heading {
+    margin: 0;
+    font-size: var(--ssco-head); font-weight: var(--ssco-weight); line-height: 1.1; color: inherit; letter-spacing: normal;
+  }
+  #shopify-section-{{ section.id }} .ss-callouts__heading em,
+  #shopify-section-{{ section.id }} .ss-callouts__heading strong { color: var(--ssco-accent); font-weight: inherit; }
+  #shopify-section-{{ section.id }} .ss-callouts__sub { margin: 14px 0 0; color: var(--ssco-muted); font-size: 16px; line-height: 1.55; }
+
+  #shopify-section-{{ section.id }} .ss-callouts__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ssco-media) minmax(0, 1fr);
+    gap: var(--ssco-gap);
+    align-items: stretch;
+  }
+  {%- comment -%}
+    Each side spreads its callouts along the photo's height, so two on a side
+    sit near its top and bottom thirds whatever the photo's shape.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-callouts__side {
+    display: flex; flex-direction: column; justify-content: space-around; gap: 32px;
+    margin: 0; padding: 0; list-style: none;
+  }
+  #shopify-section-{{ section.id }} .ss-callouts__item {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    margin: 0; padding: 0; list-style: none; text-align: center;
+  }
+  #shopify-section-{{ section.id }} .ss-callouts--inward .is-left .ss-callouts__item { align-items: flex-end; text-align: right; }
+  #shopify-section-{{ section.id }} .ss-callouts--inward .is-right .ss-callouts__item { align-items: flex-start; text-align: left; }
+
+  #shopify-section-{{ section.id }} .ss-callouts__icon {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: calc(var(--ssco-icon) * 2.2); height: calc(var(--ssco-icon) * 2.2);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ssco-accent) 14%, transparent);
+    color: var(--ssco-accent);
+    line-height: 0;
+  }
+  #shopify-section-{{ section.id }} .ss-callouts--plain .ss-callouts__icon { width: auto; height: auto; background: none; }
+  {%- comment -%}
+    The glyphs are filled paths, so `fill: currentColor` tints them from the
+    wrapper. An uploaded icon is an image and must inherit none of that.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-callouts__icon svg { width: var(--ssco-icon); height: var(--ssco-icon); display: block; fill: currentColor; }
+  #shopify-section-{{ section.id }} .ss-callouts__icon img { width: var(--ssco-icon); height: var(--ssco-icon); display: block; object-fit: contain; }
+  #shopify-section-{{ section.id }} .ss-callouts__title { margin: 0; font-size: var(--ssco-title); font-weight: 600; line-height: 1.25; color: inherit; letter-spacing: normal; }
+  #shopify-section-{{ section.id }} .ss-callouts__text { max-width: 290px; color: var(--ssco-muted); font-size: var(--ssco-text); line-height: 1.55; }
+  #shopify-section-{{ section.id }} .ss-callouts__text p { margin: 0 0 6px; }
+  #shopify-section-{{ section.id }} .ss-callouts__text p:last-child { margin-bottom: 0; }
+
+  #shopify-section-{{ section.id }} .ss-callouts__media { min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-callouts__frame {
+    position: relative; width: 100%; aspect-ratio: var(--ssco-ratio);
+    overflow: hidden; border-radius: var(--ssco-radius);
+    background: var(--ssco-media-bg);
+  }
+  #shopify-section-{{ section.id }} .ss-callouts__frame img,
+  #shopify-section-{{ section.id }} .ss-callouts__frame svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; display: block;
+    object-fit: {{ section.settings.media_fit | default: 'cover' }};
+  }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-callouts__head { margin-bottom: 32px; }
+    #shopify-section-{{ section.id }} .ss-callouts__stage { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    #shopify-section-{{ section.id }} .ss-callouts__media { order: -1; width: 100%; max-width: 420px; justify-self: center; }
+    #shopify-section-{{ section.id }} .ss-callouts__side {
+      display: grid; grid-template-columns: repeat(var(--ssco-phone), minmax(0, 1fr)); gap: 28px 18px;
+    }
+    #shopify-section-{{ section.id }} .ss-callouts--inward .ss-callouts__item { align-items: center; text-align: center; }
+    #shopify-section-{{ section.id }} .ss-callouts__text { max-width: none; }
+  }
+{%- endstyle -%}
+
+<div class="ss-callouts ss-callouts--{{ align }} ss-callouts--{{ icon_style }}">
+  <div class="ss-callouts__shell">
+    {%- if eyebrow != blank or heading != blank or subheading != blank -%}
+      <div class="ss-callouts__head">
+        {%- if eyebrow != blank -%}<p class="ss-callouts__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if heading != blank -%}<h2 class="ss-callouts__heading">{{ heading }}</h2>{%- endif -%}
+        {%- if subheading != blank -%}<p class="ss-callouts__sub">{{ subheading | escape }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="ss-callouts__stage">
+      <ul class="ss-callouts__side is-left" role="list">{{ left_html }}</ul>
+
+      <div class="ss-callouts__media">
+        <div class="ss-callouts__frame">
+          {%- if image != blank -%}
+            <img src="{% if image.width != blank %}{{ image | image_url: width: 1100 }}{% else %}{{ image | escape }}{% endif %}"
+              srcset="{% if image.width != blank %}{{ image | image_url: width: 600 }}{% else %}{{ image | escape }}{% endif %} 600w, {% if image.width != blank %}{{ image | image_url: width: 1100 }}{% else %}{{ image | escape }}{% endif %} 1100w"
+              sizes="(max-width: 749px) 90vw, 40vw"
+              alt="{{ image.alt | escape }}"
+              width="{{ image.width }}" height="{{ image.height }}"
+              loading="lazy" decoding="async">
+          {%- else -%}
+            {{ 'product-apparel-1' | placeholder_svg_tag: 'ss-callouts__ph' }}
+          {%- endif -%}
+        </div>
+      </div>
+
+      <ul class="ss-callouts__side is-right" role="list">{{ right_html }}</ul>
+    </div>
+
+    {%- if live == 0 and request.design_mode -%}
+      <p class="ss-callouts__sub">Add a Callout block to set a reason to buy beside the photo.</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Product Callouts 1",
+  "tag": "section",
+  "class": "sshop-product-callouts sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "THE BACKPACK EDIT"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pack for possibilities.",
+      "info": "Italicise or bold a word to tint it with the accent colour."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Everyday backpacks. Ready for your next chapter."
+    },
+    {
+      "type": "select",
+      "id": "head_weight",
+      "label": "Heading weight",
+      "default": "500",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_product_image",
+      "label": "Use the product's photo until one is picked",
+      "default": true,
+      "info": "On a product page. Anywhere else the photo stays empty until you pick one."
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Photo shape",
+      "default": "3 / 4",
+      "options": [
+        {
+          "value": "3 / 4",
+          "label": "Portrait 3:4"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        },
+        {
+          "value": "2 / 3",
+          "label": "Tall 2:3"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "Photo fit",
+      "default": "cover",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill the frame"
+        },
+        {
+          "value": "contain",
+          "label": "Show the whole photo"
+        }
+      ],
+      "info": "Show the whole photo suits a cut-out product shot on its own background."
+    },
+    {
+      "type": "range",
+      "id": "media_width",
+      "label": "Photo column width",
+      "min": 26,
+      "max": 50,
+      "step": 2,
+      "unit": "%",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "media_radius",
+      "label": "Photo corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "media_bg",
+      "label": "Behind the photo",
+      "default": "#F1ECE4"
+    },
+    {
+      "type": "header",
+      "content": "Callouts"
+    },
+    {
+      "type": "select",
+      "id": "callout_align",
+      "label": "Callout alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "center",
+          "label": "Centred"
+        },
+        {
+          "value": "inward",
+          "label": "Facing the photo"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Icon style",
+      "default": "circle",
+      "options": [
+        {
+          "value": "circle",
+          "label": "On a tinted circle"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Callout title size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Callout text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "phone_columns",
+      "label": "Callouts across on phones",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "One"
+        },
+        {
+          "value": "2",
+          "label": "Two"
+        }
+      ],
+      "info": "On phones the photo comes first and the callouts follow under it."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1F1B17"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Callout text",
+      "default": "#6B625A"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#24525B",
+      "info": "Eyebrow, heading highlight and icons."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Gap around the photo",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "callout",
+      "name": "Callout",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_item",
+          "label": "Show this callout",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "side",
+          "label": "Side",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatic"
+            },
+            {
+              "value": "left",
+              "label": "Left of the photo"
+            },
+            {
+              "value": "right",
+              "label": "Right of the photo"
+            }
+          ],
+          "info": "Automatic takes turns, left then right, in the order of the blocks."
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "users",
+              "label": "Customers"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "chat",
+              "label": "Review bubble"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "truck",
+              "label": "Shipping"
+            },
+            {
+              "value": "tag",
+              "label": "Price tag"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "thumb_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "leaf",
+              "label": "Eco / natural"
+            },
+            {
+              "value": "lock",
+              "label": "Secure"
+            },
+            {
+              "value": "none",
+              "label": "No icon"
+            }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon",
+          "info": "Optional. Overrides the icon above."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "SShop:Product Callouts 1",
+      "settings": {
+        "eyebrow": "THE BACKPACK EDIT",
+        "heading": "Pack for possibilities.",
+        "subheading": "Everyday backpacks. Ready for your next chapter.",
+        "accent_color": "#24525B",
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "settings": {
+            "show_item": true,
+            "side": "auto",
+            "icon": "star",
+            "title": "Room for your day",
+            "text": "<p>A practical rolltop shape for everyday essentials.</p>"
+          }
+        },
+        {
+          "type": "callout",
+          "settings": {
+            "show_item": true,
+            "side": "auto",
+            "icon": "heart",
+            "title": "Keep it close",
+            "text": "<p>Side pockets put your bottle within easy reach.</p>"
+          }
+        },
+        {
+          "type": "callout",
+          "settings": {
+            "show_item": true,
+            "side": "auto",
+            "icon": "check",
+            "title": "Considered details",
+            "text": "<p>Webbing straps and a simple buckle fastening.</p>"
+          }
+        },
+        {
+          "type": "callout",
+          "settings": {
+            "show_item": true,
+            "side": "auto",
+            "icon": "users",
+            "title": "Ready to go",
+            "text": "<p>One everyday companion, from commute to weekend.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,148 @@
+{% doc %}
+  @prompt
+    Create a responsive product use-case slideshow matching this reference layout: a full-width landscape photo background, a semi-transparent dark text panel on the left with a bold white heading and short white description, and five vertically stacked pill-shaped numbered navigation tabs on the right. The active tab has a black background, white text and white border; inactive tabs have white backgrounds and black text. Add subtle previous/next chevrons at the far edges. Clicking a tab or arrow changes the slide image, heading and description together. Use five editable slides with image pickers and individually editable titles, descriptions and tab labels. Initial English use-case labels: Up & Down the Stairs, Get In & Out of the Car, Enjoy Trips, Helping Dogs Move, Everyday Support. Intended for a dog rear-leg support harness product page. Keep all images selectable by the merchant; do not bake text or navigation into an image. On mobile, keep text readable and move the pill navigation below the image if needed, without horizontal overflow. Include keyboard-accessible navigation and clear focus states. Allow editing section height, overlay opacity, colors and text alignment.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% style %}
+  .ai-usecase-{{ ai_gen_id }} { display:block; width:100%; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__stage { position:relative; width:{{ block.settings.desktop_width_percent }}%; max-width:100%; height:{{ block.settings.section_height }}px; overflow:hidden; background:#333; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__slide { position:absolute; inset:0; display:none; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__slide.is-active { display:block; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__image, .ai-usecase-{{ ai_gen_id }} .ai-usecase__placeholder { width:100%; height:100%; object-fit:cover; display:block; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__placeholder { background:#555; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__placeholder svg { width:100%; height:100%; object-fit:cover; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__empty { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); color:#fff; background:rgba(0,0,0,.75); padding:8px 12px; font-size:14px; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__panel { position:absolute; left:clamp(16px,5vw,72px); top:50%; transform:translateY(-50%); width:min(40%, 480px); padding:clamp(20px,3vw,40px); background:rgba(0,0,0,{{ block.settings.overlay_opacity | divided_by: 100.0 }}); color:{{ block.settings.text_color }}; text-align:{{ block.settings.text_alignment }}; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__title { margin:0 0 12px; color:inherit; font-size:clamp(24px,3.2vw,42px); line-height:1.12; font-weight:700; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__description { margin:0; color:inherit; font-size:16px; line-height:1.55; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__tabs { position:absolute; right:clamp(16px,4vw,56px); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; width:min(25%,280px); }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__tab { width:100%; min-height:44px; border:2px solid transparent; border-radius:999px; background:{{ block.settings.tab_bg }}; color:{{ block.settings.tab_text }}; font:inherit; font-size:14px; line-height:1.2; padding:10px 14px; text-align:left; cursor:pointer; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__tab.is-active { background:#000; color:#fff; border-color:#fff; }
+  .ai-usecase-{{ ai_gen_id }} button:focus-visible { outline:3px solid #ffcf33; outline-offset:3px; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:42px; height:42px; border:0; border-radius:50%; background:rgba(0,0,0,.45); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__arrow--prev { left:12px; }
+  .ai-usecase-{{ ai_gen_id }} .ai-usecase__arrow--next { right:12px; }
+  @media(max-width:749px) {
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__stage { width:100%; height:{{ block.settings.mobile_height }}px; overflow:visible; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__slide { overflow:hidden; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__panel { top:auto; bottom:16px; left:16px; transform:none; width:calc(100% - 32px); padding:16px; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__title { font-size:26px; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__description { font-size:14px; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__tabs { position:relative; top:auto; right:auto; transform:none; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:12px; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__tab { text-align:center; font-size:12px; padding:9px; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__tab:last-child { grid-column:1 / -1; }
+    .ai-usecase-{{ ai_gen_id }} .ai-usecase__arrow { width:36px; height:36px; }
+  }
+  @media(prefers-reduced-motion: reduce) { .ai-usecase-{{ ai_gen_id }} * { scroll-behavior:auto; } }
+{% endstyle %}
+<usecase-slideshow-{{ ai_gen_id }} class="ai-usecase-{{ ai_gen_id }}" data-usecase-slideshow {{ block.shopify_attributes }}>
+  <div class="ai-usecase__stage" aria-roledescription="carousel">
+    {% for i in (1..5) %}
+      {% liquid
+        assign image_key = 'slide_' | append: i | append: '_image'
+        assign title_key = 'slide_' | append: i | append: '_title'
+        assign desc_key = 'slide_' | append: i | append: '_description'
+        assign image_item = block.settings[image_key]
+        assign slide_title = block.settings[title_key]
+        assign slide_desc = block.settings[desc_key]
+      %}
+      <div class="ai-usecase__slide{% if forloop.first %} is-active{% endif %}" data-slide="{{ forloop.index0 }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} of 5" {% unless forloop.first %}hidden{% endunless %}>
+        {% if image_item %}
+          <img class="ai-usecase__image" src="{{ image_item | image_url: width: 2000 }}" alt="{{ image_item.alt | default: slide_title | escape }}" loading="lazy" width="{{ image_item.width }}" height="{{ image_item.height }}">
+        {% else %}
+          <div class="ai-usecase__placeholder">{{ 'image' | placeholder_svg_tag }}<span class="ai-usecase__empty">Choose an image for slide {{ forloop.index }}</span></div>
+        {% endif %}
+        <div class="ai-usecase__panel"><h2 class="ai-usecase__title">{{ slide_title | escape }}</h2><p class="ai-usecase__description">{{ slide_desc | escape }}</p></div>
+      </div>
+    {% endfor %}
+    <button class="ai-usecase__arrow ai-usecase__arrow--prev" type="button" aria-label="Previous slide">‹</button>
+    <button class="ai-usecase__arrow ai-usecase__arrow--next" type="button" aria-label="Next slide">›</button>
+    <div class="ai-usecase__tabs" role="tablist" aria-label="Choose a use case">
+      {% for i in (1..5) %}
+        {% assign label_key = 'slide_' | append: i | append: '_tab' %}
+        <button class="ai-usecase__tab{% if forloop.first %} is-active{% endif %}" type="button" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="ai-usecase-slide-{{ ai_gen_id }}-{{ forloop.index }}" data-tab="{{ forloop.index0 }}" id="ai-usecase-tab-{{ ai_gen_id }}-{{ forloop.index }}"><span>{{ forloop.index }}.</span> {{ block.settings[label_key] | escape }}</button>
+      {% endfor %}
+    </div>
+  </div>
+</usecase-slideshow-{{ ai_gen_id }}>
+<script>
+  (() => {
+    const tagName = 'usecase-slideshow-{{ ai_gen_id }}';
+    if (customElements.get(tagName)) return;
+    class UsecaseSlideshow extends HTMLElement {
+      connectedCallback() {
+        this.slides = [...this.querySelectorAll('[data-slide]')];
+        this.tabs = [...this.querySelectorAll('[data-tab]')];
+        this.addEventListener('click', (event) => {
+          const tab = event.target.closest('[data-tab]');
+          if (tab) this.show(Number(tab.dataset.tab), true);
+          if (event.target.closest('.ai-usecase__arrow--prev')) this.show(this.index - 1, true);
+          if (event.target.closest('.ai-usecase__arrow--next')) this.show(this.index + 1, true);
+        });
+        this.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            this.show(this.index + (event.key === 'ArrowRight' ? 1 : -1), true);
+            this.tabs[this.index].focus();
+          }
+        });
+        this.index = 0;
+      }
+      show(index) {
+        this.index = (index + this.slides.length) % this.slides.length;
+        this.slides.forEach((slide, i) => {
+          const active = i === this.index;
+          slide.classList.toggle('is-active', active);
+          slide.hidden = !active;
+          this.tabs[i].classList.toggle('is-active', active);
+          this.tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+          this.tabs[i].tabIndex = active ? 0 : -1;
+        });
+      }
+    }
+    customElements.define(tagName, UsecaseSlideshow);
+  })();
+</script>
+{% schema %}
+{
+  "name": "Use-case slideshow",
+  "settings": [
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"range","id":"section_height","label":"Desktop height","min":300,"max":800,"step":50,"unit":"px","default":600},
+    {"type":"range","id":"mobile_height","label":"Mobile image height","min":300,"max":700,"step":50,"unit":"px","default":500},
+    {"type":"range","id":"overlay_opacity","label":"Panel opacity","min":20,"max":90,"step":5,"unit":"%","default":70},
+    {"type":"color","id":"text_color","label":"Text color","default":"#ffffff"},
+    {"type":"color","id":"tab_bg","label":"Inactive tab background","default":"#ffffff"},
+    {"type":"color","id":"tab_text","label":"Inactive tab text","default":"#000000"},
+    {"type":"select","id":"text_alignment","label":"Text alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+    {"type":"header","content":"Slide 1"},
+    {"type":"image_picker","id":"slide_1_image","label":"Image"},
+    {"type":"text","id":"slide_1_title","label":"Title","default":"Up & Down the Stairs"},
+    {"type":"textarea","id":"slide_1_description","label":"Description","default":"Support your dog with greater stability while navigating stairs."},
+    {"type":"text","id":"slide_1_tab","label":"Tab label","default":"Up & Down the Stairs"},
+    {"type":"header","content":"Slide 2"},
+    {"type":"image_picker","id":"slide_2_image","label":"Image"},
+    {"type":"text","id":"slide_2_title","label":"Title","default":"Get In & Out of the Car"},
+    {"type":"textarea","id":"slide_2_description","label":"Description","default":"Offer steady assistance as your dog gets in and out of the car."},
+    {"type":"text","id":"slide_2_tab","label":"Tab label","default":"Get In & Out of the Car"},
+    {"type":"header","content":"Slide 3"},
+    {"type":"image_picker","id":"slide_3_image","label":"Image"},
+    {"type":"text","id":"slide_3_title","label":"Title","default":"Enjoy Trips"},
+    {"type":"textarea","id":"slide_3_description","label":"Description","default":"Help make outings more comfortable with supportive handling."},
+    {"type":"text","id":"slide_3_tab","label":"Tab label","default":"Enjoy Trips"},
+    {"type":"header","content":"Slide 4"},
+    {"type":"image_picker","id":"slide_4_image","label":"Image"},
+    {"type":"text","id":"slide_4_title","label":"Title","default":"Helping Dogs Move"},
+    {"type":"textarea","id":"slide_4_description","label":"Description","default":"Provide practical support for dogs who need help moving around."},
+    {"type":"text","id":"slide_4_tab","label":"Tab label","default":"Helping Dogs Move"},
+    {"type":"header","content":"Slide 5"},
+    {"type":"image_picker","id":"slide_5_image","label":"Image"},
+    {"type":"text","id":"slide_5_title","label":"Title","default":"Everyday Support"},
+    {"type":"textarea","id":"slide_5_description","label":"Description","default":"Support everyday movement at home and during daily routines."},
+    {"type":"text","id":"slide_5_tab","label":"Tab label","default":"Everyday Support"}
+  ],
+  "presets": [{"name":"Use-case slideshow"}],
+  "tag": null,
+  "class": "usecase-slideshow-block"
+}
+{% endschema %}

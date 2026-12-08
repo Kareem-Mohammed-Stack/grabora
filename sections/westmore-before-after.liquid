@@ -1,0 +1,141 @@
+{%- if product.handle == 'sollora-westmore-beauty-body-coverage' -%}
+{{ 'image-compare-viewer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'image-compare-viewer.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .wl-{{ section.id }} {
+    --wl-purple: #8925C9;
+    --wl-ink: #1f1d24;
+    --wl-muted: #5c5866;
+    --wl-paper: #ffffff;
+    background: var(--wl-paper);
+    color: var(--wl-ink);
+    padding: 5.6rem 0;
+  }
+  .wl-{{ section.id }} .wl-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.6rem;
+  }
+  .wl-{{ section.id }} .wl-center {
+    text-align: center;
+    max-width: 72rem;
+    margin: 0 auto 3.2rem;
+  }
+  .wl-{{ section.id }} .wl-kicker {
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--wl-purple);
+    margin: 0 0 1rem;
+  }
+  .wl-{{ section.id }} .wl-title {
+    font-size: clamp(2.8rem, 4vw, 4.6rem);
+    line-height: 1.08;
+    margin: 0 0 1.2rem;
+  }
+  .wl-{{ section.id }} .wl-lead {
+    font-size: 1.6rem;
+    line-height: 1.55;
+    color: var(--wl-muted);
+    margin: 0 0 2rem;
+  }
+  .wl-{{ section.id }} .wl-ba-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  @media screen and (min-width: 750px) {
+    .wl-{{ section.id }} .wl-ba-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media screen and (min-width: 990px) {
+    .wl-{{ section.id }} .wl-ba-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .wl-{{ section.id }} .wl-ba-card h3 {
+    margin: 1.2rem 0 0;
+    text-align: center;
+    font-size: 1.6rem;
+  }
+  .wl-{{ section.id }} .wl-ba-card,
+  .wl-{{ section.id }} .westmore-ba,
+  .wl-{{ section.id }} .icv {
+    isolation: isolate;
+    z-index: 0;
+    position: relative;
+  }
+  .wl-{{ section.id }} .westmore-ba {
+    border-radius: 1.4rem;
+    overflow: hidden;
+  }
+  .wl-{{ section.id }} .icv__label {
+    font-size: 1.1rem !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+{%- endstyle -%}
+
+<div class="wl-{{ section.id }}">
+  <div class="wl-wrap">
+    <div class="wl-center">
+      <p class="wl-kicker">Before &amp; after</p>
+      <h2 class="wl-title">See the coverage on real skin</h2>
+      <p class="wl-lead">Drag the slider on each photo. These are the same body-part comparisons — tattoos, veins, spots, hands, calves, and uneven tone.</p>
+    </div>
+    <div class="wl-ba-grid">
+      {%- assign ba_pairs = 'tattoos:Tattoos,veins:Veins,calf:Calves,hands:Hands,spots:Dark spots,uneven:Uneven tone' | split: ',' -%}
+      {%- for pair in ba_pairs -%}
+        {%- assign parts = pair | split: ':' -%}
+        {%- assign key = parts[0] -%}
+        {%- assign label = parts[1] -%}
+        <div class="wl-ba-card">
+          <div class="westmore-ba">
+            <img src="{{ 'enarya-ba-' | append: key | append: '-before.png' | asset_url }}" alt="Before {{ label }}" width="900" height="1350" loading="lazy">
+            <img src="{{ 'enarya-ba-' | append: key | append: '-after.png' | asset_url }}" alt="After {{ label }}" width="900" height="1350" loading="lazy">
+          </div>
+          <h3>{{ label }}</h3>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof ImageCompare === 'undefined') return;
+    document.querySelectorAll('#shopify-section-{{ section.id }} .westmore-ba').forEach(function (el) {
+      new ImageCompare(el, {
+        controlColor: '#AB2EFB',
+        controlShadow: true,
+        addCircle: true,
+        addCircleBlur: true,
+        showLabels: true,
+        labelBefore: 'Before',
+        labelAfter: 'After',
+        smoothing: true,
+        smoothingAmount: 80,
+        startingPoint: 50,
+        hoverStart: false,
+        verticalMode: false
+      }).mount();
+    });
+  });
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Westmore before after",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [],
+  "presets": [
+    {
+      "name": "Westmore before after"
+    }
+  ]
+}
+{% endschema %}

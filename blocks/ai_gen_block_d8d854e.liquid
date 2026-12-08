@@ -1,0 +1,164 @@
+{% doc %}
+  @prompt
+    Create a beautiful, simple product storytelling section for the Solar Powered Outdoor Garden Hanging Light product page. All customer-facing text must be in English. Use an elegant minimal layout with a product image alongside the headline 'A little glow. A lovely outdoor space.' and short supporting copy 'Bring a welcoming touch of light to your garden, patio, or balcony.' Add three restrained feature highlights: 'Solar powered', 'Hanging design', and 'Made for outdoor spaces'. Use the current product's image if available, with an editable image picker. Match the existing theme fonts and colors, with generous spacing, subtle rounded corners, and a polished mobile layout that stacks the image above the text. Keep every headline, description, feature label, image, and color editable. Avoid invented reviews, ratings, certifications, waterproof claims, runtime claims, or other unverified specifications. No animations or clutter.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign story_image = block.settings.story_image %}
+{% if story_image == blank and product != blank %}
+  {% assign story_image = product.featured_image %}
+{% endif %}
+
+{% style %}
+  .ai-garden-story-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 24px auto;
+    padding: {{ block.settings.section_padding }}px;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    border-radius: {{ block.settings.corner_radius }}px;
+    box-sizing: border-box;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(24px, 5vw, 64px);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__media {
+    overflow: hidden;
+    border-radius: {{ block.settings.image_radius }}px;
+    background: {{ block.settings.placeholder_color }};
+    aspect-ratio: 1 / 1;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__media img,
+  .ai-garden-story-{{ ai_gen_id }}__media svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    text-align: center;
+    color: {{ block.settings.text_color }};
+  }
+  .ai-garden-story-{{ ai_gen_id }}__content { font-family: inherit; }
+  .ai-garden-story-{{ ai_gen_id }}__eyebrow {
+    margin: 0 0 14px;
+    color: {{ block.settings.accent_color }};
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__heading {
+    margin: 0 0 18px;
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.12;
+    font-weight: 500;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__description {
+    margin: 0;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__features {
+    display: grid;
+    gap: 12px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .ai-garden-story-{{ ai_gen_id }}__mark {
+    display: inline-grid;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid {{ block.settings.accent_color }};
+    border-radius: 50%;
+    color: {{ block.settings.accent_color }};
+    font-size: 12px;
+  }
+  @media screen and (max-width: 749px) {
+    .ai-garden-story-{{ ai_gen_id }} { padding: {{ block.settings.mobile_padding }}px; }
+    .ai-garden-story-{{ ai_gen_id }}__inner { grid-template-columns: 1fr; gap: 26px; }
+    .ai-garden-story-{{ ai_gen_id }}__media { aspect-ratio: 4 / 3; }
+    .ai-garden-story-{{ ai_gen_id }}__heading { font-size: clamp(29px, 8vw, 38px); }
+  }
+{% endstyle %}
+
+<div class="ai-garden-story-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-garden-story-{{ ai_gen_id }}__inner">
+    <div class="ai-garden-story-{{ ai_gen_id }}__media">
+      {% if story_image != blank %}
+        <img src="{{ story_image | image_url: width: 1400 }}" alt="{{ story_image.alt | default: block.settings.heading | escape }}" loading="lazy" width="{{ story_image.width }}" height="{{ story_image.height }}">
+      {% else %}
+        <div class="ai-garden-story-{{ ai_gen_id }}__empty">
+          {{ 'image' | placeholder_svg_tag }}
+          <span>{{ block.settings.image_empty_text | escape }}</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="ai-garden-story-{{ ai_gen_id }}__content">
+      {% if block.settings.eyebrow != blank %}<p class="ai-garden-story-{{ ai_gen_id }}__eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+      {% if block.settings.heading != blank %}<h2 class="ai-garden-story-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape }}</h2>{% endif %}
+      {% if block.settings.description != blank %}<p class="ai-garden-story-{{ ai_gen_id }}__description">{{ block.settings.description | escape }}</p>{% endif %}
+      <ul class="ai-garden-story-{{ ai_gen_id }}__features" aria-label="{{ block.settings.features_label | escape }}">
+        {% if block.settings.feature_one != blank %}<li class="ai-garden-story-{{ ai_gen_id }}__feature"><span class="ai-garden-story-{{ ai_gen_id }}__mark" aria-hidden="true">✓</span>{{ block.settings.feature_one | escape }}</li>{% endif %}
+        {% if block.settings.feature_two != blank %}<li class="ai-garden-story-{{ ai_gen_id }}__feature"><span class="ai-garden-story-{{ ai_gen_id }}__mark" aria-hidden="true">✓</span>{{ block.settings.feature_two | escape }}</li>{% endif %}
+        {% if block.settings.feature_three != blank %}<li class="ai-garden-story-{{ ai_gen_id }}__feature"><span class="ai-garden-story-{{ ai_gen_id }}__mark" aria-hidden="true">✓</span>{{ block.settings.feature_three | escape }}</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Garden product story",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "image_picker", "id": "story_image", "label": "Image" },
+    { "type": "text", "id": "image_empty_text", "label": "Image placeholder text", "default": "Add a product image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A softer kind of light" },
+    { "type": "text", "id": "heading", "label": "Headline", "default": "A little glow. A lovely outdoor space." },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Bring a welcoming touch of light to your garden, patio, or balcony." },
+    { "type": "text", "id": "features_label", "label": "Features accessibility label", "default": "Product highlights" },
+    { "type": "text", "id": "feature_one", "label": "Feature one", "default": "Solar powered" },
+    { "type": "text", "id": "feature_two", "label": "Feature two", "default": "Hanging design" },
+    { "type": "text", "id": "feature_three", "label": "Feature three", "default": "Made for outdoor spaces" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#F7F6F2" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#212121" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#40584B" },
+    { "type": "color", "id": "placeholder_color", "label": "Image placeholder", "default": "#EEEEEA" },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "section_padding", "label": "Desktop padding", "min": 20, "max": 80, "step": 5, "unit": "px", "default": 50 },
+    { "type": "range", "id": "mobile_padding", "label": "Mobile padding", "min": 12, "max": 40, "step": 2, "unit": "px", "default": 20 },
+    { "type": "range", "id": "corner_radius", "label": "Section corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 10 }
+  ],
+  "presets": [{ "name": "Garden product story" }],
+  "tag": null,
+  "class": "garden-product-story-block"
+}
+{% endschema %}

@@ -1,0 +1,214 @@
+<div class="key-features section-{{ section.id }}">
+  <div class="key-features__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2>{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.label != blank -%}
+      <p class="key-features__label">{{ section.settings.label }}</p>
+    {%- endif -%}
+    <ul>
+      {%- for block in section.blocks -%}
+        <li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- if section.settings.image != blank or section.settings.image_2 != blank -%}
+    <div class="key-features__media">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1200
+          | image_tag: loading: 'lazy', widths: '500, 800, 1200', sizes: '(min-width: 750px) 46vw, 100vw', alt: section.settings.heading
+        }}
+      {%- endif -%}
+      {%- if section.settings.image_2 != blank -%}
+        {{
+          section.settings.image_2
+          | image_url: width: 1200
+          | image_tag: loading: 'lazy', widths: '500, 800, 1200', sizes: '(min-width: 750px) 46vw, 100vw', alt: section.settings.heading
+        }}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+<style>
+  .section-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    color: #1f1d24;
+  }
+
+  .section-{{ section.id }} .key-features__inner,
+  .section-{{ section.id }} .key-features__media {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-{{ section.id }} h2 {
+    margin: 0;
+    font-size: calc(var(--font-heading-scale) * 2.8rem);
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .key-features__label {
+    margin: 1.6rem 0 0.8rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: {{ section.settings.accent_color }};
+  }
+
+  .section-{{ section.id }} ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .section-{{ section.id }} li {
+    position: relative;
+    padding-left: 1.6rem;
+    font-size: 1.65rem;
+    line-height: 1.5;
+  }
+
+  .section-{{ section.id }} li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: {{ section.settings.accent_color }};
+  }
+
+  .section-{{ section.id }} .key-features__media {
+    margin-top: 2.8rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .section-{{ section.id }} .key-features__media img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }} h2 {
+      font-size: calc(var(--font-heading-scale) * 3.4rem);
+      line-height: 1.15;
+    }
+
+    .section-{{ section.id }} li {
+      font-size: 1.78rem;
+      line-height: 1.55;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-{{ section.id }} h2,
+    .section-{{ section.id }} .key-features__label {
+      text-align: center;
+    }
+
+    .section-{{ section.id }} ul {
+      width: fit-content;
+      max-width: 100%;
+      margin-inline: auto;
+    }
+
+    .section-{{ section.id }} .key-features__media {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Key features",
+  "tag": "section",
+  "class": "key-features-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pulse Massage. One Pad."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "KEY FEATURES:"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Second image"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Feature"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Key features"
+    }
+  ]
+}
+{% endschema %}

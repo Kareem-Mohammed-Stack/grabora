@@ -1,0 +1,68 @@
+{%- comment -%} FAQ block — only for product.waterproof-non-slip-pvc-s template {%- endcomment -%}
+{%- if product.handle != 'waterproof-non-slip-pvc-shoe-covers' -%}
+{%- else -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="pax-shoe-fl-section--faq color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width">
+    <p class="shoe-fl-faq-kicker">{{ section.settings.title }}</p>
+    {%- if section.settings.subtitle != blank -%}
+      <p class="shoe-fl-faq-sub">{{ section.settings.subtitle }}</p>
+    {%- endif -%}
+    <div class="pax-shoe-fl-faq" style="max-width: {{ section.settings.content_width }}px;">
+      {%- for block in section.blocks -%}
+        <details class="pax-shoe-fl-faq__item" {{ block.shopify_attributes }} {% if forloop.first and section.settings.open_first %}open{% endif %}>
+          <summary>
+            <span>{{ block.settings.question }}</span>
+            <span aria-hidden="true">+</span>
+          </summary>
+          <div class="rte" style="padding: 0 0 1.2rem; opacity: 0.85;">
+            {{ block.settings.answer }}
+          </div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pax Shoe FL (FAQ)",
+  "tag": "section",
+  "class": "section pax-shoe-fl-faq-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "FAQ" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Top questions from customers." },
+    { "type": "range", "id": "content_width", "min": 600, "max": 1200, "step": 20, "default": 840, "unit": "px", "label": "Max width" },
+    { "type": "checkbox", "id": "open_first", "default": false, "label": "Open first item" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "background-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 80, "step": 4, "default": 24, "unit": "px", "label": "Padding top" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 80, "step": 4, "default": 48, "unit": "px", "label": "padding bottom" }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Are these shoe covers fully waterproof?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Yes.</p>" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Pax Shoe FL (FAQ)" }]
+}
+{% endschema %}

@@ -1,0 +1,1428 @@
+{% comment %}
+  Video Quick Shop
+  A rail of clips that sell: each card carries its product, its variants and an
+  add-to-cart that never leaves the page, and opens full size in a lightbox.
+  Distinct from the other video sections, which link out to the product page.
+  Self-contained: styles, script and every icon are scoped inline.
+{% endcomment %}
+
+{%- liquid
+  # ─── Header
+  assign show_head = section.settings.show_head
+  assign eyebrow = section.settings.eyebrow
+  assign headline = section.settings.headline
+  assign subhead = section.settings.subhead
+  assign head_align = section.settings.head_align | default: 'center'
+
+  # Liquid's and/or bind right to left with no precedence, so this is resolved
+  # one condition at a time rather than in a single expression.
+  assign has_copy = false
+  if eyebrow != blank
+    assign has_copy = true
+  endif
+  if headline != blank
+    assign has_copy = true
+  endif
+  if subhead != blank
+    assign has_copy = true
+  endif
+  assign render_head = false
+  if show_head and has_copy
+    assign render_head = true
+  endif
+
+  # ─── Rail
+  assign per_view = section.settings.per_view | default: 4
+  assign per_view_sm = section.settings.per_view_mobile | default: 1.2
+
+  # ─── Labels
+  assign atc_label = section.settings.atc_label | default: 'Add to cart'
+  assign sold_label = section.settings.sold_label | default: 'Sold out'
+  assign added_label = section.settings.added_label | default: 'Added'
+
+  # ─── Palette
+  # bg is painted and nothing else: with the transparent switch it becomes the
+  # literal keyword, and a var() fallback does not fire for a valid property.
+  assign surface = section.settings.canvas_color | default: '#F4F2EE'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+  assign arrow_bg = section.settings.arrow_bg | default: '#FFFFFF'
+
+  # An arrow sits over arbitrary photography, so no fill is safe on its own: a
+  # dark pill on a black frame and a white one on white both fall under the 3:1
+  # graphic floor. A ring in the opposite tone carries the silhouette.
+  # color_contrast returns nil on an unset pick, so probe brightness first.
+  assign arrow_ring = '#000000'
+  assign probe = arrow_bg | color_brightness
+  if probe
+    assign vs_black = arrow_bg | color_contrast: '#000000'
+    assign vs_white = arrow_bg | color_contrast: '#FFFFFF'
+    if vs_white > vs_black
+      assign arrow_ring = '#FFFFFF'
+    endif
+  endif
+
+  # ─── Width
+  assign shell_max = '1200px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1440px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+
+  # ─── Live cards
+  assign live_cards = 0
+  for block in section.blocks
+    if block.settings.show_card
+      assign live_cards = live_cards | plus: 1
+    endif
+  endfor
+
+  # A card keeps the width the merchant asked for however few are left: with a
+  # 9:16 frame, widening two cards to half the rail makes them taller than the
+  # screen. The rail is narrowed to the cards present and centred instead.
+  assign fit_view = per_view
+  if live_cards > 0 and live_cards < per_view
+    assign fit_view = live_cards
+  endif
+
+  assign arrows_on = false
+  if section.settings.show_arrows and live_cards > per_view
+    assign arrows_on = true
+  endif
+-%}
+
+{%- capture ic_play -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{%- endcapture -%}
+{%- capture ic_cart -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.2 6h14.4l-2 8H8.1L6.2 6zM3 3h2.2l.5 2H21a1 1 0 0 1 1 1.2l-2.2 9A1.4 1.4 0 0 1 18.4 16H7.4a1.4 1.4 0 0 1-1.4-1.1L3.6 5H3V3z"/></svg>{%- endcapture -%}
+{%- capture ic_check -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>{%- endcapture -%}
+{%- capture ic_loud -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>{%- endcapture -%}
+{%- capture ic_mute -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM3 9v6h4l5 5v-7.18L7.83 9H3zm16.73 10.73L4.27 4.27 3 5.54 7.46 10H3v4h4l5 5v-6.73l2.73 2.73c-.43.33-.91.6-1.43.79v2.06c1.07-.24 2.05-.72 2.88-1.38l1.85 1.85 1.27-1.27z"/></svg>{%- endcapture -%}
+{%- capture ic_close -%}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>{%- endcapture -%}
+{%- capture ic_prev -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}
+{%- capture ic_next -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}
+{%- capture ic_chev -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}
+
+{%- style -%}
+  {{ section.settings.font_head | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} .ss-clipshop {
+    --sscl-bg: {{ bg }};
+    --sscl-surface: {{ surface }};
+    --sscl-ink: {{ section.settings.text_color | default: '#211C16' }};
+    --sscl-accent: {{ section.settings.accent_color | default: '#FF5638' }};
+    --sscl-btn: {{ section.settings.button_bg | default: '#211C16' }};
+    --sscl-btn-ink: {{ section.settings.button_ink | default: '#FBFAF8' }};
+    --sscl-line: {{ section.settings.line_color | default: '#E7E2DA' }};
+
+    --sscl-shell: {{ shell_max }};
+    --sscl-gap: {{ section.settings.card_gap | default: 16 }}px;
+    --sscl-view: {{ fit_view }};
+    --sscl-aspect: {{ section.settings.card_aspect | default: '9 / 16' }};
+    --sscl-radius: {{ section.settings.card_radius | default: 14 }}px;
+
+    --sscl-head-size: {{ section.settings.head_size | default: 42 }}px;
+    --sscl-arrow: {{ section.settings.arrow_size | default: 40 }}px;
+    --sscl-arrow-bg: {{ arrow_bg }};
+    --sscl-arrow-ink: {{ section.settings.arrow_ink | default: '#211C16' }};
+    --sscl-arrow-ring: {{ arrow_ring }};
+
+    background: var(--sscl-bg);
+    color: var(--sscl-ink);
+    padding-block: {{ section.settings.pad_top | default: 80 }}px {{ section.settings.pad_bottom | default: 80 }}px;
+  }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-clipshop {
+      --sscl-view: {{ per_view_sm }};
+      --sscl-head-size: {{ section.settings.head_size_mobile | default: 28 }}px;
+      --sscl-arrow: {{ section.settings.arrow_size_mobile | default: 34 }}px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__shell {
+    max-width: var(--sscl-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.pad_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__head {
+    text-align: {{ head_align }};
+    margin-bottom: 28px;
+    max-width: 640px;
+    {% if head_align == 'center' %}margin-inline: auto;{% endif %}
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__eyebrow {
+    margin: 0 0 10px;
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .65;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__headline {
+    margin: 0;
+    font-family: {{ section.settings.font_head.family }}, {{ section.settings.font_head.fallback_families }};
+    font-weight: {{ section.settings.font_head.weight | default: 700 }};
+    font-size: var(--sscl-head-size);
+    line-height: 1.1;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__headline strong { color: var(--sscl-accent); font-weight: inherit; }
+  #shopify-section-{{ section.id }} .ss-clipshop__sub { margin: 12px 0 0; opacity: .75; line-height: 1.5; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__stage { position: relative; }
+  #shopify-section-{{ section.id }} .ss-clipshop__rail {
+    display: flex;
+    gap: var(--sscl-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin: 0; padding: 0 0 4px; list-style: none;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-{{ section.id }} .ss-clipshop__rail.is-short { justify-content: center; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__card {
+    flex: 0 0 calc((100% - (var(--sscl-gap) * (var(--sscl-view) - 1))) / var(--sscl-view));
+    scroll-snap-align: start;
+    min-width: 0;
+    position: relative;
+    border-radius: var(--sscl-radius);
+    overflow: hidden;
+    background: #000;
+  }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--sscl-aspect);
+    overflow: hidden;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__frame img,
+  #shopify-section-{{ section.id }} .ss-clipshop__frame video,
+  #shopify-section-{{ section.id }} .ss-clipshop__frame svg.ss-clipshop__media {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__clip { opacity: 0; transition: opacity .25s ease; }
+  #shopify-section-{{ section.id }} .ss-clipshop__frame.is-playing .ss-clipshop__clip { opacity: 1; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 42%, rgba(0,0,0,0) 62%);
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__open {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: 0; background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__play {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.45);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__open:hover .ss-clipshop__play { transform: scale(1.08); }
+  #shopify-section-{{ section.id }} .ss-clipshop__play svg { width: 22px; height: 22px; fill: currentColor; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__topbar {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__dur {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 7px; border-radius: 999px;
+    background: rgba(0,0,0,.5); color: #fff;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__sound {
+    margin-left: auto;
+    pointer-events: auto;
+    width: 30px; height: 30px;
+    border: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(0,0,0,.5); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__sound svg { width: 15px; height: 15px; fill: currentColor; }
+  #shopify-section-{{ section.id }} .ss-clipshop__sound [data-ss-loud] { display: none; }
+  #shopify-section-{{ section.id }} .ss-clipshop__sound.is-loud [data-ss-loud] { display: block; }
+  #shopify-section-{{ section.id }} .ss-clipshop__sound.is-loud [data-ss-muted] { display: none; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__buy {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: {% if section.settings.buy_layout == 'inset' %}10px{% else %}0{% endif %};
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip {
+    display: flex; align-items: center; gap: 9px;
+    padding: 0 12px 8px;
+    color: #fff;
+    min-width: 0;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-thumb {
+    flex: 0 0 auto; width: 38px; height: 38px;
+    border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.16);
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-thumb img,
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-thumb svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-text { min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-title {
+    display: block; font-size: 13px; font-weight: 600; line-height: 1.25;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-price { display: block; font-size: 12.5px; opacity: .9; }
+  #shopify-section-{{ section.id }} .ss-clipshop__chip-price s { opacity: .6; margin-left: 5px; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__row { display: flex; gap: 6px; padding: {% if section.settings.buy_layout == 'inset' %}0{% else %}0 10px 10px{% endif %}; }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc,
+  #shopify-section-{{ section.id }} .ss-clipshop__vtoggle {
+    border: 0; cursor: pointer;
+    background: var(--sscl-btn); color: var(--sscl-btn-ink);
+    border-radius: {% if section.settings.buy_layout == 'inset' %}999px{% else %}10px{% endif %};
+    font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 12px;
+    min-height: 42px;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc { flex: 1; min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
+  {%- comment -%}
+    The icon and the label share one wrapper, so the button's own gap and
+    align-items never reach them: inside an inline span the svg sits on the text
+    baseline and butts straight against the label. The wrapper has to be the
+    flex container itself. line-height: 1 keeps the centring exact — a leading
+    half-leading above the glyph would nudge it up by a pixel or two.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-clipshop__atc > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc [data-ss-done] { display: none; }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc.is-done [data-ss-done] { display: inline-flex; }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc.is-done [data-ss-idle] { display: none; }
+  #shopify-section-{{ section.id }} .ss-clipshop__atc[disabled] { opacity: .55; cursor: not-allowed; }
+  #shopify-section-{{ section.id }} .ss-clipshop__vtoggle { flex: 0 0 auto; max-width: 46%; }
+  #shopify-section-{{ section.id }} .ss-clipshop__vtoggle span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__vtoggle svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__variants {
+    display: none;
+    flex-wrap: wrap; gap: 5px;
+    padding: {% if section.settings.buy_layout == 'inset' %}0 0 8px{% else %}0 10px 10px{% endif %};
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__variants.is-open { display: flex; }
+  #shopify-section-{{ section.id }} .ss-clipshop__variant {
+    border: 1px solid rgba(255,255,255,.4);
+    background: rgba(0,0,0,.45); color: #fff;
+    border-radius: 8px; cursor: pointer;
+    font-size: 12px; padding: 6px 9px;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__variant[aria-pressed="true"] {
+    background: #fff; color: #111; border-color: #fff;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__variant[disabled] { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__nav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+    width: var(--sscl-arrow); height: var(--sscl-arrow);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; cursor: pointer;
+    background: var(--sscl-arrow-bg); color: var(--sscl-arrow-ink);
+    border: 1px solid var(--sscl-arrow-ring);
+    box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__nav svg { width: calc(var(--sscl-arrow) * .4); height: calc(var(--sscl-arrow) * .4); }
+  #shopify-section-{{ section.id }} .ss-clipshop__nav[hidden] { display: none; }
+  #shopify-section-{{ section.id }} .ss-clipshop__nav--prev { left: calc(var(--sscl-arrow) / -2); }
+  #shopify-section-{{ section.id }} .ss-clipshop__nav--next { right: calc(var(--sscl-arrow) / -2); }
+  @media (max-width: 900px) {
+    #shopify-section-{{ section.id }} .ss-clipshop__nav--prev { left: 2px; }
+    #shopify-section-{{ section.id }} .ss-clipshop__nav--next { right: 2px; }
+  }
+
+  /* ── Lightbox ─────────────────────────────────────────── */
+  #shopify-section-{{ section.id }} .ss-clipshop__box {
+    position: fixed; inset: 0; z-index: 9999;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,.78);
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__box.is-open { display: flex; }
+  #shopify-section-{{ section.id }} .ss-clipshop__dialog {
+    position: relative;
+    display: flex; flex-wrap: wrap;
+    width: min(940px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    background: var(--sscl-surface);
+    color: var(--sscl-ink);
+    border-radius: 16px;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-media {
+    flex: 1 1 320px; min-width: 0;
+    background: #000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-media video,
+  #shopify-section-{{ section.id }} .ss-clipshop__box-media img { width: 100%; display: block; max-height: 78vh; object-fit: contain; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-media iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-info { flex: 1 1 280px; padding: 24px; min-width: 0; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-info h3 { margin: 4px 0 6px; font-size: 20px; line-height: 1.25; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-eyebrow { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-price { margin: 0 0 14px; font-size: 15px; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-price s { opacity: .55; margin-left: 6px; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-desc { font-size: 14px; line-height: 1.55; opacity: .85; margin-bottom: 16px; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-opt {
+    border: 1px solid var(--sscl-line); background: transparent; color: inherit;
+    border-radius: 8px; padding: 7px 11px; font-size: 13px; cursor: pointer;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-opt[aria-pressed="true"] { background: var(--sscl-btn); color: var(--sscl-btn-ink); border-color: var(--sscl-btn); }
+  #shopify-section-{{ section.id }} .ss-clipshop__box-opt[disabled] { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+  #shopify-section-{{ section.id }} .ss-clipshop__close {
+    position: absolute; top: 10px; right: 10px; z-index: 2;
+    width: 34px; height: 34px; border: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(0,0,0,.55); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__close svg { width: 16px; height: 16px; fill: currentColor; }
+
+  #shopify-section-{{ section.id }} .ss-clipshop__err {
+    margin: 8px 0 0; font-size: 12.5px; color: var(--sscl-accent);
+  }
+  #shopify-section-{{ section.id }} .ss-clipshop__err[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .ss-clipshop__rail { scroll-behavior: auto; }
+    #shopify-section-{{ section.id }} .ss-clipshop__play,
+    #shopify-section-{{ section.id }} .ss-clipshop__clip { transition: none; }
+  }
+{%- endstyle -%}
+
+<div class="ss-clipshop" data-ss-clipshop data-ss-autoplay="{% if section.settings.autoplay %}true{% else %}false{% endif %}">
+  <div class="ss-clipshop__shell">
+    {%- if render_head -%}
+      <header class="ss-clipshop__head">
+        {%- if eyebrow != blank -%}<p class="ss-clipshop__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+        {%- if headline != blank -%}<h2 class="ss-clipshop__headline">{{ headline }}</h2>{%- endif -%}
+        {%- if subhead != blank -%}<p class="ss-clipshop__sub">{{ subhead | escape }}</p>{%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="ss-clipshop__stage">
+      {%- if arrows_on -%}
+        <button type="button" class="ss-clipshop__nav ss-clipshop__nav--prev" data-ss-prev aria-label="Previous clips" hidden>{{ ic_prev }}</button>
+        <button type="button" class="ss-clipshop__nav ss-clipshop__nav--next" data-ss-next aria-label="More clips">{{ ic_next }}</button>
+      {%- endif -%}
+
+      <ul class="ss-clipshop__rail{% if live_cards > 0 and live_cards < per_view %} is-short{% endif %}" data-ss-rail role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.show_card -%}
+            {%- liquid
+              assign b = block.settings
+              assign clip = b.clip
+              assign curl = b.clip_url
+
+              assign embed = ''
+              if clip == blank and curl != blank
+                if curl.type == 'youtube'
+                  assign embed = 'https://www.youtube.com/embed/' | append: curl.id | append: '?autoplay=1&rel=0&playsinline=1'
+                elsif curl.type == 'vimeo'
+                  assign embed = 'https://player.vimeo.com/video/' | append: curl.id | append: '?autoplay=1'
+                endif
+              endif
+
+              assign product = b.product
+              assign poster = b.poster
+              if poster == blank and clip != blank
+                assign poster = clip.preview_image
+              endif
+              if poster == blank and product != blank
+                assign poster = product.featured_image
+              endif
+
+              assign openable = false
+              if clip != blank
+                assign openable = true
+              elsif embed != blank
+                assign openable = true
+              endif
+
+              assign single = true
+              if product != blank and product.variants.size > 1
+                assign single = false
+              endif
+              assign chosen = nil
+              if product != blank
+                assign chosen = product.selected_or_first_available_variant
+              endif
+
+              # Only a compare-at above the selling price is a discount; a stale
+              # one would read as a saving nobody is offering.
+              assign on_sale = false
+              if product != blank and product.compare_at_price > product.price
+                assign on_sale = true
+              endif
+
+              assign media_alt = 'Shoppable clip'
+              if product != blank
+                assign media_alt = product.title
+              endif
+            -%}
+            <li class="ss-clipshop__card" data-ss-card {{ block.shopify_attributes }}>
+              <div class="ss-clipshop__frame" data-ss-frame>
+                {%- if poster != blank -%}
+                  <img src="{{ poster | image_url: width: 720 }}"
+                    srcset="{{ poster | image_url: width: 360 }} 360w, {{ poster | image_url: width: 720 }} 720w"
+                    sizes="(max-width: 749px) 86vw, 24vw"
+                    alt="{{ media_alt | escape }}"
+                    width="{{ poster.width }}" height="{{ poster.height }}" loading="lazy">
+                {%- else -%}
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'ss-clipshop__media' }}
+                {%- endif -%}
+
+                {%- if clip != blank -%}
+                  {%- comment -%}
+                    Every source is emitted rather than picking one by index:
+                    the list is not a fixed shape, and reaching for one slot
+                    leaves a card with no video whenever a single rendition
+                    came back.
+                  {%- endcomment -%}
+                  <video class="ss-clipshop__clip" data-ss-clip muted loop playsinline preload="none"
+                    {% if poster != blank %}poster="{{ poster | image_url: width: 720 }}"{% endif %}>
+                    {%- for src in clip.sources -%}
+                      <source src="{{ src.url }}" type="{{ src.mime_type }}">
+                    {%- endfor -%}
+                  </video>
+                {%- endif -%}
+
+                <span class="ss-clipshop__scrim" aria-hidden="true"></span>
+
+                {%- if openable -%}
+                  <button type="button" class="ss-clipshop__open" data-ss-open
+                    aria-label="Watch the clip for {{ media_alt | escape }}">
+                    {%- if section.settings.show_play -%}
+                      <span class="ss-clipshop__play">{{ ic_play }}</span>
+                    {%- endif -%}
+                  </button>
+                {%- endif -%}
+
+                <div class="ss-clipshop__topbar">
+                  {%- if section.settings.show_duration and clip != blank -%}
+                    <span class="ss-clipshop__dur" data-ss-dur hidden></span>
+                  {%- endif -%}
+                  {%- if section.settings.show_sound and clip != blank -%}
+                    <button type="button" class="ss-clipshop__sound" data-ss-sound aria-pressed="false" aria-label="Unmute the clip">
+                      <span data-ss-muted>{{ ic_mute }}</span>
+                      <span data-ss-loud>{{ ic_loud }}</span>
+                    </button>
+                  {%- endif -%}
+                </div>
+              </div>
+
+              {%- if product != blank -%}
+                <div class="ss-clipshop__buy">
+                  <div class="ss-clipshop__chip">
+                    <span class="ss-clipshop__chip-thumb">
+                      {%- if product.featured_image != blank -%}
+                        <img src="{{ product.featured_image | image_url: width: 96 }}" alt="" width="48" height="48" loading="lazy">
+                      {%- elsif poster != blank -%}
+                        <img src="{{ poster | image_url: width: 96 }}" alt="" width="48" height="48" loading="lazy">
+                      {%- endif -%}
+                    </span>
+                    <span class="ss-clipshop__chip-text">
+                      <span class="ss-clipshop__chip-title">{{ product.title | escape }}</span>
+                      <span class="ss-clipshop__chip-price" data-ss-price>
+                        {%- if product.price_varies -%}
+                          {{ product.price_min | money }}
+                        {%- else -%}
+                          {{ product.price | money }}
+                          {%- if on_sale %}<s>{{ product.compare_at_price | money }}</s>{% endif -%}
+                        {%- endif -%}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div class="ss-clipshop__row">
+                    {%- if product.available -%}
+                      <button type="button" class="ss-clipshop__atc" data-ss-add
+                        data-variant="{{ chosen.id }}"
+                        aria-label="Add {{ product.title | escape }} to cart">
+                        <span data-ss-idle>{{ ic_cart }}{{ atc_label | escape }}</span>
+                        <span data-ss-done>{{ ic_check }}{{ added_label | escape }}</span>
+                      </button>
+                      {%- unless single -%}
+                        <button type="button" class="ss-clipshop__vtoggle" data-ss-vtoggle
+                          aria-expanded="false" aria-label="Choose options for {{ product.title | escape }}">
+                          <span data-ss-vlabel>{{ chosen.title | escape }}</span>{{ ic_chev }}
+                        </button>
+                      {%- endunless -%}
+                    {%- else -%}
+                      <button type="button" class="ss-clipshop__atc" disabled>
+                        <span data-ss-idle>{{ sold_label | escape }}</span>
+                      </button>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if product.available and single == false -%}
+                    <div class="ss-clipshop__variants" data-ss-variants role="group" aria-label="Choose a variant">
+                      {%- for v in product.variants -%}
+                        <button type="button" class="ss-clipshop__variant"
+                          aria-pressed="{% if v.id == chosen.id %}true{% else %}false{% endif %}"
+                          data-ss-variant="{{ v.id }}"
+                          data-price="{{ v.price | money }}"
+                          data-compare="{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money }}{% endif %}"
+                          data-title="{{ v.title | escape }}"
+                          {% unless v.available %}disabled{% endunless %}>{{ v.title | escape }}</button>
+                      {%- endfor -%}
+                    </div>
+                  {%- endif -%}
+
+                  <p class="ss-clipshop__err" data-ss-error hidden></p>
+                </div>
+              {%- endif -%}
+
+              {%- comment -%} Cloned into the lightbox on open. {%- endcomment -%}
+              <template data-ss-source>
+                <div class="ss-clipshop__box-media">
+                  {%- if clip != blank -%}
+                    <video controls playsinline preload="none"
+                      {% if poster != blank %}poster="{{ poster | image_url: width: 1280 }}"{% endif %}>
+                      {%- for src in clip.sources -%}
+                        <source src="{{ src.url }}" type="{{ src.mime_type }}">
+                      {%- endfor -%}
+                    </video>
+                  {%- elsif embed != blank -%}
+                    <iframe data-ss-embed data-src="{{ embed }}" title="Clip for {{ media_alt | escape }}"
+                      allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                  {%- elsif poster != blank -%}
+                    <img src="{{ poster | image_url: width: 1280 }}" alt="{{ media_alt | escape }}" loading="lazy">
+                  {%- endif -%}
+                </div>
+                <div class="ss-clipshop__box-info">
+                  {%- if b.box_eyebrow != blank -%}<p class="ss-clipshop__box-eyebrow">{{ b.box_eyebrow | escape }}</p>{%- endif -%}
+                  {%- if product != blank -%}
+                    <h3>{{ product.title | escape }}</h3>
+                    <p class="ss-clipshop__box-price" data-ss-price>
+                      {%- if product.price_varies -%}
+                        {{ product.price_min | money }}
+                      {%- else -%}
+                        {{ product.price | money }}
+                        {%- if on_sale %}<s>{{ product.compare_at_price | money }}</s>{% endif -%}
+                      {%- endif -%}
+                    </p>
+                  {%- elsif b.box_eyebrow != blank -%}
+                    <h3>{{ b.box_eyebrow | escape }}</h3>
+                  {%- endif -%}
+                  {%- if b.box_text != blank -%}
+                    <div class="ss-clipshop__box-desc">{{ b.box_text }}</div>
+                  {%- endif -%}
+
+                  {%- if product != blank -%}
+                    {%- if product.available -%}
+                      {%- unless single -%}
+                        <div class="ss-clipshop__box-opts" data-ss-variants role="group" aria-label="Choose a variant">
+                          {%- for v in product.variants -%}
+                            <button type="button" class="ss-clipshop__box-opt"
+                              aria-pressed="{% if v.id == chosen.id %}true{% else %}false{% endif %}"
+                              data-ss-variant="{{ v.id }}"
+                              data-price="{{ v.price | money }}"
+                              data-compare="{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money }}{% endif %}"
+                              data-title="{{ v.title | escape }}"
+                              {% unless v.available %}disabled{% endunless %}>{{ v.title | escape }}</button>
+                          {%- endfor -%}
+                        </div>
+                      {%- endunless -%}
+                      <button type="button" class="ss-clipshop__atc" data-ss-add data-variant="{{ chosen.id }}"
+                        aria-label="Add {{ product.title | escape }} to cart">
+                        <span data-ss-idle>{{ ic_cart }}{{ atc_label | escape }}</span>
+                        <span data-ss-done>{{ ic_check }}{{ added_label | escape }}</span>
+                      </button>
+                    {%- else -%}
+                      <button type="button" class="ss-clipshop__atc" disabled>
+                        <span data-ss-idle>{{ sold_label | escape }}</span>
+                      </button>
+                    {%- endif -%}
+                    <p class="ss-clipshop__err" data-ss-error hidden></p>
+                  {%- endif -%}
+                </div>
+              </template>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+
+  <div class="ss-clipshop__box" data-ss-box role="dialog" aria-modal="true" aria-label="Shoppable clip" hidden>
+    <div class="ss-clipshop__dialog" data-ss-dialog>
+      <button type="button" class="ss-clipshop__close" data-ss-close aria-label="Close">{{ ic_close }}</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('#shopify-section-{{ section.id }} [data-ss-clipshop]');
+    if (!root) return;
+
+    var rail = root.querySelector('[data-ss-rail]');
+    var prev = root.querySelector('[data-ss-prev]');
+    var next = root.querySelector('[data-ss-next]');
+    var box = root.querySelector('[data-ss-box]');
+    var dialog = root.querySelector('[data-ss-dialog]');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* ── Rail ─────────────────────────────────────────── */
+    function syncArrows() {
+      if (!rail || !prev || !next) return;
+      var max = rail.scrollWidth - rail.clientWidth;
+      prev.hidden = rail.scrollLeft <= 4;
+      next.hidden = rail.scrollLeft >= max - 4;
+    }
+    function step(dir) {
+      if (!rail) return;
+      var card = rail.querySelector('[data-ss-card]');
+      // A whole card plus its gap, so the rail lands on a card edge instead of
+      // drifting a fixed number of pixels out of alignment.
+      var span = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).gap || 0) : 320;
+      rail.scrollBy({ left: dir * span, behavior: calm.matches ? 'auto' : 'smooth' });
+    }
+    if (rail) {
+      rail.addEventListener('scroll', function () { window.requestAnimationFrame(syncArrows); }, { passive: true });
+      window.addEventListener('resize', syncArrows);
+      syncArrows();
+    }
+    if (prev) prev.addEventListener('click', function () { step(-1); });
+    if (next) next.addEventListener('click', function () { step(1); });
+
+    /* ── Autoplay in view ─────────────────────────────── */
+    // Never for reduced-motion visitors, and only while the card is on screen:
+    // a rail of a dozen clips all decoding at once is the whole page's budget.
+    var autoplay = root.getAttribute('data-ss-autoplay') === 'true' && !calm.matches;
+    if (autoplay && 'IntersectionObserver' in window) {
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var video = entry.target;
+          var frame = video.closest('[data-ss-frame]');
+          if (entry.isIntersecting) {
+            var started = video.play();
+            if (started && started.catch) started.catch(function () {});
+            if (frame) frame.classList.add('is-playing');
+          } else {
+            video.pause();
+            if (frame) frame.classList.remove('is-playing');
+          }
+        });
+      }, { threshold: 0.5 });
+      root.querySelectorAll('[data-ss-clip]').forEach(function (v) { seen.observe(v); });
+    }
+
+    root.querySelectorAll('[data-ss-clip]').forEach(function (video) {
+      var badge = video.closest('[data-ss-frame]').querySelector('[data-ss-dur]');
+      if (!badge) return;
+      video.addEventListener('loadedmetadata', function () {
+        if (!isFinite(video.duration) || !video.duration) return;
+        var m = Math.floor(video.duration / 60);
+        var s = Math.floor(video.duration % 60);
+        badge.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+        badge.hidden = false;
+      });
+      // preload="none" means metadata never arrives on its own.
+      if (video.preload === 'none') video.preload = 'metadata';
+    });
+
+    /* ── Cart ─────────────────────────────────────────── */
+    function money(el, price, compare) {
+      if (!el) return;
+      el.textContent = price;
+      if (compare) {
+        var s = document.createElement('s');
+        s.textContent = compare;
+        el.appendChild(s);
+      }
+    }
+
+    function addToCart(button) {
+      var id = button.getAttribute('data-variant');
+      var scope = button.closest('[data-ss-card]') || button.closest('.ss-clipshop__box-info');
+      var error = scope ? scope.querySelector('[data-ss-error]') : null;
+      if (!id) return;
+
+      button.disabled = true;
+      if (error) { error.hidden = true; error.textContent = ''; }
+
+      fetch(window.Shopify && window.Shopify.routes && window.Shopify.routes.root
+        ? window.Shopify.routes.root + 'cart/add.js'
+        : '/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ items: [{ id: Number(id), quantity: 1 }] }),
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            if (!res.ok) throw new Error(data && data.description ? data.description : 'Could not add to cart');
+            return data;
+          });
+        })
+        .then(function () {
+          button.classList.add('is-done');
+          // Themes listen for their own events; publish a standard one and let
+          // the theme refresh its cart however it does.
+          document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
+          document.dispatchEvent(new CustomEvent('cart:build', { bubbles: true }));
+          setTimeout(function () { button.classList.remove('is-done'); }, 2200);
+        })
+        .catch(function (err) {
+          if (error) { error.textContent = err.message; error.hidden = false; }
+        })
+        .finally(function () { button.disabled = false; });
+    }
+
+    function chooseVariant(button) {
+      var group = button.closest('[data-ss-variants]');
+      if (!group) return;
+      group.querySelectorAll('[data-ss-variant]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === button));
+      });
+      var scope = button.closest('[data-ss-card]') || button.closest('.ss-clipshop__box-info');
+      if (!scope) return;
+      var add = scope.querySelector('[data-ss-add]');
+      if (add) add.setAttribute('data-variant', button.getAttribute('data-ss-variant'));
+      money(scope.querySelector('[data-ss-price]'), button.getAttribute('data-price'), button.getAttribute('data-compare'));
+      var label = scope.querySelector('[data-ss-vlabel]');
+      if (label) label.textContent = button.getAttribute('data-title') || '';
+    }
+
+    /* ── Lightbox ─────────────────────────────────────── */
+    var lastFocus = null;
+
+    function closeBox() {
+      if (!box || !box.classList.contains('is-open')) return;
+      box.classList.remove('is-open');
+      box.hidden = true;
+      // Remove the clone entirely: leaving an iframe in the DOM keeps a
+      // YouTube player running with sound behind a closed dialog.
+      dialog.querySelectorAll('.ss-clipshop__box-media, .ss-clipshop__box-info').forEach(function (n) { n.remove(); });
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    }
+
+    function openBox(card) {
+      var source = card.querySelector('[data-ss-source]');
+      if (!source || !box) return;
+      lastFocus = document.activeElement;
+      var clone = source.content.cloneNode(true);
+      var frame = clone.querySelector('[data-ss-embed]');
+      if (frame) frame.src = frame.getAttribute('data-src');
+      dialog.appendChild(clone);
+      box.hidden = false;
+      box.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      var focusable = dialog.querySelector('button:not([disabled]), video');
+      if (focusable) focusable.focus();
+    }
+
+    root.addEventListener('click', function (event) {
+      var open = event.target.closest('[data-ss-open]');
+      if (open) { openBox(open.closest('[data-ss-card]')); return; }
+
+      var sound = event.target.closest('[data-ss-sound]');
+      if (sound) {
+        var video = sound.closest('[data-ss-frame]').querySelector('[data-ss-clip]');
+        if (!video) return;
+        video.muted = !video.muted;
+        if (!video.muted && video.paused) {
+          var p = video.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        sound.classList.toggle('is-loud', !video.muted);
+        sound.setAttribute('aria-pressed', String(!video.muted));
+        sound.setAttribute('aria-label', video.muted ? 'Unmute the clip' : 'Mute the clip');
+        return;
+      }
+
+      var toggle = event.target.closest('[data-ss-vtoggle]');
+      if (toggle) {
+        var panel = toggle.closest('[data-ss-card]').querySelector('[data-ss-variants]');
+        if (!panel) return;
+        var open2 = panel.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(open2));
+        return;
+      }
+
+      var variant = event.target.closest('[data-ss-variant]');
+      if (variant) { chooseVariant(variant); return; }
+
+      var add = event.target.closest('[data-ss-add]');
+      if (add) { addToCart(add); }
+    });
+
+    if (box) {
+      box.addEventListener('click', function (event) {
+        if (event.target === box || event.target.closest('[data-ss-close]')) closeBox();
+        var variant = event.target.closest('[data-ss-variant]');
+        if (variant) { chooseVariant(variant); return; }
+        var add = event.target.closest('[data-ss-add]');
+        if (add) addToCart(add);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeBox();
+      });
+    }
+  })();
+</script>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Video Quick Shop",
+  "tag": "section",
+  "class": "ss-clipshop-section sshop-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_head",
+      "label": "Show the header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Seen in action"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "headline",
+      "label": "Headline",
+      "info": "Bold any words to tint them with the accent colour.",
+      "default": "Watch it, then <strong>add it to your cart</strong>"
+    },
+    {
+      "type": "text",
+      "id": "subhead",
+      "label": "Subheading",
+      "default": "Real clips, shoppable on the spot — no trip to the product page."
+    },
+    {
+      "type": "select",
+      "id": "head_align",
+      "label": "Header alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "font_picker",
+      "id": "font_head",
+      "label": "Headline font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Headline size (desktop)",
+      "min": 22,
+      "max": 64,
+      "step": 1,
+      "default": 42,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Headline size (mobile)",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Rail"
+    },
+    {
+      "type": "range",
+      "id": "per_view",
+      "label": "Clips visible (desktop)",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "per_view_mobile",
+      "label": "Clips visible (mobile)",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between clips",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "card_aspect",
+      "label": "Clip shape",
+      "options": [
+        {
+          "value": "9 / 16",
+          "label": "Vertical 9:16"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        }
+      ],
+      "default": "9 / 16"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true,
+      "info": "Hidden automatically when every clip already fits."
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size (desktop)",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size_mobile",
+      "label": "Arrow size (mobile)",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "default": 34,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg",
+      "label": "Arrow background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "arrow_ink",
+      "label": "Arrow icon",
+      "default": "#211C16"
+    },
+    {
+      "type": "header",
+      "content": "Playback"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay muted while in view",
+      "default": true,
+      "info": "Always off for visitors who ask for reduced motion, and a clip stops when it scrolls away."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sound",
+      "label": "Show the sound toggle",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_play",
+      "label": "Show the play button",
+      "default": true,
+      "info": "The card stays tappable either way."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_duration",
+      "label": "Show the clip length",
+      "default": false,
+      "info": "Uploaded clips only."
+    },
+    {
+      "type": "header",
+      "content": "Buying"
+    },
+    {
+      "type": "select",
+      "id": "buy_layout",
+      "label": "Buy bar style",
+      "options": [
+        {
+          "value": "bleed",
+          "label": "Full-bleed"
+        },
+        {
+          "value": "inset",
+          "label": "Inset, rounded"
+        }
+      ],
+      "default": "bleed"
+    },
+    {
+      "type": "text",
+      "id": "atc_label",
+      "label": "Add to cart label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "added_label",
+      "label": "Confirmation label",
+      "default": "Added"
+    },
+    {
+      "type": "text",
+      "id": "sold_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#F4F2EE"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#211C16"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#FF5638"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "default": "#211C16"
+    },
+    {
+      "type": "color",
+      "id": "button_ink",
+      "label": "Button text",
+      "default": "#FBFAF8"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Borders",
+      "default": "#E7E2DA"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "clip",
+      "name": "Clip",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_card",
+          "label": "Show this clip",
+          "default": true
+        },
+        {
+          "type": "video",
+          "id": "clip",
+          "label": "Video",
+          "info": "Plays muted on the card and full size with sound in the popup."
+        },
+        {
+          "type": "video_url",
+          "id": "clip_url",
+          "label": "External video",
+          "accept": [
+            "youtube",
+            "vimeo"
+          ],
+          "info": "Used only when no video is uploaded. The card shows the cover; the popup plays it."
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Cover image",
+          "info": "Optional. Falls back to the video preview, then the product image."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Drives the price, the variants and add to cart."
+        },
+        {
+          "type": "text",
+          "id": "box_eyebrow",
+          "label": "Popup kicker"
+        },
+        {
+          "type": "richtext",
+          "id": "box_text",
+          "label": "Popup description"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "SShop:Video Quick Shop",
+      "blocks": [
+        {
+          "type": "clip",
+          "settings": {
+            "box_eyebrow": "As seen in the clip"
+          }
+        },
+        {
+          "type": "clip",
+          "settings": {
+            "box_eyebrow": "Styled by the team"
+          }
+        },
+        {
+          "type": "clip",
+          "settings": {
+            "box_eyebrow": "Behind the make"
+          }
+        },
+        {
+          "type": "clip",
+          "settings": {
+            "box_eyebrow": "On repeat"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

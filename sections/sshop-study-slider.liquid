@@ -1,0 +1,994 @@
+{% liquid
+
+%}
+<style>
+  #shopify-section-{{ section.id }} {
+    --slider-bg: {{ section.settings.bg_color }};
+    --slider-text: {{ section.settings.text_color }};
+    --slider-heading: {{ section.settings.heading_color }};
+    --slider-accent: {{ section.settings.accent_color }};
+    --slider-card-bg: {{ section.settings.card_bg }};
+    --slider-btn-bg: {{ section.settings.button_bg }};
+    --slider-btn-border: {{ section.settings.button_border }};
+  }
+
+  #shopify-section-{{ section.id }} .img-card-main {
+    background: var(--slider-bg);
+  }
+
+  #shopify-section-{{ section.id }} .cst-card-main {
+    max-width: {{ section.settings.max_width }}px;
+    margin: auto;
+    padding: {{ section.settings.padding_top }}px {{ section.settings.side_padding }}px {{ section.settings.padding_bottom }}px;
+  }
+
+  #shopify-section-{{ section.id }} .card-slider-main {
+    position: relative;
+  }
+
+  #shopify-section-{{ section.id }} .slider-container {
+    overflow: hidden;
+    width: 100%;
+    max-width: calc({{ section.settings.card_width }}px * 2 + {{ section.settings.card_gap }}px);
+    margin: 0 auto;
+  }
+
+  #shopify-section-{{ section.id }} .cst-slider-track {
+    display: flex;
+    transition: transform 0.4s ease;
+    will-change: transform;
+    gap: {{ section.settings.card_gap }}px;
+  }
+
+  #shopify-section-{{ section.id }} .cst-card {
+    min-width: {{ section.settings.card_width }}px;
+    max-width: {{ section.settings.card_width }}px;
+    background: var(--slider-card-bg);
+    border-radius: {{ section.settings.card_radius }}px;
+    overflow: hidden;
+    {% if section.settings.card_max_height > 0 %}
+    max-height: {{ section.settings.card_max_height }}px;
+    {% endif %}
+  }
+
+  #shopify-section-{{ section.id }} .cst-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .slide-card-btn {
+    position: absolute;
+    top: 44%;
+    width: 100%;
+    transform: translateY(-44%);
+    display: flex;
+    justify-content: space-between;
+    z-index: 1;
+    height: 0;
+  }
+
+  #shopify-section-{{ section.id }} .slide-card-btn button {
+    display: flex;
+    width: {{ section.settings.button_size }}px;
+    height: {{ section.settings.button_size }}px;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: {{ section.settings.button_border_width }}px solid var(--slider-btn-border);
+    background: var(--slider-btn-bg);
+    box-shadow: 0px 6px 20px -6px rgba(30, 46, 72, 0.15);
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+
+  #shopify-section-{{ section.id }} .slide-card-btn button:hover {
+    opacity: 0.85;
+  }
+
+  #shopify-section-{{ section.id }} .slide-card-btn button svg path {
+    fill: var(--slider-btn-border);
+  }
+
+  #shopify-section-{{ section.id }} .he-main p {
+    color: var(--slider-heading);
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: 1.4;
+    max-width: 760px;
+    margin: auto;
+    margin-bottom: 16px;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  #shopify-section-{{ section.id }} .cst-card-main h3 {
+    color: var(--slider-text);
+    font-size: {{ section.settings.subheading_size }}px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-transform: uppercase;
+    margin: 0;
+    text-align: center;
+    margin-bottom: {{ section.settings.header_margin }}px;
+  }
+
+  #shopify-section-{{ section.id }} .bott-tran-wid {
+    max-width: 1252px;
+    margin: 0 auto;
+    margin-top: {{ section.settings.stats_margin_top }}px;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-three {
+    display: grid;
+    gap: {{ section.settings.stats_gap }}px;
+    width: 100%;
+    grid-template-columns: repeat({{ section.settings.stats_columns }}, 1fr);
+  }
+
+  #shopify-section-{{ section.id }} .bottom-three .btm-child {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-three .btm-child svg {
+    min-width: fit-content;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-three .btm-child svg path {
+    stroke: var(--slider-accent);
+  }
+
+  #shopify-section-{{ section.id }} .bottom-three .btm-child h2 {
+    color: var(--slider-accent);
+    font-size: {{ section.settings.stats_heading_size }}px;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: 0;
+    margin: 0;
+  }
+
+  #shopify-section-{{ section.id }} .bottom-three .btm-child p {
+    font-size: {{ section.settings.stats_text_size }}px;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: 0;
+    margin: 0;
+    color: var(--slider-text);
+  }
+
+  /* Mobile Styles */
+  @media screen and (max-width: 767px) {
+    #shopify-section-{{ section.id }} .cst-card-main {
+      padding: {{ section.settings.mobile_padding_top }}px 20px {{ section.settings.mobile_padding_bottom }}px;
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .cst-card-main h3 {
+      font-size: 14px;
+      line-height: normal;
+      margin-bottom: 4px;
+      text-transform: capitalize;
+    }
+
+    #shopify-section-{{ section.id }} .he-main p {
+      font-size: calc({{ section.settings.heading_size }}px * 0.7);
+      line-height: normal;
+      margin-bottom: 30px;
+    }
+
+    #shopify-section-{{ section.id }} .cst-card {
+      min-width: 100%;
+      max-width: 100%;
+      border-radius: 6px;
+    }
+
+    #shopify-section-{{ section.id }} .slide-card-btn {
+      position: static;
+      transform: none;
+      justify-content: center;
+      margin-top: 28px;
+      gap: 16px;
+      height: auto;
+    }
+
+    #shopify-section-{{ section.id }} .slide-card-btn button {
+      width: 48px;
+      height: 48px;
+      border-width: 3px;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-three {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-three .btm-child h2 {
+      font-size: 20px;
+    }
+
+    #shopify-section-{{ section.id }} .bottom-three .btm-child p {
+      font-size: 10px;
+    }
+
+    #shopify-section-{{ section.id }} .bott-tran-wid {
+      padding: 0 20px;
+    }
+  }
+
+  {% if section.settings.show_stats == false %}
+    #shopify-section-{{ section.id }} .bott-tran-wid {
+      display: none;
+    }
+  {% endif %}
+</style>
+
+<section class="{{ section.id }} img-card-main">
+  <div class="cst-card-main">
+    <div class="he-main">{{ section.settings.main_head }}</div>
+    <h3>{{ section.settings.subhae }}</h3>
+
+    <div class="card-slider-main">
+      <div class="slider-container" id="sliderContainer">
+        <div class="cst-slider-track" id="sliderTrack">
+          {% for block in section.blocks %}
+{% liquid
+assign sshop_block_de_img = block.settings.de_img
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_de_img = block.settings.de_img
+if sshop_block_de_img == blank and section.settings.sshop_demo_images
+  assign sshop_block_de_img = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-chairs-feature-e6bc966d808a.jpg'
+endif
+when 1
+assign sshop_block_de_img = block.settings.de_img
+if sshop_block_de_img == blank and section.settings.sshop_demo_images
+  assign sshop_block_de_img = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-cushions-hero-79c10ebdf70c.jpg'
+endif
+when 2
+assign sshop_block_de_img = block.settings.de_img
+if sshop_block_de_img == blank and section.settings.sshop_demo_images
+  assign sshop_block_de_img = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-mugs-story-7397b0a2d4ea.jpg'
+endif
+when 3
+
+when 4
+
+when 5
+
+when 6
+
+endcase
+endif
+%}
+            {% if block.type == 'image-block' %}
+              <div class="cst-card">
+                <img src="{% if sshop_block_de_img.width != blank %}{{ sshop_block_de_img | image_url: width: 1200 }}{% else %}{{ sshop_block_de_img | escape }}{% endif %}" alt="Before After Image" width="{{ sshop_block_de_img.width | default: 1200 }}" height="{{ sshop_block_de_img.height | default: 1200 }}">
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="slide-card-btn">
+        <button class="card-left-btn" onclick="moveToPrev()">
+          <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <mask id="mask0_4929_13894" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="25" height="24">
+              <path d="M0.25 24H24.25V0H0.25V24Z" fill="white"/>
+            </mask>
+            <g mask="url(#mask0_4929_13894)">
+              <path d="M8.078 13.0033L13.442 18.3672L12.028 19.7812L4.25 12.0033L12.028 4.2253L13.442 5.6392L8.078 11.0033H20.25V13.0033H8.078Z" fill="white"/>
+            </g>
+          </svg>
+        </button>
+        <button class="card-right-btn" onclick="moveToNext()">
+          <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <mask id="mask0_4929_13901" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="25" height="24">
+              <path d="M24.25 4.19629e-06L0.25 0L0.249996 24L24.25 24L24.25 4.19629e-06Z" fill="white"/>
+            </mask>
+            <g mask="url(#mask0_4929_13901)">
+              <path d="M16.422 10.9967L11.058 5.63275L12.472 4.21875L20.25 11.9967L12.472 19.7747L11.058 18.3608L16.422 12.9967L4.25 12.9967L4.25 10.9967L16.422 10.9967Z" fill="white"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="bott-tran-wid">
+      <div class="bottom-three">
+        {% for block in section.blocks %}
+{% liquid
+assign sshop_block_de_img = block.settings.de_img
+if section.settings.sshop_demo_images
+case forloop.index0
+when 0
+assign sshop_block_de_img = block.settings.de_img
+if sshop_block_de_img == blank and section.settings.sshop_demo_images
+  assign sshop_block_de_img = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-chairs-feature-e6bc966d808a.jpg'
+endif
+when 1
+assign sshop_block_de_img = block.settings.de_img
+if sshop_block_de_img == blank and section.settings.sshop_demo_images
+  assign sshop_block_de_img = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-cushions-hero-79c10ebdf70c.jpg'
+endif
+when 2
+assign sshop_block_de_img = block.settings.de_img
+if sshop_block_de_img == blank and section.settings.sshop_demo_images
+  assign sshop_block_de_img = 'https://storage.googleapis.com/theme-sections/assets/sshop-preset-mugs-story-7397b0a2d4ea.jpg'
+endif
+when 3
+
+when 4
+
+when 5
+
+when 6
+
+endcase
+endif
+%}
+          {% if block.type == 'text-block' %}
+            <div class="btm-child">
+              <svg xmlns="http://www.w3.org/2000/svg" width="2" height="102" viewBox="0 0 2 102" fill="none">
+                <path d="M1 1L0.999996 101" stroke="#007E60" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <div class="h2-p">
+                <h2>{{ block.settings.btm_heading }}</h2>
+                {{ block.settings.btm_description }}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% javascript %}
+document.addEventListener('DOMContentLoaded', function () {
+  const track = document.getElementById('sliderTrack');
+  const container = document.getElementById('sliderContainer');
+  let cards = Array.from(track.children);
+  const cloneCount = cards.length;
+
+  let isTransitioning = false;
+
+  function cloneSlides() {
+    // Clone all cards for the end
+    cards.forEach(card => {
+      const clone = card.cloneNode(true);
+      clone.classList.add('clone');
+      track.appendChild(clone);
+    });
+
+    // Clone all cards for the beginning (in reverse)
+    [...cards].reverse().forEach(card => {
+      const clone = card.cloneNode(true);
+      clone.classList.add('clone');
+      track.insertBefore(clone, track.firstChild);
+    });
+
+    // Update cards reference
+    cards = Array.from(track.children);
+  }
+
+  cloneSlides();
+
+  let currentIndex = cloneCount; // Start at the first original slide
+  let cardWidth = cards[0].offsetWidth + 24;
+
+  function updateSlider(transition = true) {
+    if (transition) {
+      track.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+    } else {
+      track.style.transition = 'none';
+    }
+    track.style.transform = `translateX(-${cardWidth * currentIndex}px)`;
+  }
+
+  window.moveToNext = function () {
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    currentIndex++;
+    updateSlider(true);
+
+    track.addEventListener('transitionend', () => {
+      if (currentIndex >= cards.length - cloneCount) {
+        currentIndex = cloneCount;
+        updateSlider(false);
+      }
+      isTransitioning = false;
+    }, { once: true });
+  };
+
+  window.moveToPrev = function () {
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    currentIndex--;
+    updateSlider(true);
+
+    track.addEventListener('transitionend', () => {
+      if (currentIndex < cloneCount) {
+        currentIndex = cards.length - cloneCount - 1;
+        updateSlider(false);
+      }
+      isTransitioning = false;
+    }, { once: true });
+  };
+
+  // Drag/Swipe
+  let isDragging = false;
+  let startX = 0;
+
+  container.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    startX = e.pageX;
+  });
+
+  container.addEventListener('mouseup', () => isDragging = false);
+  container.addEventListener('mouseleave', () => isDragging = false);
+  container.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const x = e.pageX;
+    const walk = x - startX;
+    if (Math.abs(walk) > 50) {
+      walk < 0 ? moveToNext() : moveToPrev();
+      isDragging = false;
+    }
+  });
+
+  container.addEventListener('touchstart', (e) => {
+    isDragging = true;
+    startX = e.touches[0].clientX;
+  });
+
+  container.addEventListener('touchend', () => isDragging = false);
+  container.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    const x = e.touches[0].clientX;
+    const walk = x - startX;
+    if (Math.abs(walk) > 50) {
+      walk < 0 ? moveToNext() : moveToPrev();
+      isDragging = false;
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    cardWidth = cards[0].offsetWidth + 24;
+    updateSlider(false);
+  });
+
+  window.addEventListener('load', () => {
+    cardWidth = cards[0].offsetWidth + 24;
+    updateSlider(false);
+  });
+});
+{% endjavascript %}
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Study Slider",
+  "tag": "section",
+  "class": "case-study-slider-section sshop-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sshop_demo_images",
+      "label": "Use sample images for empty fields",
+      "default": true,
+      "info": "Your selected images always take priority. Turn off to remove all sample images."
+    },
+    {
+      "type": "header",
+      "content": "Header Content"
+    },
+    {
+      "type": "text",
+      "id": "subhae",
+      "label": "Subheading",
+      "default": "Inside the atelier"
+    },
+    {
+      "type": "richtext",
+      "id": "main_head",
+      "label": "Main Heading",
+      "default": "<p>Made with care. Designed to stay.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max Width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "default": 1440,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 20,
+      "max": 200,
+      "step": 10,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 20,
+      "max": 200,
+      "step": 10,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "side_padding",
+      "label": "Side Padding",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "default": 48,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile Padding Top",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 30,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile Padding Bottom",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 70,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "min": 24,
+      "max": 56,
+      "step": 2,
+      "default": 36,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading Weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading Size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "header_margin",
+      "label": "Header Bottom Margin",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "default": 48,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Slider Settings"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card Width",
+      "min": 400,
+      "max": 800,
+      "step": 10,
+      "default": 610,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap Between Cards",
+      "min": 10,
+      "max": 50,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card Border Radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_max_height",
+      "label": "Card Max Height (0 = auto)",
+      "min": 0,
+      "max": 800,
+      "step": 10,
+      "default": 550,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Navigation Buttons"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button Size",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Button Border Width",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 5,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Stats Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stats",
+      "label": "Show Stats Section",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "stats_columns",
+      "label": "Stats Columns",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "stats_margin_top",
+      "label": "Stats Top Margin",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 50,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "stats_gap",
+      "label": "Stats Gap",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "stats_heading_size",
+      "label": "Stats Heading Size",
+      "min": 24,
+      "max": 56,
+      "step": 2,
+      "default": 36,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "stats_text_size",
+      "label": "Stats Text Size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Stats)",
+      "default": "#007E60"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button Background",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "color",
+      "id": "button_border",
+      "label": "Button Border/Arrow Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image-block",
+      "name": "Slide Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "de_img",
+          "label": "Upload Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image Alt Text"
+        }
+      ]
+    },
+    {
+      "type": "text-block",
+      "name": "Stat Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "btm_heading",
+          "label": "Stat Number",
+          "default": "998+"
+        },
+        {
+          "type": "richtext",
+          "id": "btm_description",
+          "label": "Stat Description",
+          "default": "<p>Happy customers</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Study Slider",
+      "settings": {
+        "subhae": "Inside the atelier",
+        "main_head": "<p>Made with care. Designed to stay.</p>",
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "sshop_demo_images": true
+      },
+      "blocks": [
+        {
+          "type": "image-block",
+          "settings": {}
+        },
+        {
+          "type": "image-block",
+          "settings": {}
+        },
+        {
+          "type": "image-block",
+          "settings": {}
+        },
+        {
+          "type": "text-block",
+          "settings": {
+            "btm_heading": "01",
+            "btm_description": "<p>Considered materials</p>"
+          }
+        },
+        {
+          "type": "text-block",
+          "settings": {
+            "btm_heading": "02",
+            "btm_description": "<p>Everyday comfort</p>"
+          }
+        },
+        {
+          "type": "text-block",
+          "settings": {
+            "btm_heading": "03",
+            "btm_description": "<p>Thoughtful details</p>"
+          }
+        },
+        {
+          "type": "text-block",
+          "settings": {
+            "btm_heading": "04",
+            "btm_description": "<p>Made for your home</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

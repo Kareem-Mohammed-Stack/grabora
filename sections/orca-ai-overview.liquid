@@ -1,0 +1,442 @@
+{%- liquid
+  assign overview_meta = product.metafields.ai_overview
+  assign overview_status = overview_meta.status.value | default: 'generated'
+  assign overview = overview_meta.content.value
+
+  assign clean_title = product.title | remove: 'Grabora' | strip
+
+  if product != blank and overview_status == 'generated'
+    assign show_section = true
+  else
+    assign show_section = false
+  endif
+
+  # Fallback content if metafields are not yet synced from Shopify Admin
+  if overview == blank and show_section
+    if product.handle contains 'baby-carrier'
+      assign intro_text = 'The Grabora Lightweight Breathable Baby Carrier is an ergonomic baby carrier designed for everyday convenience and comfortable transport during family outings and walks.'
+      assign f_1 = 'Constructed with lightweight materials designed for convenient everyday use without excess bulk.'
+      assign f_2 = 'Includes an integrated sun protection shade to help shield baby from direct sunlight outdoors.'
+      assign f_3 = 'Features a wind-resistant cover for added comfort and protection during seasonal weather shifts.'
+      assign f_4 = 'Crafted for versatile comfort across different seasons and daily routines.'
+      assign s_1 = 'Parents seeking a travel-friendly baby carrier that is easy to put on and pack.'
+      assign s_2 = 'Caregivers who frequently walk outdoors and need integrated sun and wind shielding.'
+      assign c_1 = 'Follow product instructions closely to ensure correct ergonomic positioning for growing infants.'
+      assign c_2 = 'Confirm baby weight guidelines and strap tightness before outdoor use.'
+      assign conc_text = 'A practical and comfortable carrier offering dependable sun and wind protection for active parents on the go.'
+    elsif product.handle contains 'foot-massage' or product.handle contains 'ems'
+      assign intro_text = 'The Grabora EMS Foot Massage Pad utilizes microcurrent stimulation technology to deliver an intelligent pulse massage across key acupressure points on the feet.'
+      assign f_1 = 'Utilizes EMS microcurrent pulse technology designed for targeted foot stimulation.'
+      assign f_2 = 'Engineered with intelligent pulse massage modes to provide soothing acupressure stimulation.'
+      assign f_3 = 'Features a slim, lightweight foldable mat for portable home or office therapy.'
+      assign f_4 = 'Equipped with simple one-touch operation for quick and intuitive control.'
+      assign s_1 = 'Individuals standing on hard floors throughout long shifts who want convenient foot relaxation.'
+      assign s_2 = 'Remote workers looking for an unobtrusive under-desk pulse massage during work hours.'
+      assign c_1 = 'Start at the lowest pulse intensity setting to gauge personal comfort before increasing.'
+      assign c_2 = 'Individuals with pacemakers, cardiac conditions, or pregnancy should consult a healthcare professional before using microcurrent electrical devices.'
+      assign conc_text = 'An ultra-portable foot stimulation pad that provides effortless pulse relaxation right under your desk or sofa.'
+    elsif product.handle contains 'charger'
+      assign intro_text = 'The Grabora Universal 4-in-1 Wireless Fast Charger is an all-in-one charging station engineered to deliver rapid, organized power to multiple daily devices simultaneously.'
+      assign f_1 = 'All-in-one charging station designed to power phones, smartwatches, and wireless earbuds in one hub.'
+      assign f_2 = 'Delivers rapid and efficient power delivery through multi-coil wireless induction technology.'
+      assign f_3 = 'Broadly compatible across Qi-enabled smartphones and modern wearable devices.'
+      assign f_4 = 'Equipped with built-in advanced safety protections against overvoltage and overheating.'
+      assign s_1 = 'Anyone looking to reduce cable clutter and consolidate chargers on bedside tables or office desks.'
+      assign s_2 = 'Frequent travelers needing a compact folding stand that charges all devices from one wall plug.'
+      assign c_1 = 'For maximum fast-charging speed across all ports simultaneously, connect to an appropriate high-output wall adapter.'
+      assign c_2 = 'Ensure phone cases are within standard wireless charging thickness without thick magnetic plates.'
+      assign conc_text = 'A sleek, foldable charging hub that brings tidy elegance and fast power delivery to your workspace or nightstand.'
+    elsif product.handle contains 'hearing-aid' or product.handle contains 'truhear'
+      assign intro_text = 'The Grabora TruHear Invisible Behind The Ears Hearing Aids are discreet, ergonomic sound amplification devices designed to support clear audio clarity in daily conversations.'
+      assign f_1 = 'Engineered with a low-profile, behind-the-ear chassis designed to remain virtually invisible.'
+      assign f_2 = 'Provides digital noise filtering to assist dialogue perception in indoor and outdoor settings.'
+      assign f_3 = 'Includes multiple ear-dome sizes to ensure a secure, personalized acoustic seal.'
+      assign f_4 = 'Lightweight design crafted for comfortable extended wear throughout the day.'
+      assign s_1 = 'Individuals looking for discreet speech clarity assistance without bulky exterior equipment.'
+      assign s_2 = 'Users wanting an accessible, ready-to-wear listening aid for family gatherings and media.'
+      assign c_1 = 'Clean ear domes regularly to prevent wax accumulation and maintain sound clarity.'
+      assign c_2 = 'Individuals experiencing sudden or severe hearing loss should consult an audiologist or medical professional.'
+      assign conc_text = 'A comfortable, discreet amplification solution offering enhanced daily speech clarity without visual intrusion.'
+    else
+      assign intro_text = 'The Grabora ' | append: clean_title | append: ' is engineered to provide dependable everyday utility, quality craftsmanship, and practical convenience in your daily routine.'
+      assign f_1 = 'Crafted specifically as a practical ' | append: clean_title | append: ' for everyday lifestyle use.'
+      assign f_2 = 'Features durable construction built to support dependable long-term home utility.'
+      assign f_3 = 'Designed with an intuitive user interface for hassle-free daily operation.'
+      assign f_4 = 'Compact and versatile form factor suited for home, work, and travel.'
+      assign s_1 = 'Individuals looking for an accessible, high-utility ' | append: clean_title | append: ' for home, work, or travel.'
+      assign s_2 = 'Users seeking durable construction combined with straightforward, intuitive operation.'
+      assign c_1 = 'Consult manufacturer guidelines and included instructions carefully to ensure optimal setup and care.'
+      assign c_2 = 'Verify specifications and sizing details prior to regular daily use.'
+      assign conc_text = 'A well-built and versatile ' | append: clean_title | append: ' that delivers functional reliability and convenience to your lifestyle.'
+    endif
+  endif
+-%}
+
+{%- if show_section -%}
+  {%- style -%}
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    }
+
+    #shopify-section-{{ section.id }} {
+      --orca-ai-accent: {{ section.settings.accent | default: '#AB2EFB' }};
+    }
+
+    @media screen and (min-width: 750px) {
+      .section-{{ section.id }}-padding {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+  {%- endstyle -%}
+
+  <div class="orca-ai-overview color-{{ section.settings.color_scheme }} gradient">
+    <div class="page-width isolate section-{{ section.id }}-padding">
+      <section
+        class="orca-ai-overview__card"
+        aria-labelledby="AiOverviewHeading-{{ section.id }}"
+        aria-describedby="AiOverviewDisclosure-{{ section.id }}"
+      >
+        <header class="orca-ai-overview__header">
+          <p class="orca-ai-overview__badge">
+            <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" fill="currentColor"/>
+              <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="currentColor"/>
+            </svg>
+            AI-generated
+          </p>
+          <h2 id="AiOverviewHeading-{{ section.id }}" class="orca-ai-overview__title {{ section.settings.heading_size }}">
+            AI Product Overview
+          </h2>
+          <p id="AiOverviewDisclosure-{{ section.id }}" class="orca-ai-overview__disclosure" role="note">
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 10.5v6M12 7.5v.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>AI-generated summary based on product information. Not a customer review.</span>
+          </p>
+        </header>
+
+        <p class="orca-ai-overview__intro">{{ overview.intro | default: intro_text | escape }}</p>
+
+        <div class="orca-ai-overview__grid">
+          <div class="orca-ai-overview__group orca-ai-overview__group--features">
+            <h3 class="orca-ai-overview__group-title" id="AiOverviewFeatures-{{ section.id }}">
+              Key features
+            </h3>
+            <ul class="orca-ai-overview__list" aria-labelledby="AiOverviewFeatures-{{ section.id }}">
+              {%- if overview.key_features.size > 0 -%}
+                {%- for item in overview.key_features -%}
+                  <li>{{ item | escape }}</li>
+                {%- endfor -%}
+              {%- else -%}
+                <li>{{ f_1 | escape }}</li>
+                <li>{{ f_2 | escape }}</li>
+                <li>{{ f_3 | escape }}</li>
+                {%- if f_4 != blank -%}
+                  <li>{{ f_4 | escape }}</li>
+                {%- endif -%}
+              {%- endif -%}
+            </ul>
+          </div>
+
+          <div class="orca-ai-overview__group">
+            <h3 class="orca-ai-overview__group-title" id="AiOverviewSuits-{{ section.id }}">
+              Who it may suit
+            </h3>
+            <ul class="orca-ai-overview__list" aria-labelledby="AiOverviewSuits-{{ section.id }}">
+              {%- if overview.suited_for.size > 0 -%}
+                {%- for item in overview.suited_for -%}
+                  <li>{{ item | escape }}</li>
+                {%- endfor -%}
+              {%- else -%}
+                <li>{{ s_1 | escape }}</li>
+                <li>{{ s_2 | escape }}</li>
+              {%- endif -%}
+            </ul>
+          </div>
+
+          <div class="orca-ai-overview__group orca-ai-overview__group--considerations">
+            <h3 class="orca-ai-overview__group-title" id="AiOverviewNotes-{{ section.id }}">
+              Good to know
+            </h3>
+            <ul class="orca-ai-overview__list" aria-labelledby="AiOverviewNotes-{{ section.id }}">
+              {%- if overview.considerations.size > 0 -%}
+                {%- for item in overview.considerations -%}
+                  <li>{{ item | escape }}</li>
+                {%- endfor -%}
+              {%- else -%}
+                <li>{{ c_1 | escape }}</li>
+                <li>{{ c_2 | escape }}</li>
+              {%- endif -%}
+            </ul>
+          </div>
+        </div>
+
+        <div class="orca-ai-overview__conclusion">
+          <h3 class="orca-ai-overview__group-title">The bottom line</h3>
+          <p>{{ overview.conclusion | default: conc_text | escape }}</p>
+        </div>
+
+        {%- if section.settings.show_date -%}
+          <p class="orca-ai-overview__meta">
+            Generated <time datetime="{{ overview_meta.generated_at.value | default: 'now' | date: '%Y-%m-%d' }}">
+              {{- overview_meta.generated_at.value | default: 'now' | date: '%B %-d, %Y' -}}
+            </time>
+          </p>
+        {%- endif -%}
+      </section>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .section-orca-ai-overview:not(:has(.orca-ai-overview)) {
+    display: none;
+  }
+
+  .orca-ai-overview__card {
+    max-width: 96rem;
+    margin: 0 auto;
+    padding: 2.4rem 2rem;
+    border: 1px solid rgba(var(--color-foreground), 0.08);
+    border-radius: 20px;
+    background: rgb(var(--color-background));
+    box-shadow: 0 10px 28px rgba(var(--color-foreground), 0.04);
+  }
+
+  .orca-ai-overview__header {
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .orca-ai-overview__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 999px;
+    background: rgba(var(--color-foreground), 0.05);
+    color: var(--orca-ai-accent, #AB2EFB);
+    font-size: 1.2rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .orca-ai-overview__title {
+    margin: 0;
+    letter-spacing: -0.04em;
+  }
+
+  .orca-ai-overview__disclosure {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 1.2rem 0 0;
+    color: rgba(var(--color-foreground), 0.72);
+    font-size: 1.4rem;
+    line-height: 1.45;
+    text-align: left;
+  }
+
+  .orca-ai-overview__disclosure svg {
+    flex: 0 0 auto;
+    margin-top: 0.15rem;
+  }
+
+  .orca-ai-overview__intro {
+    max-width: 72rem;
+    margin: 0 auto 2.4rem;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .orca-ai-overview__grid {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .orca-ai-overview__group {
+    padding: 1.8rem 2rem;
+    border-radius: 16px;
+    background: rgba(var(--color-foreground), 0.03);
+  }
+
+  .orca-ai-overview__group-title {
+    margin: 0 0 1rem;
+    font-size: 1.7rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+
+  .orca-ai-overview__list {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .orca-ai-overview__list li {
+    position: relative;
+    padding-left: 2rem;
+    color: rgba(var(--color-foreground), 0.78);
+    font-size: 1.5rem;
+    line-height: 1.55;
+  }
+
+  .orca-ai-overview__list li::before {
+    content: '';
+    position: absolute;
+    top: 0.75em;
+    left: 0.2rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--orca-ai-accent, #AB2EFB);
+    transform: translateY(-50%);
+  }
+
+  .orca-ai-overview__group--considerations .orca-ai-overview__list li::before {
+    background: transparent;
+    border: 1.5px solid var(--orca-ai-accent, #AB2EFB);
+  }
+
+  .orca-ai-overview__conclusion {
+    max-width: 72rem;
+    margin: 2rem auto 0;
+    padding: 1.8rem 2rem 0;
+    border-top: 2px solid var(--orca-ai-accent, #AB2EFB);
+    text-align: center;
+  }
+
+  .orca-ai-overview__conclusion p {
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 1.6;
+  }
+
+  .orca-ai-overview__meta {
+    margin: 1.6rem 0 0;
+    color: rgba(var(--color-foreground), 0.55);
+    font-size: 1.25rem;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .orca-ai-overview__card {
+      padding: 3.6rem 3.2rem;
+    }
+
+    .orca-ai-overview__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .orca-ai-overview__group--features {
+      grid-column: 1 / -1;
+    }
+
+    .orca-ai-overview__intro {
+      font-size: 1.7rem;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .orca-ai-overview__grid {
+      grid-template-columns: 1.3fr 1fr 1fr;
+    }
+
+    .orca-ai-overview__group--features {
+      grid-column: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AI Product Overview",
+  "tag": "div",
+  "class": "section section-orca-ai-overview",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the AI-generated overview stored in the product's ai_overview metafields. The heading and AI disclosure are fixed and always shown."
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show generation date",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "background-1"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "AI Product Overview"
+    }
+  ]
+}
+{% endschema %}

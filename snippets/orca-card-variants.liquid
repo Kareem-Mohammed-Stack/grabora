@@ -1,0 +1,142 @@
+{% comment %}
+  Orca card variant picker.
+  Renders the product's options as pills (or variant image thumbnails) on product cards.
+  Selecting a value updates the card's price, image, links and quick-add variant id.
+
+  Accepts:
+  - card_product: {Object} Product Liquid object (required)
+
+  Usage:
+  {% render 'orca-card-variants', card_product: card_product %}
+{% endcomment %}
+{%- unless card_product.has_only_default_variant -%}
+  {{ 'orca-card-variants.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'orca-card-variants.js' | asset_url }}" defer="defer"></script>
+
+  {%- liquid
+    assign max_values = 5
+    assign current = card_product.selected_or_first_available_variant
+  -%}
+
+  <orca-card-variants class="orca-cv" data-product-url="{{ card_product.url }}">
+    {%- for option in card_product.options_with_values -%}
+      {%- liquid
+        assign opt_index = forloop.index0
+        assign all_have_images = true
+        for value in option.values
+          assign found_img = false
+          for v in card_product.variants
+            if v.options[opt_index] == value and v.featured_media
+              assign found_img = true
+              break
+            endif
+          endfor
+          unless found_img
+            assign all_have_images = false
+          endunless
+        endfor
+        if card_product.options.size > 1 and opt_index > 0
+          assign all_have_images = false
+        endif
+      -%}
+      <div class="orca-cv__option" data-option-index="{{ opt_index }}">
+        <span class="orca-cv__label">
+          {{- option.name | escape }}: <span class="orca-cv__selected" data-selected>{{ current.options[opt_index] | escape }}</span>
+        </span>
+        <div class="orca-cv__values" role="group" aria-label="{{ option.name | escape }}">
+          {%- for value in option.values -%}
+            {%- if forloop.index > max_values -%}
+              <a
+                href="{{ card_product.url }}"
+                class="orca-cv__more"
+                aria-label="{{ option.values.size | minus: max_values }} more {{ option.name | escape }}"
+              >
+                +{{ option.values.size | minus: max_values }}
+              </a>
+              {%- break -%}
+            {%- endif -%}
+            {%- liquid
+              assign value_img = nil
+              assign value_available = false
+              for v in card_product.variants
+                if v.options[opt_index] == value
+                  if value_img == nil and v.featured_media
+                    assign value_img = v.featured_media
+                  endif
+                  if v.available
+                    assign value_available = true
+                  endif
+                endif
+              endfor
+            -%}
+            <button
+              type="button"
+              class="orca-cv__value{% if all_have_images %} orca-cv__value--img{% endif %}{% unless value_available %} is-unavailable{% endunless %}"
+              data-value="{{ value | escape }}"
+              aria-pressed="{% if current.options[opt_index] == value %}true{% else %}false{% endif %}"
+              title="{{ value | escape }}"
+            >
+              {%- if all_have_images -%}
+                <img
+                  src="{{ value_img | image_url: width: 96 }}"
+                  alt="{{ value | escape }}"
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                >
+              {%- else -%}
+                {{- value | escape -}}
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endfor -%}
+
+    <script type="application/json" data-variants>
+      [
+        {%- for v in card_product.variants -%}
+          {%- liquid
+            if settings.currency_without_zero
+              assign v_price = v.price | money_without_trailing_zeros
+              assign v_compare = v.compare_at_price | money_without_trailing_zeros
+            else
+              assign v_price = v.price | money
+              assign v_compare = v.compare_at_price | money
+            endif
+            if settings.currency_code_enabled
+              assign v_price = v.price | money_with_currency
+              assign v_compare = v.compare_at_price | money_with_currency
+              if settings.currency_without_zero
+                assign v_price = v_price | remove: '.00'
+                assign v_compare = v_compare | remove: '.00'
+              endif
+            endif
+            assign v_on_sale = false
+            if v.compare_at_price > v.price
+              assign v_on_sale = true
+            endif
+            assign v_srcset = nil
+            if v.featured_media
+              assign s360 = v.featured_media | image_url: width: 360
+              assign s533 = v.featured_media | image_url: width: 533
+              assign s720 = v.featured_media | image_url: width: 720
+              assign s1066 = v.featured_media | image_url: width: 1066
+              assign v_srcset = s360 | append: ' 360w, ' | append: s533 | append: ' 533w, ' | append: s720 | append: ' 720w, ' | append: s1066 | append: ' 1066w'
+            endif
+          -%}
+          {
+            "id": {{ v.id }},
+            "options": {{ v.options | json }},
+            "available": {{ v.available | json }},
+            "price": {{ v_price | json }},
+            "compare": {{ v_compare | json }},
+            "onSale": {{ v_on_sale }},
+            "img": {% if v.featured_media %}{{ v.featured_media | image_url: width: 533 | json }}{% else %}null{% endif %},
+            "srcset": {% if v_srcset %}{{ v_srcset | json }}{% else %}null{% endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    </script>
+  </orca-card-variants>
+{%- endunless -%}

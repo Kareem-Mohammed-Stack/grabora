@@ -1,0 +1,244 @@
+<div class="benefits-slider section-{{ section.id }}">
+  <div class="benefits-slider__inner">
+    <div class="benefits-slider__nav" role="tablist">
+      {%- for block in section.blocks -%}
+        <button
+          type="button"
+          class="benefits-slider__tab{% if forloop.first %} is-active{% endif %}"
+          role="tab"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          data-benefit-tab="{{ forloop.index0 }}"
+          {{ block.shopify_attributes }}
+        >
+          {{ block.settings.tab_label | default: block.settings.title }}
+        </button>
+      {%- endfor -%}
+    </div>
+
+    <div class="benefits-slider__panels">
+      {%- for block in section.blocks -%}
+        <article
+          class="benefits-slider__panel{% if forloop.first %} is-active{% endif %}"
+          role="tabpanel"
+          data-benefit-panel="{{ forloop.index0 }}"
+          {% unless forloop.first %}hidden{% endunless %}
+        >
+          <div class="benefits-slider__copy">
+            {%- if block.settings.title != blank -%}
+              <h2>{{ block.settings.title }}</h2>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p>{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+          {%- if block.settings.image != blank -%}
+            <div class="benefits-slider__media">
+              {{
+                block.settings.image
+                | image_url: width: 1100
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '400, 700, 1100',
+                  sizes: '(min-width: 750px) 42vw, 100vw',
+                  alt: block.settings.title
+              }}
+            </div>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+<style>
+  .section-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    color: #1f1d24;
+  }
+
+  .section-{{ section.id }} .benefits-slider__inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-{{ section.id }} .benefits-slider__nav {
+    display: flex;
+    gap: 8px 22px;
+    overflow-x: auto;
+    border-bottom: 1px solid #e6e8ee;
+    margin-bottom: 28px;
+  }
+
+  .section-{{ section.id }} .benefits-slider__tab {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 12px 2px;
+    white-space: nowrap;
+    cursor: pointer;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: rgba(31, 29, 36, 0.55);
+  }
+
+  .section-{{ section.id }} .benefits-slider__tab.is-active {
+    color: #1f1d24;
+    border-bottom-color: {{ section.settings.accent_color }};
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .benefits-slider__panel {
+    display: none;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 32px 48px;
+    align-items: center;
+  }
+
+  .section-{{ section.id }} .benefits-slider__panel.is-active {
+    display: grid;
+  }
+
+  .section-{{ section.id }} .benefits-slider__copy h2 {
+    margin: 0 0 1.2rem;
+    font-size: calc(var(--font-heading-scale) * 2.8rem);
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .benefits-slider__copy p {
+    margin: 0;
+    font-size: 1.65rem;
+    line-height: 1.68;
+    color: rgba(31, 29, 36, 0.86);
+  }
+
+  .section-{{ section.id }} .benefits-slider__media img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }} .benefits-slider__copy h2 {
+      font-size: calc(var(--font-heading-scale) * 3.4rem);
+      line-height: 1.22;
+    }
+
+    .section-{{ section.id }} .benefits-slider__copy p {
+      font-size: 1.78rem;
+      line-height: 1.72;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-{{ section.id }} .benefits-slider__panel.is-active {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.querySelector('.section-{{ section.id }}');
+    if (!root) return;
+    var tabs = root.querySelectorAll('[data-benefit-tab]');
+    var panels = root.querySelectorAll('[data-benefit-panel]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var index = tab.getAttribute('data-benefit-tab');
+        tabs.forEach(function (item) {
+          var active = item === tab;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach(function (panel) {
+          var active = panel.getAttribute('data-benefit-panel') === index;
+          panel.classList.toggle('is-active', active);
+          panel.hidden = !active;
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Benefits slider",
+  "tag": "section",
+  "class": "benefits-slider-section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Active tab color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Tab label",
+          "default": "Benefit"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Benefit"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Benefits slider"
+    }
+  ]
+}
+{% endschema %}

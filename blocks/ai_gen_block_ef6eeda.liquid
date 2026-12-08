@@ -1,0 +1,246 @@
+{% doc %}
+  @prompt
+    Create a section for the Haisstronica 340pcs solder connector product page matching the supplied reference design: a deep navy background, a wide specification table at the top with a bright yellow header, light gray body, thin gray grid lines and black text. Desktop table columns grouped as COLOR; PRODUCT DIMENSIONS (MM) with A (MIN), L (MIN); WIRE DIMENSIONS (MM) with IMAX, B (MIN), B&C (MAX), C (MIN); CABLE SIZES with AWG, MM². Exact rows: White | 1.7 | 26 | 10 | 1.0 | 1.7 | 0.76 | 26-24 | 0.25-0.34; Red | 2.7 | 40 | 10 | 1.4 | 2.7 | 1.2 | 22-18 | 0.5-1.0; Green | 3.7 | 40 | 10 | 2.0 | 3.7 | 1.5 | 18-16 | 1.0-1.5; Blue | 4.5 | 40 | 10 | 2.3 | 4.5 | 2.0 | 16-14 | 1.5-2.5; Yellow | 6.0 | 40 | 10 | 3.7 | 6.0 | 2.8 | 12-10 | 4.0-6.0. Add a small corresponding colored swatch beside each color name. Below the table place four equally sized image cards in one desktop row with narrow navy gutters, rounded upper image corners and bright yellow caption bands with bold black centered text. Images are automobile engine maintenance, a motor yacht on water, a person repairing trailer wiring, and home electrical DIY. Exact editable captions: Automobile circuit maintenance; Ship maintenance; Trailer wiring; Home DIY. Provide individual image pickers for all four photos without inventing existing image references. Match the reference's compact layout with the table occupying about the upper 60 percent and cards the lower 40 percent. Keep table content, captions, colors and spacing editable. On mobile retain legible table text with horizontal scrolling and show cards in a two-column grid. Use accessible table headings. Do not add extra marketing claims, titles or buttons.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-spec-applications-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: {{ block.settings.navy_color }};
+    padding: {{ block.settings.outer_padding }}px;
+    color: #111111;
+  }
+  .ai-spec-applications-{{ ai_gen_id }} *,
+  .ai-spec-applications-{{ ai_gen_id }} *::before,
+  .ai-spec-applications-{{ ai_gen_id }} *::after { box-sizing: border-box; }
+  .ai-spec-applications-{{ ai_gen_id }}__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-bottom: {{ block.settings.gutter }}px;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: {{ block.settings.table_font_size }}px;
+    background: {{ block.settings.body_color }};
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__table th,
+  .ai-spec-applications-{{ ai_gen_id }}__table td {
+    border: 1px solid {{ block.settings.grid_color }};
+    padding: {{ block.settings.cell_padding }}px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__table thead th {
+    background: {{ block.settings.header_color }};
+    color: #111111;
+    font-weight: 700;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__table thead tr:first-child th { height: 42px; }
+  .ai-spec-applications-{{ ai_gen_id }}__table thead tr:nth-child(2) th { height: 36px; }
+  .ai-spec-applications-{{ ai_gen_id }}__table tbody th {
+    font-weight: 600;
+    background: {{ block.settings.body_color }};
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__color-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__swatch {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    border: 1px solid #777777;
+    border-radius: 50%;
+    background: var(--swatch-color);
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: {{ block.settings.gutter }}px;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__card { min-width: 0; }
+  .ai-spec-applications-{{ ai_gen_id }}__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: {{ block.settings.image_radius }}px {{ block.settings.image_radius }}px 0 0;
+    background: #e6e6e6;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__placeholder {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_radius }}px {{ block.settings.image_radius }}px 0 0;
+    background: #e6e6e6;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__placeholder svg { width: 100%; height: 100%; object-fit: cover; }
+  .ai-spec-applications-{{ ai_gen_id }}__empty {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 5px;
+    background: rgba(255,255,255,.92);
+    color: #222222;
+    text-align: center;
+    font-size: 12px;
+  }
+  .ai-spec-applications-{{ ai_gen_id }}__caption {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 8px;
+    background: {{ block.settings.caption_color }};
+    color: #111111;
+    font-size: {{ block.settings.caption_font_size }}px;
+    line-height: 1.2;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  @media screen and (max-width: 749px) {
+    .ai-spec-applications-{{ ai_gen_id }} { padding: {{ block.settings.mobile_padding }}px; }
+    .ai-spec-applications-{{ ai_gen_id }}__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ai-spec-applications-{{ ai_gen_id }}__caption { font-size: {{ block.settings.mobile_caption_size }}px; }
+    .ai-spec-applications-{{ ai_gen_id }}__table-wrap { scrollbar-width: thin; }
+  }
+{% endstyle %}
+
+<div class="ai-spec-applications-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-spec-applications-{{ ai_gen_id }}__table-wrap" tabindex="0" role="region" aria-label="Product specifications table; scroll horizontally to view all columns">
+    <table class="ai-spec-applications-{{ ai_gen_id }}__table">
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2">{{ block.settings.group_color }}</th>
+          <th scope="colgroup" colspan="2">{{ block.settings.group_product_dimensions }}</th>
+          <th scope="colgroup" colspan="4">{{ block.settings.group_wire_dimensions }}</th>
+          <th scope="colgroup" colspan="2">{{ block.settings.group_cable_sizes }}</th>
+        </tr>
+        <tr>
+          <th scope="col">{{ block.settings.heading_a }}</th><th scope="col">{{ block.settings.heading_l }}</th>
+          <th scope="col">{{ block.settings.heading_imax }}</th><th scope="col">{{ block.settings.heading_b }}</th>
+          <th scope="col">{{ block.settings.heading_bc }}</th><th scope="col">{{ block.settings.heading_c }}</th>
+          <th scope="col">{{ block.settings.heading_awg }}</th><th scope="col">{{ block.settings.heading_mm2 }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in (1..5) %}
+          {% liquid
+            assign color_key = 'row_' | append: i | append: '_color'
+            assign swatch_key = 'row_' | append: i | append: '_swatch'
+            assign a_key = 'row_' | append: i | append: '_a'
+            assign l_key = 'row_' | append: i | append: '_l'
+            assign imax_key = 'row_' | append: i | append: '_imax'
+            assign b_key = 'row_' | append: i | append: '_b'
+            assign bc_key = 'row_' | append: i | append: '_bc'
+            assign c_key = 'row_' | append: i | append: '_c'
+            assign awg_key = 'row_' | append: i | append: '_awg'
+            assign mm2_key = 'row_' | append: i | append: '_mm2'
+          %}
+          <tr>
+            <th scope="row"><span class="ai-spec-applications-{{ ai_gen_id }}__color-label"><span class="ai-spec-applications-{{ ai_gen_id }}__swatch" style="--swatch-color: {{ block.settings[swatch_key] }}" aria-hidden="true"></span>{{ block.settings[color_key] | escape }}</span></th>
+            <td>{{ block.settings[a_key] | escape }}</td><td>{{ block.settings[l_key] | escape }}</td>
+            <td>{{ block.settings[imax_key] | escape }}</td><td>{{ block.settings[b_key] | escape }}</td>
+            <td>{{ block.settings[bc_key] | escape }}</td><td>{{ block.settings[c_key] | escape }}</td>
+            <td>{{ block.settings[awg_key] | escape }}</td><td>{{ block.settings[mm2_key] | escape }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="ai-spec-applications-{{ ai_gen_id }}__cards">
+    {% for i in (1..4) %}
+      {% liquid
+        assign image_key = 'card_' | append: i | append: '_image'
+        assign caption_key = 'card_' | append: i | append: '_caption'
+        assign card_image = block.settings[image_key]
+      %}
+      <div class="ai-spec-applications-{{ ai_gen_id }}__card">
+        {% if card_image != blank %}
+          <img class="ai-spec-applications-{{ ai_gen_id }}__image" src="{{ card_image | image_url: width: 1000 }}" alt="{{ card_image.alt | default: block.settings[caption_key] | escape }}" loading="lazy" width="{{ card_image.width }}" height="{{ card_image.height }}">
+        {% else %}
+          <div class="ai-spec-applications-{{ ai_gen_id }}__placeholder">{{ 'image' | placeholder_svg_tag }}<span class="ai-spec-applications-{{ ai_gen_id }}__empty">Add an image for this application</span></div>
+        {% endif %}
+        <div class="ai-spec-applications-{{ ai_gen_id }}__caption">{{ block.settings[caption_key] | escape }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Connector specs and uses",
+  "tag": null,
+  "class": "connector-specs-uses",
+  "settings": [
+    {"type":"header","content":"Layout"},
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"range","id":"outer_padding","label":"Outer padding","min":0,"max":40,"step":2,"unit":"px","default":14},
+    {"type":"range","id":"mobile_padding","label":"Mobile padding","min":0,"max":24,"step":2,"unit":"px","default":8},
+    {"type":"range","id":"gutter","label":"Navy gutter","min":2,"max":20,"step":2,"unit":"px","default":8},
+    {"type":"range","id":"image_radius","label":"Image corner radius","min":0,"max":24,"step":2,"unit":"px","default":8},
+    {"type":"header","content":"Colors"},
+    {"type":"color","id":"navy_color","label":"Navy background","default":"#071B3A"},
+    {"type":"color","id":"header_color","label":"Table header","default":"#FFD928"},
+    {"type":"color","id":"body_color","label":"Table body","default":"#F1F1F1"},
+    {"type":"color","id":"grid_color","label":"Grid lines","default":"#A5A5A5"},
+    {"type":"color","id":"caption_color","label":"Caption band","default":"#FFD928"},
+    {"type":"header","content":"Table formatting"},
+    {"type":"range","id":"table_font_size","label":"Table text size","min":10,"max":18,"step":1,"unit":"px","default":12},
+    {"type":"range","id":"cell_padding","label":"Cell padding","min":3,"max":12,"step":1,"unit":"px","default":6},
+    {"type":"header","content":"Column headings"},
+    {"type":"text","id":"group_color","label":"Color group","default":"COLOR"},
+    {"type":"text","id":"group_product_dimensions","label":"Product dimensions group","default":"PRODUCT DIMENSIONS (MM)"},
+    {"type":"text","id":"group_wire_dimensions","label":"Wire dimensions group","default":"WIRE DIMENSIONS (MM)"},
+    {"type":"text","id":"group_cable_sizes","label":"Cable sizes group","default":"CABLE SIZES"},
+    {"type":"text","id":"heading_a","label":"A heading","default":"A (MIN)"},
+    {"type":"text","id":"heading_l","label":"L heading","default":"L (MIN)"},
+    {"type":"text","id":"heading_imax","label":"IMAX heading","default":"IMAX"},
+    {"type":"text","id":"heading_b","label":"B heading","default":"B (MIN)"},
+    {"type":"text","id":"heading_bc","label":"B and C heading","default":"B&C (MAX)"},
+    {"type":"text","id":"heading_c","label":"C heading","default":"C (MIN)"},
+    {"type":"text","id":"heading_awg","label":"AWG heading","default":"AWG"},
+    {"type":"text","id":"heading_mm2","label":"MM² heading","default":"MM²"},
+    {"type":"header","content":"White row"},
+    {"type":"text","id":"row_1_color","label":"Color name","default":"White"},{"type":"color","id":"row_1_swatch","label":"Swatch","default":"#FFFFFF"},
+    {"type":"text","id":"row_1_a","label":"A (MIN)","default":"1.7"},{"type":"text","id":"row_1_l","label":"L (MIN)","default":"26"},{"type":"text","id":"row_1_imax","label":"IMAX","default":"10"},{"type":"text","id":"row_1_b","label":"B (MIN)","default":"1.0"},{"type":"text","id":"row_1_bc","label":"B&C (MAX)","default":"1.7"},{"type":"text","id":"row_1_c","label":"C (MIN)","default":"0.76"},{"type":"text","id":"row_1_awg","label":"AWG","default":"26-24"},{"type":"text","id":"row_1_mm2","label":"MM²","default":"0.25-0.34"},
+    {"type":"header","content":"Red row"},
+    {"type":"text","id":"row_2_color","label":"Color name","default":"Red"},{"type":"color","id":"row_2_swatch","label":"Swatch","default":"#D92332"},
+    {"type":"text","id":"row_2_a","label":"A (MIN)","default":"2.7"},{"type":"text","id":"row_2_l","label":"L (MIN)","default":"40"},{"type":"text","id":"row_2_imax","label":"IMAX","default":"10"},{"type":"text","id":"row_2_b","label":"B (MIN)","default":"1.4"},{"type":"text","id":"row_2_bc","label":"B&C (MAX)","default":"2.7"},{"type":"text","id":"row_2_c","label":"C (MIN)","default":"1.2"},{"type":"text","id":"row_2_awg","label":"AWG","default":"22-18"},{"type":"text","id":"row_2_mm2","label":"MM²","default":"0.5-1.0"},
+    {"type":"header","content":"Green row"},
+    {"type":"text","id":"row_3_color","label":"Color name","default":"Green"},{"type":"color","id":"row_3_swatch","label":"Swatch","default":"#178A4A"},
+    {"type":"text","id":"row_3_a","label":"A (MIN)","default":"3.7"},{"type":"text","id":"row_3_l","label":"L (MIN)","default":"40"},{"type":"text","id":"row_3_imax","label":"IMAX","default":"10"},{"type":"text","id":"row_3_b","label":"B (MIN)","default":"2.0"},{"type":"text","id":"row_3_bc","label":"B&C (MAX)","default":"3.7"},{"type":"text","id":"row_3_c","label":"C (MIN)","default":"1.5"},{"type":"text","id":"row_3_awg","label":"AWG","default":"18-16"},{"type":"text","id":"row_3_mm2","label":"MM²","default":"1.0-1.5"},
+    {"type":"header","content":"Blue row"},
+    {"type":"text","id":"row_4_color","label":"Color name","default":"Blue"},{"type":"color","id":"row_4_swatch","label":"Swatch","default":"#2475C8"},
+    {"type":"text","id":"row_4_a","label":"A (MIN)","default":"4.5"},{"type":"text","id":"row_4_l","label":"L (MIN)","default":"40"},{"type":"text","id":"row_4_imax","label":"IMAX","default":"10"},{"type":"text","id":"row_4_b","label":"B (MIN)","default":"2.3"},{"type":"text","id":"row_4_bc","label":"B&C (MAX)","default":"4.5"},{"type":"text","id":"row_4_c","label":"C (MIN)","default":"2.0"},{"type":"text","id":"row_4_awg","label":"AWG","default":"16-14"},{"type":"text","id":"row_4_mm2","label":"MM²","default":"1.5-2.5"},
+    {"type":"header","content":"Yellow row"},
+    {"type":"text","id":"row_5_color","label":"Color name","default":"Yellow"},{"type":"color","id":"row_5_swatch","label":"Swatch","default":"#F2D21B"},
+    {"type":"text","id":"row_5_a","label":"A (MIN)","default":"6.0"},{"type":"text","id":"row_5_l","label":"L (MIN)","default":"40"},{"type":"text","id":"row_5_imax","label":"IMAX","default":"10"},{"type":"text","id":"row_5_b","label":"B (MIN)","default":"3.7"},{"type":"text","id":"row_5_bc","label":"B&C (MAX)","default":"6.0"},{"type":"text","id":"row_5_c","label":"C (MIN)","default":"2.8"},{"type":"text","id":"row_5_awg","label":"AWG","default":"12-10"},{"type":"text","id":"row_5_mm2","label":"MM²","default":"4.0-6.0"},
+    {"type":"header","content":"Application cards"},
+    {"type":"image_picker","id":"card_1_image","label":"Automobile image"},{"type":"text","id":"card_1_caption","label":"Caption 1","default":"Automobile circuit maintenance"},
+    {"type":"image_picker","id":"card_2_image","label":"Ship image"},{"type":"text","id":"card_2_caption","label":"Caption 2","default":"Ship maintenance"},
+    {"type":"image_picker","id":"card_3_image","label":"Trailer image"},{"type":"text","id":"card_3_caption","label":"Caption 3","default":"Trailer wiring"},
+    {"type":"image_picker","id":"card_4_image","label":"Home DIY image"},{"type":"text","id":"card_4_caption","label":"Caption 4","default":"Home DIY"},
+    {"type":"range","id":"caption_font_size","label":"Caption text size","min":11,"max":18,"step":1,"unit":"px","default":14},
+    {"type":"range","id":"mobile_caption_size","label":"Mobile caption size","min":10,"max":16,"step":1,"unit":"px","default":12}
+  ],
+  "presets": [{"name":"Connector specs and uses"}]
+}
+{% endschema %}

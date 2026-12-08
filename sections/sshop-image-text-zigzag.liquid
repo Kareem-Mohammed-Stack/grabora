@@ -1,0 +1,505 @@
+{% comment %}
+  Image Text Zigzag Section
+  Alternating image and text blocks
+{% endcomment %}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --iwt-bg: {{ section.settings.bg_color }};
+    --iwt-text: {{ section.settings.text_color }};
+    --iwt-heading: {{ section.settings.heading_color }};
+    --iwt-accent: {{ section.settings.accent_color }};
+    --iwt-border: {{ section.settings.border_color }};
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-section {
+    background: var(--iwt-bg);
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-container {
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-title {
+    font-size: calc({{ section.settings.heading_size }}px + 4px);
+    font-weight: 600;
+    color: var(--iwt-heading);
+    margin-bottom: 15px;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-subtitle {
+    font-size: 18px;
+    color: var(--iwt-text);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-items {
+    display: flex;
+    flex-direction: column;
+    gap: 60px;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-item:nth-child(even) {
+    direction: rtl;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-item:nth-child(even) > * {
+    direction: ltr;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-image {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-placeholder {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--iwt-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-placeholder svg {
+    width: 60px;
+    height: 60px;
+    fill: var(--iwt-text);
+    opacity: 0.3;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-number {
+    width: 40px;
+    height: 40px;
+    background: rgba(191, 140, 76, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--iwt-accent);
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-item-title {
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--iwt-heading);
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-item-text,
+  #shopify-section-{{ section.id }} .iwt-zigzag-item-text p {
+    font-size: 17.5px;
+    color: var(--iwt-text);
+    line-height: 1.72;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: var(--iwt-accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: opacity 0.3s ease;
+    align-self: flex-start;
+  }
+
+  #shopify-section-{{ section.id }} .iwt-zigzag-btn:hover {
+    opacity: 0.9;
+  }
+
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .iwt-zigzag-item {
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-item:nth-child(even) {
+      direction: ltr;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-title {
+      font-size: calc(({{ section.settings.heading_size }}px + 4px) * 0.82);
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-subtitle {
+      font-size: 16.5px;
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-content {
+      align-items: center;
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-item-title {
+      font-size: 25px;
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-item-text,
+    #shopify-section-{{ section.id }} .iwt-zigzag-item-text p {
+      font-size: 16.5px;
+      text-align: center;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-btn {
+      align-self: center;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-number {
+      margin: 0 auto;
+    }
+
+    #shopify-section-{{ section.id }} .iwt-zigzag-items {
+      gap: 40px;
+    }
+  }
+</style>
+
+<div class="iwt-zigzag-section">
+  <div class="iwt-zigzag-container">
+    {% if section.settings.heading != blank or section.settings.subheading != blank %}
+      <div class="iwt-zigzag-header">
+        {% if section.settings.heading != blank %}
+          <h2 class="iwt-zigzag-title">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="iwt-zigzag-subtitle">{{ section.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="iwt-zigzag-items">
+      {% for block in section.blocks %}
+        <div class="iwt-zigzag-item" {{ block.shopify_attributes }}>
+          <div class="iwt-zigzag-image">
+            {% if block.settings.image != blank %}
+              <img src="{{ block.settings.image | image_url: width: 800 }}" alt="{{ block.settings.image.alt | default: block.settings.title }}">
+            {% else %}
+              <div class="iwt-zigzag-placeholder">
+                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              </div>
+            {% endif %}
+          </div>
+          <div class="iwt-zigzag-content">
+            {% if section.settings.show_numbers %}
+              <span class="iwt-zigzag-number">{{ forloop.index }}</span>
+            {% endif %}
+            {% if block.settings.title != blank %}
+              <h3 class="iwt-zigzag-item-title">{{ block.settings.title }}</h3>
+            {% endif %}
+            {% if block.settings.text != blank %}
+              <div class="iwt-zigzag-item-text">{{ block.settings.text }}</div>
+            {% endif %}
+            {% if block.settings.button_text != blank %}
+              <a href="{{ block.settings.button_link }}" class="iwt-zigzag-btn">{{ block.settings.button_text }}</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Image Text Zigzag",
+  "tag": "section",
+  "class": "image-text-zigzag-section sshop-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How It Works"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Simple steps to get started"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_numbers",
+      "label": "Show Step Numbers",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max Width",
+      "min": 900,
+      "max": 1400,
+      "step": 20,
+      "default": 1100,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color",
+      "default": "#BF8C4C"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Step Title"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Description of this step or feature. Explain the key benefits and value.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Image Text Zigzag",
+      "category": "Image with Text",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "title": "Choose Your Product",
+            "text": "<p>Browse our collection and find the perfect item that suits your needs and style.</p>"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Customize Your Order",
+            "text": "<p>Personalize your selection with our range of options and configurations.</p>"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Fast Delivery",
+            "text": "<p>Receive your order quickly with our reliable shipping partners.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

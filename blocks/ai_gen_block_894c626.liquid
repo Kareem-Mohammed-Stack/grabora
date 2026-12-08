@@ -1,0 +1,141 @@
+{% doc %}
+  @prompt
+    Create a NEW premium, minimal product storytelling section for the USB Star Projection Lamp. All visible text must be English. Design an understated editorial layout, not a generic feature card: a large clean product image on one side, generous balanced whitespace, and elegant text on the other. Match the existing theme typography. Use an ivory background, charcoal text, a subtle warm-neutral image backdrop and very restrained corners. Headline: 'A new atmosphere. One simple touch.' Supporting copy: 'Bring a star-inspired glow to your space.' No feature badges, labels, borders, shadows, reviews, ratings, animations or invented specifications. Use the current product image if available, never unrelated stock imagery. Expose an image picker and editable headline, supporting copy, colors, desktop image proportions, text alignment, mobile and desktop padding, image size and corner radius. Ensure range setting defaults and steps validate correctly. On mobile use a balanced image above the text with comfortable spacing and no excessive empty height. Keep it visually refined, simple and focused on the product. This should be a fresh alternative, not a duplicate modification of the existing block.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-story-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    padding: {{ block.settings.desktop_padding }}px 5%;
+    box-sizing: border-box;
+  }
+  .ai-story__inner-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: minmax(0, {{ block.settings.image_proportion }}fr) minmax(0, {{ 100 | minus: block.settings.image_proportion }}fr);
+    align-items: center;
+    gap: clamp(32px, 7vw, 108px);
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .ai-story__media-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.image_size }}px;
+    overflow: hidden;
+    border-radius: {{ block.settings.corner_radius }}px;
+    background: {{ block.settings.image_backdrop }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ai-story__media-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .ai-story__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .ai-story__placeholder-{{ ai_gen_id }} svg {
+    width: 72%;
+    height: 72%;
+    color: #8b8379;
+  }
+  .ai-story__empty-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 16px;
+    left: 12px;
+    right: 12px;
+    text-align: center;
+    color: #514b44;
+    font-size: 13px;
+  }
+  .ai-story__copy-{{ ai_gen_id }} {
+    text-align: {{ block.settings.text_alignment }};
+    max-width: 520px;
+    {% if block.settings.text_alignment == 'center' %}margin: 0 auto;{% endif %}
+  }
+  .ai-story__heading-{{ ai_gen_id }} {
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(34px, 4.3vw, 64px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    margin: 0 0 22px;
+  }
+  .ai-story__text-{{ ai_gen_id }} {
+    color: inherit;
+    font-family: inherit;
+    font-size: 17px;
+    line-height: 1.65;
+    margin: 0;
+    opacity: 0.88;
+  }
+  @media screen and (max-width: 749px) {
+    .ai-story-{{ ai_gen_id }} { padding: {{ block.settings.mobile_padding }}px 20px; }
+    .ai-story__inner-{{ ai_gen_id }} { grid-template-columns: 1fr; gap: 28px; }
+    .ai-story__media-{{ ai_gen_id }} { height: auto; aspect-ratio: 1 / 1; }
+    .ai-story__copy-{{ ai_gen_id }} { max-width: 100%; text-align: {{ block.settings.text_alignment }}; }
+    .ai-story__heading-{{ ai_gen_id }} { font-size: clamp(32px, 9vw, 44px); margin-bottom: 14px; }
+    .ai-story__text-{{ ai_gen_id }} { font-size: 16px; }
+  }
+{% endstyle %}
+
+<div class="ai-story-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-story__inner-{{ ai_gen_id }}">
+    <div class="ai-story__media-{{ ai_gen_id }}">
+      {% if block.settings.image != blank %}
+        <img src="{{ block.settings.image | image_url: width: 1800 }}" alt="{{ block.settings.image.alt | default: block.settings.headline | escape }}" loading="lazy" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}">
+      {% elsif product.featured_image %}
+        <img src="{{ product.featured_image | image_url: width: 1800 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}">
+      {% else %}
+        <div class="ai-story__placeholder-{{ ai_gen_id }}">
+          {{ 'product-apparel-1' | placeholder_svg_tag }}
+          <div class="ai-story__empty-{{ ai_gen_id }}">Add a product image to feature it here.</div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="ai-story__copy-{{ ai_gen_id }}">
+      {% if block.settings.headline != blank %}<h2 class="ai-story__heading-{{ ai_gen_id }}">{{ block.settings.headline | escape }}</h2>{% endif %}
+      {% if block.settings.supporting_copy != blank %}<p class="ai-story__text-{{ ai_gen_id }}">{{ block.settings.supporting_copy | escape }}</p>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product storytelling",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "image_picker", "id": "image", "label": "Product image" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "A new atmosphere. One simple touch." },
+    { "type": "text", "id": "supporting_copy", "label": "Supporting copy", "default": "Bring a star-inspired glow to your space." },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "image_proportion", "label": "Desktop image proportion", "min": 40, "max": 70, "step": 5, "unit": "%", "default": 55 },
+    { "type": "select", "id": "text_alignment", "label": "Text alignment", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }], "default": "left" },
+    { "type": "range", "id": "image_size", "label": "Image height", "min": 300, "max": 800, "step": 50, "unit": "px", "default": 600 },
+    { "type": "range", "id": "desktop_padding", "label": "Desktop padding", "min": 20, "max": 120, "step": 10, "unit": "px", "default": 70 },
+    { "type": "range", "id": "mobile_padding", "label": "Mobile padding", "min": 16, "max": 64, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 20, "step": 2, "unit": "px", "default": 4 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#F7F4EE" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#292723" },
+    { "type": "color", "id": "image_backdrop", "label": "Image backdrop", "default": "#EEE9E0" }
+  ],
+  "presets": [{ "name": "Product storytelling" }],
+  "tag": null,
+  "class": "product-storytelling-block"
+}
+{% endschema %}

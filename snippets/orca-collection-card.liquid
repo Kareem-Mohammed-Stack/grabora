@@ -1,0 +1,99 @@
+{% doc %}
+  Collection card with custom category imagery, title, count badge, and interaction.
+
+  @param {object} [card_collection] - Collection to render
+  @param {number} [index] - Card index for fallback categories
+
+  @example
+  {% render 'orca-collection-card', card_collection: collection, index: forloop.index %}
+{% enddoc %}
+
+{%- liquid
+  assign idx = index | default: 1
+  assign mod_idx = idx | minus: 1 | modulo: 6 | plus: 1
+
+  assign fallback_title = 'Collection'
+  assign fallback_count = '8 products'
+  assign fallback_img = 'category-beauty-hair.jpg'
+  assign fallback_url = '/collections/all'
+
+  case mod_idx
+    when 1
+      assign fallback_title = 'Beauty & Hair'
+      assign fallback_count = '8 products'
+      assign fallback_img = 'category-beauty-hair.jpg'
+    when 2
+      assign fallback_title = 'Home & Living'
+      assign fallback_count = '22 products'
+      assign fallback_img = 'category-home-living.jpg'
+    when 3
+      assign fallback_title = 'Kids & Baby'
+      assign fallback_count = '8 products'
+      assign fallback_img = 'category-kids-baby.jpg'
+    when 4
+      assign fallback_title = 'Pet Care'
+      assign fallback_count = '8 products'
+      assign fallback_img = 'category-pet-care.jpg'
+    when 5
+      assign fallback_title = 'Wellness'
+      assign fallback_count = '15 products'
+      assign fallback_img = 'category-wellness.jpg'
+    when 6
+      assign fallback_title = 'Smart Gadgets'
+      assign fallback_count = '12 products'
+      assign fallback_img = 'category-smart-gadgets.jpg'
+  endcase
+
+  if card_collection != blank and card_collection.title != blank
+    assign title = card_collection.title
+    assign count = 'sections.collection_list.product_count' | t: count: card_collection.all_products_count
+    assign card_url = card_collection.url
+
+    assign c_handle = card_collection.handle | downcase
+    assign c_title = card_collection.title | downcase
+    if c_handle contains 'beauty' or c_title contains 'beauty' or c_title contains 'hair' or c_title contains 'cosmetic'
+      assign category_image = 'category-beauty-hair.jpg'
+    elsif c_handle contains 'home' or c_title contains 'home' or c_title contains 'living' or c_title contains 'decor'
+      assign category_image = 'category-home-living.jpg'
+    elsif c_handle contains 'kid' or c_handle contains 'baby' or c_title contains 'kid' or c_title contains 'baby' or c_title contains 'toy'
+      assign category_image = 'category-kids-baby.jpg'
+    elsif c_handle contains 'pet' or c_title contains 'pet' or c_title contains 'dog' or c_title contains 'cat'
+      assign category_image = 'category-pet-care.jpg'
+    elsif c_handle contains 'well' or c_title contains 'well' or c_title contains 'relax' or c_title contains 'spa' or c_title contains 'massage'
+      assign category_image = 'category-wellness.jpg'
+    elsif c_handle contains 'gadget' or c_title contains 'gadget' or c_title contains 'electronic' or c_title contains 'smart' or c_title contains 'tech'
+      assign category_image = 'category-smart-gadgets.jpg'
+    else
+      assign category_image = fallback_img
+    endif
+  else
+    assign title = fallback_title
+    assign count = fallback_count
+    assign card_url = fallback_url
+    assign category_image = fallback_img
+  endif
+-%}
+
+<a href="{{ card_url }}" class="orca-cat-card" aria-label="{{ title | escape }}">
+  <div class="orca-cat-card__media">
+    <img
+      src="{{ category_image | asset_url }}"
+      alt="{{ title | escape }}"
+      class="orca-cat-card__image"
+      loading="lazy"
+      decoding="async"
+      width="896"
+      height="1200"
+    >
+  </div>
+  <div class="orca-cat-card__overlay" aria-hidden="true"></div>
+  <div class="orca-cat-card__footer">
+    <div class="orca-cat-card__copy">
+      <span class="orca-cat-card__title">{{ title | escape }}</span>
+      <span class="orca-cat-card__count">{{ count }}</span>
+    </div>
+    <span class="orca-cat-card__go" aria-hidden="true">
+      {% render 'orca-icon', icon: 'arrow-right' %}
+    </span>
+  </div>
+</a>

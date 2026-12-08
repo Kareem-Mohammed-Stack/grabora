@@ -1,0 +1,698 @@
+<style>
+ #shopify-section-{{ section.id }} .custom-reviews-m {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    height: 480px;
+    gap: 20px;
+  }
+ #shopify-section-{{ section.id }} .custom-reviews-m .top-reviews-m,
+ #shopify-section-{{ section.id }} .custom-reviews-m .bottom-reviews-m {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+ #shopify-section-{{ section.id }} .hero-9-button-m {
+    display: inline-block;
+    text-decoration: none;
+    background-color: #000;
+    color: #fff;
+    padding: 16px 24px;
+    border-radius: 5px;
+    font-weight: bold;
+    max-width: 300px;
+    text-align: center;
+  }
+ #shopify-section-{{ section.id }} .custom-reviews-m .top-reviews-m {
+    animation: ticker-{{ section.id }} 20s linear infinite;
+    align-self: flex-start;
+    width: 100%;
+  }
+ #shopify-section-{{ section.id }} .custom-reviews-m .bottom-reviews-m {
+    animation: reversticker-{{ section.id }} 20s linear infinite;
+    align-self: flex-end;
+    width: 100%;
+  }
+  
+  @keyframes ticker-{{ section.id }} {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-50%); }
+  }
+  @keyframes reversticker-{{ section.id }} {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(50%); }
+  }
+ #shopify-section-{{ section.id }} .custom-reviews-m .bottom-reviews-m .review-m {
+    direction: ltr;
+  }
+ #shopify-section-{{ section.id }} .custom-reviews-m .review-m {
+    overflow: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+ #shopify-section-{{ section.id }} .custom-image-m {
+    width: 100%;
+  }
+ #shopify-section-{{ section.id }} .placeholder-svg {
+    width: 100%;
+    height: 200px;
+    background: #e0e0e0;
+    border-radius: 20px;
+  }
+ #shopify-section-{{ section.id }} .custom-main-otherdata-m {
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+ #shopify-section-{{ section.id }} .custom-main-slider-data-m {
+    width: 40%;
+  }
+ #shopify-section-{{ section.id }} .custom-reviews-m .top-reviews-m,
+ #shopify-section-{{ section.id }} .custom-reviews-m .bottom-reviews-m {
+    width: 50%;
+  }
+ #shopify-section-{{ section.id }} .custom-data-flx-m {
+    display: flex;
+    flex-direction: {{ section.settings.position }};
+    align-items: center;
+    gap: 50px;
+  }
+ #shopify-section-{{ section.id }} .custom-main-data-m {
+   background: {{ section.settings.background_color }};
+  }
+ #shopify-section-{{ section.id }} .custom-main-data-m .page-width {
+   max-width: {{ section.settings.section_max_width }}px;
+   margin: 0 auto;
+   padding: {{ section.settings.padding_top }}px {{ section.settings.padding_sides }}px {{ section.settings.padding_bottom }}px;
+  }
+ #shopify-section-{{ section.id }} .custom-box-data-m p {
+    margin: 0px;
+    font-size: 20px;
+    line-height: 30px;
+    font-weight: 300;
+    color: white;
+  }
+ #shopify-section-{{ section.id }} .custom-box-data-m h3 {
+    font-size: 14px;
+    line-height: 21px;
+    letter-spacing: 1px;
+    font-weight: 300;
+    color: #ff4a3f;
+    margin: 0px;
+  }
+ #shopify-section-{{ section.id }} .custom-box-data-m {
+    background: #202020;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+ #shopify-section-{{ section.id }} .heading-style-h1-custom-m {
+    font-size: 64px;
+    line-height: 70px;
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    margin-top: 0px;
+  }
+ #shopify-section-{{ section.id }} .custom-header-2-m {
+    font-weight: 700;
+    color: {{ section.settings.heading_color }};
+    font-size: {{ section.settings.heading_font_size }}px;
+    line-height: {{ section.settings.heading_line_height }};
+    margin: 0 0 10px 0;
+  }
+ #shopify-section-{{ section.id }} .custom-para-large-m {
+    font-weight: 300;
+    padding-top: 15px;
+    color: {{ section.settings.text_color }}; font-size: {{ section.settings.text_font_size }}px; line-height: {{ section.settings.text_line_height }};
+  }
+ #shopify-section-{{ section.id }} .hero-9-button-m {
+    font-size: {{ section.settings.button_font_size }}px; padding: {{ section.settings.button_padding }}px calc({{ section.settings.button_padding }}px * 2); margin-top: {{ section.settings.button_margin_top }}px; border-radius: {{ section.settings.button_border_radius }}px; border: {{ section.settings.button_border_thickness }}px solid {{ section.settings.button_border_color }}; background-color: {{ section.settings.button_bg_color }}; color: {{ section.settings.button_text_color }};
+  }
+  @media only screen and (max-width: 1200px) {
+  #shopify-section-{{ section.id }} .custom-box-data-m p {
+      font-size: 16px;
+      line-height: 22px;
+    }
+  #shopify-section-{{ section.id }} .custom-reviews-m .top-reviews-m {
+      animation: ticker-{{ section.id }} 20s linear infinite;
+      align-self: flex-start;
+      width: 100%;
+    }
+   #shopify-section-{{ section.id }} .custom-reviews-m .bottom-reviews-m {
+      animation: reversticker-{{ section.id }} 20s linear infinite;
+      align-self: flex-end;
+      width: 100%;
+    }
+  }
+  @media only screen and (max-width: 767px) {
+   #shopify-section-{{ section.id }} .custom-data-flx-m {
+      flex-direction: column;
+      gap: 15px; /* Adjust gap for smaller screens */
+    }
+   #shopify-section-{{ section.id }} .custom-main-otherdata-m {
+      width: 100%;
+    }
+   #shopify-section-{{ section.id }} .custom-main-slider-data-m {
+      width: 100%;
+    }
+   #shopify-section-{{ section.id }} .bottom-reviews-m {
+      display: none !important;
+    }
+   #shopify-section-{{ section.id }} .top-reviews-m {
+      width: 100% !important;
+    }
+   #shopify-section-{{ section.id }} .custom-image-m {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+   #shopify-section-{{ section.id }} .custom-box-data-m {
+      padding: 35px;
+    }
+   #shopify-section-{{ section.id }} .custom-reviews-m {
+      height: 600px;
+    }
+   #shopify-section-{{ section.id }} .heading-style-h1-custom-m {
+      text-align: left;
+    }
+   #shopify-section-{{ section.id }} .custom-para-large-m {
+      padding-bottom: 35px;
+    }
+   #shopify-section-{{ section.id }} .custom-main-otherdata-m {
+      order: 2; /* Change order to push it to the bottom */
+    }
+   #shopify-section-{{ section.id }} .custom-main-slider-data-m {
+      order: 1; /* Change order to push it to the top */
+    }
+   #shopify-section-{{ section.id }} .hero-9-button-m {
+      align-self: flex-start; /* Align button to the left */
+      margin-top: 20px; /* Adjust margin top as needed */
+      margin-bottom: 20px; /* Adjust margin bottom as needed */
+    }
+  }
+</style>
+
+
+<div class="custom-main-data-m">
+  <div class="page-width">
+    <div class="custom-data-flx-m">
+        <div class="custom-main-otherdata-m">
+          <h2 class="custom-header-2-m">
+            {{ section.settings.heading_text }}
+          </h2>
+          <p class="custom-para-large-m">
+            {{ section.settings.text_content }}
+          </p>
+          <a class="hero-9-button-m" href="{{ section.settings.button_url }}">
+            {{ section.settings.button_text }}
+          </a>
+        </div>
+        <div class="custom-main-slider-data-m">
+          <div class="custom-reviews-m">
+            <div class="top-reviews-m">
+              {% for block in section.blocks %}
+                {% if block.type == 'Left-Box-image' %}
+                  <div class="review-m" style="border-radius: {{ block.settings.border_radius }};">
+                    {% if block.settings.image_data != blank %}
+                      <img src="{{ block.settings.image_data | image_url: width: 600 }}" alt="Review image" width="600" height="400" loading="lazy" class="custom-image-m" style="width: {{ block.settings.image_width }}; height: {{ block.settings.image_height }}; object-fit: {{ block.settings.image_fit }};">
+                    {% else %}
+                      {{ 'image' | placeholder_svg_tag: 'custom-image-m placeholder-svg' }}
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+              {% for block in section.blocks %}
+                {% if block.type == 'Left-Box-image' %}
+                  <div class="review-m" style="border-radius: {{ block.settings.border_radius }};">
+                    {% if block.settings.image_data != blank %}
+                      <img src="{{ block.settings.image_data | image_url: width: 600 }}" alt="Review image" width="600" height="400" loading="lazy" class="custom-image-m" style="width: {{ block.settings.image_width }}; height: {{ block.settings.image_height }}; object-fit: {{ block.settings.image_fit }};">
+                    {% else %}
+                      {{ 'image' | placeholder_svg_tag: 'custom-image-m placeholder-svg' }}
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            
+            <div class="bottom-reviews-m">
+              {% for block in section.blocks %}
+                {% if block.type == 'Right-Box-image' %}
+                  <div class="review-m" style="border-radius: {{ block.settings.border_radius }};">
+                    {% if block.settings.image_data != blank %}
+                      <img src="{{ block.settings.image_data | image_url: width: 600 }}" alt="Review image" width="600" height="400" loading="lazy" class="custom-image-m" style="width: {{ block.settings.image_width }}; height: {{ block.settings.image_height }}; object-fit: {{ block.settings.image_fit }};">
+                    {% else %}
+                      {{ 'image' | placeholder_svg_tag: 'custom-image-m placeholder-svg' }}
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+              {% for block in section.blocks %}
+                {% if block.type == 'Right-Box-image' %}
+                  <div class="review-m" style="border-radius: {{ block.settings.border_radius }};">
+                    {% if block.settings.image_data != blank %}
+                      <img src="{{ block.settings.image_data | image_url: width: 600 }}" alt="Review image" width="600" height="400" loading="lazy" class="custom-image-m" style="width: {{ block.settings.image_width }}; height: {{ block.settings.image_height }}; object-fit: {{ block.settings.image_fit }};">
+                    {% else %}
+                      {{ 'image' | placeholder_svg_tag: 'custom-image-m placeholder-svg' }}
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+    </div>
+ </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Hero 9 Banner",
+  "settings": [
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Change Image Position",
+      "options": [
+        {
+          "value": "row",
+          "label": "Left"
+        },
+        {
+          "value": "row-reverse",
+          "label": "Right"
+        }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "text",
+      "id": "heading_text",
+      "label": "Heading Text",
+      "default": "Don’t just take our word of it"
+    },
+    {
+      "type": "text",
+      "id": "text_content",
+      "label": "Text Content",
+      "default": "Read what our clients have to say"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Heading Font Size",
+      "default": 56,
+      "min": 24,
+      "max": 100,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Heading Line Height",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "text_font_size",
+      "label": "Text Font Size",
+      "default": 18,
+      "min": 12,
+      "max": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "text_line_height",
+      "label": "Text Line Height",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.6
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button URL"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Button Font Size",
+      "min": 12,
+      "max": 48,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_padding",
+      "label": "Button Padding",
+      "min": 0,
+      "max": 50,
+      "default": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_margin_top",
+      "label": "Button Margin Top",
+      "min": 0,
+      "max": 50,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button Border Radius",
+      "min": 0,
+      "max": 50,
+      "default": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_border_thickness",
+      "label": "Button Border Thickness",
+      "min": 0,
+      "max": 10,
+      "default": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_max_width",
+      "label": "Section Max Width",
+      "min": 800,
+      "max": 1600,
+      "step": 20,
+      "default": 1400,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Button Border Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_sides",
+      "label": "Padding Sides",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Left Box Image",
+      "type": "Left-Box-image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image_data",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_width",
+          "label": "Image Width",
+          "default": "100%"
+        },
+        {
+          "type": "text",
+          "id": "image_height",
+          "label": "Image Height",
+          "default": "auto"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Image Fit",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "cover"
+        },
+        {
+          "type": "text",
+          "id": "border_radius",
+          "label": "Border Radius",
+          "default": "20px"
+        }
+      ]
+    },
+    {
+      "name": "Right Box Image",
+      "type": "Right-Box-image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image_data",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_width",
+          "label": "Image Width",
+          "default": "100%"
+        },
+        {
+          "type": "text",
+          "id": "image_height",
+          "label": "Image Height",
+          "default": "auto"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Image Fit",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Cover"
+            },
+            {
+              "value": "contain",
+              "label": "Contain"
+            }
+          ],
+          "default": "cover"
+        },
+        {
+          "type": "text",
+          "id": "border_radius",
+          "label": "Border Radius",
+          "default": "20px"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SShop:Hero 9 Banner",
+      "category": "Banners",
+      "blocks": [
+        {
+          "type": "Left-Box-image"
+        },
+        {
+          "type": "Left-Box-image"
+        },
+        {
+          "type": "Left-Box-image"
+        },
+        {
+          "type": "Right-Box-image"
+        },
+        {
+          "type": "Right-Box-image"
+        },
+        {
+          "type": "Right-Box-image"
+        }
+      ]
+    }
+  ],
+  "class": "sshop-section"
+}
+{% endschema %}

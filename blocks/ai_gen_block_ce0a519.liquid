@@ -1,0 +1,129 @@
+{% doc %}
+  @prompt
+    Create a section matching this reference design: a white background with a centered navy pill-shaped heading reading 'Perfect for Any Occasion' in bold white text. Below it, show four image cards in a compact 2 by 2 grid, including on mobile, with small even gaps and rounded corners. Each card has a large lifestyle image and a short beige caption strip at the bottom with centered bold dark text. Default captions in reading order: Camping, Fishing, Outdoor Events, Home Use. The reference images show a portable collapsible stool used in these four settings. Provide an editable image picker for each card rather than assuming those photos are available; let the merchant supply the individual images. Make the heading, each caption, colors, corner radius, spacing and section width editable. Keep images consistently cropped and the layout responsive, with a restrained maximum width on desktop. Add this as a new block on the current product page without replacing existing content.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-occasion-{{ ai_gen_id }} {
+    display: block;
+    box-sizing: border-box;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px;
+    background: {{ block.settings.background_color }};
+  }
+  .ai-occasion-{{ ai_gen_id }}__heading {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: {{ block.settings.heading_color }};
+    color: {{ block.settings.heading_text_color }};
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .ai-occasion-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: {{ block.settings.card_spacing }}px;
+  }
+  .ai-occasion-{{ ai_gen_id }}__card {
+    overflow: hidden;
+    border-radius: {{ block.settings.corner_radius }}px;
+    background: {{ block.settings.caption_background }};
+  }
+  .ai-occasion-{{ ai_gen_id }}__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #eeeeee;
+  }
+  .ai-occasion-{{ ai_gen_id }}__media img,
+  .ai-occasion-{{ ai_gen_id }}__media svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ai-occasion-{{ ai_gen_id }}__caption {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    background: {{ block.settings.caption_background }};
+    color: {{ block.settings.caption_text_color }};
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+  }
+{% endstyle %}
+
+<div class="ai-occasion-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}
+    <h2 class="ai-occasion-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape }}</h2>
+  {% endif %}
+  <div class="ai-occasion-{{ ai_gen_id }}__grid">
+    {% for i in (1..4) %}
+      {% liquid
+        assign image_key = 'image_' | append: i
+        assign caption_key = 'caption_' | append: i
+        assign card_image = block.settings[image_key]
+        assign card_caption = block.settings[caption_key]
+      %}
+      <article class="ai-occasion-{{ ai_gen_id }}__card">
+        <div class="ai-occasion-{{ ai_gen_id }}__media">
+          {% if card_image != blank %}
+            <img src="{{ card_image | image_url: width: 900 }}" alt="{{ card_image.alt | default: card_caption | escape }}" loading="lazy" width="{{ card_image.width }}" height="{{ card_image.height }}">
+          {% else %}
+            {{ 'image' | placeholder_svg_tag }}
+          {% endif %}
+        </div>
+        <div class="ai-occasion-{{ ai_gen_id }}__caption">{{ card_caption | escape }}</div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Occasion image grid",
+  "settings": [
+    { "type": "header", "content": "Heading and layout" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Perfect for Any Occasion" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "card_spacing", "label": "Card spacing", "min": 2, "max": 20, "step": 2, "unit": "px", "default": 8 },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 24, "step": 2, "unit": "px", "default": 10 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background_color", "label": "Section background", "default": "#FFFFFF" },
+    { "type": "color", "id": "heading_color", "label": "Heading background", "default": "#142B4A" },
+    { "type": "color", "id": "heading_text_color", "label": "Heading text", "default": "#FFFFFF" },
+    { "type": "color", "id": "caption_background", "label": "Caption background", "default": "#E9DDC9" },
+    { "type": "color", "id": "caption_text_color", "label": "Caption text", "default": "#28231E" },
+    { "type": "header", "content": "Card 1" },
+    { "type": "image_picker", "id": "image_1", "label": "Image" },
+    { "type": "text", "id": "caption_1", "label": "Caption", "default": "Camping" },
+    { "type": "header", "content": "Card 2" },
+    { "type": "image_picker", "id": "image_2", "label": "Image" },
+    { "type": "text", "id": "caption_2", "label": "Caption", "default": "Fishing" },
+    { "type": "header", "content": "Card 3" },
+    { "type": "image_picker", "id": "image_3", "label": "Image" },
+    { "type": "text", "id": "caption_3", "label": "Caption", "default": "Outdoor Events" },
+    { "type": "header", "content": "Card 4" },
+    { "type": "image_picker", "id": "image_4", "label": "Image" },
+    { "type": "text", "id": "caption_4", "label": "Caption", "default": "Home Use" }
+  ],
+  "presets": [
+    { "name": "Occasion image grid" }
+  ],
+  "tag": null,
+  "class": "occasion-image-grid"
+}
+{% endschema %}

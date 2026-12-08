@@ -1,0 +1,581 @@
+{%- style -%}
+  #UgcVideos-{{ section.id }} {
+    --ugc-gold: {{ section.settings.accent_color }};
+    --ugc-ink: #1f1d24;
+    --ugc-muted: #6b645c;
+    --ugc-radius: {{ section.settings.video_radius }}px;
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #UgcVideos-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .ugc-videos__inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.6rem;
+  }
+
+  .ugc-videos__header {
+    text-align: center;
+    max-width: 42rem;
+    margin: 0 auto 2.4rem;
+  }
+
+  .ugc-videos__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0 0 1rem;
+    color: var(--ugc-gold);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .ugc-videos__eyebrow::before,
+  .ugc-videos__eyebrow::after {
+    content: '';
+    width: 2.4rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .ugc-videos__heading {
+    margin: 0;
+    color: var(--ugc-ink);
+  }
+
+  .ugc-videos__subheading {
+    margin: 1rem 0 0;
+    color: var(--ugc-muted);
+    font-size: 1.5rem;
+    line-height: 1.55;
+  }
+
+  .ugc-videos__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    align-items: start;
+    margin: 0 auto;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ugc-videos__header {
+      margin-bottom: 3.2rem;
+    }
+
+    .ugc-videos__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    .ugc-videos__grid--count-3 {
+      grid-template-columns: repeat(3, minmax(0, 260px));
+      justify-content: center;
+    }
+  }
+
+  .ugc-videos__card {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ugc-videos__frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 9 / 16;
+    border-radius: var(--ugc-radius);
+    background-color: #111;
+    background-size: cover;
+    background-position: center;
+    box-shadow:
+      0 1px 0 rgba(116, 76, 38, 0.12),
+      0 18px 40px rgba(31, 29, 36, 0.1);
+    isolation: isolate;
+  }
+
+  .ugc-videos__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(196, 166, 119, 0.35);
+    z-index: 1;
+  }
+
+  .ugc-videos__media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #111;
+  }
+
+  .ugc-videos__iframe {
+    position: absolute;
+    inset: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    border: 0;
+    pointer-events: none;
+    background: transparent;
+  }
+
+  .ugc-videos__badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ugc-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+    backdrop-filter: blur(8px);
+  }
+
+  .ugc-videos__sound {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(31, 29, 36, 0.55);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .ugc-videos__sound:hover {
+    background: rgba(31, 29, 36, 0.78);
+    transform: scale(1.04);
+  }
+
+  .ugc-videos__sound svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    display: block;
+  }
+
+  .ugc-videos__sound[aria-pressed='true'] .ugc-videos__icon-muted,
+  .ugc-videos__sound:not([aria-pressed='true']) .ugc-videos__icon-on {
+    display: none;
+  }
+
+  .ugc-videos__caption {
+    margin: 1rem 0 0;
+    color: var(--ugc-muted);
+    font-size: 1.3rem;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ugc-videos__badge {
+      top: 1.4rem;
+      left: 1.4rem;
+      font-size: 1.1rem;
+    }
+
+    .ugc-videos__sound {
+      right: 1.4rem;
+      bottom: 1.4rem;
+      width: 4.2rem;
+      height: 4.2rem;
+    }
+
+    .ugc-videos__caption {
+      margin-top: 1.4rem;
+      font-size: 1.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ugc-videos__sound {
+      transition: none;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign heading_text = section.settings.heading
+  if heading_text == 'Unboxed. Worn. Gifted.'
+    assign heading_text = 'See It In Action'
+  endif
+
+  assign subheading_text = section.settings.subheading
+  if subheading_text contains 'opened the kit'
+    assign subheading_text = 'Real moments from customers using it every day.'
+  endif
+
+  assign valid_block_count = 0
+  for block in section.blocks
+    assign b_mp4 = block.settings.mp4_url | strip
+    assign b_vimeo = block.settings.vimeo_id | strip
+    if b_mp4 != blank or b_vimeo != blank or block.settings.video != blank
+      assign valid_block_count = valid_block_count | plus: 1
+    endif
+  endfor
+-%}
+
+<div
+  id="UgcVideos-{{ section.id }}"
+  class="ugc-videos color-{{ section.settings.color_scheme }} gradient"
+>
+  <div class="ugc-videos__inner">
+    {%- if section.settings.eyebrow != blank or heading_text != blank or subheading_text != blank -%}
+      <header class="ugc-videos__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="ugc-videos__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if heading_text != blank -%}
+          <h2 class="ugc-videos__heading {{ section.settings.heading_size }}">{{ heading_text | escape }}</h2>
+        {%- endif -%}
+        {%- if subheading_text != blank -%}
+          <p class="ugc-videos__subheading">{{ subheading_text | escape }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="ugc-videos__grid{% if valid_block_count == 3 %} ugc-videos__grid--count-3{% endif %}">
+      {%- if valid_block_count > 0 -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign video_url = ''
+            assign poster_url = ''
+            assign vimeo_id = block.settings.vimeo_id | strip
+
+            if block.settings.mp4_url != blank
+              assign video_url = block.settings.mp4_url | strip
+            elsif block.settings.video != blank
+              assign video_url = block.settings.video.sources[0].url
+              assign poster_url = block.settings.video.preview_image | image_url: width: 720
+            endif
+
+            if block.settings.poster_url != blank
+              assign poster_url = block.settings.poster_url | strip
+            endif
+          -%}
+          {%- if video_url != blank or vimeo_id != blank -%}
+            <figure class="ugc-videos__card" {{ block.shopify_attributes }}>
+              <div
+                class="ugc-videos__frame"
+                {%- if poster_url != blank %}
+                  style="background-image: url('{{ poster_url }}');"
+                {%- endif %}
+              >
+                {%- if section.settings.badge_label != blank -%}
+                  <span class="ugc-videos__badge">{{ section.settings.badge_label | escape }}</span>
+                {%- endif -%}
+
+                {%- if vimeo_id != blank -%}
+                  <iframe
+                    class="ugc-videos__media ugc-videos__iframe"
+                    src="https://player.vimeo.com/video/{{ vimeo_id }}?background=1&autoplay=1&loop=1&byline=0&title=0&portrait=0&muted=1&playsinline=1&autopause=0&api=1"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    loading="lazy"
+                    title="{{ block.settings.caption | default: 'Customer video' | escape }}"
+                  ></iframe>
+                {%- else -%}
+                  <video
+                    class="ugc-videos__media"
+                    src="{{ video_url }}"
+                    {%- if poster_url != blank %}
+                      poster="{{ poster_url }}"
+                    {%- endif %}
+                    playsinline
+                    muted
+                    loop
+                    autoplay
+                    preload="metadata"
+                    disablepictureinpicture
+                  ></video>
+                {%- endif -%}
+
+                <button
+                  type="button"
+                  class="ugc-videos__sound"
+                  aria-pressed="false"
+                  aria-label="Unmute video"
+                >
+                  <svg class="ugc-videos__icon-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="m16 9 5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                  <svg class="ugc-videos__icon-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              {%- if block.settings.caption != blank and block.settings.caption != 'The unboxing' and block.settings.caption != 'Inside the box' and block.settings.caption != 'Ready to gift' and block.settings.caption != 'The handoff' -%}
+                <figcaption class="ugc-videos__caption">{{ block.settings.caption | escape }}</figcaption>
+              {%- endif -%}
+            </figure>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- render 'ugc-videos-fallback', badge_label: section.settings.badge_label -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('UgcVideos-{{ section.id }}');
+    if (!root) return;
+
+    var cards = Array.prototype.slice.call(root.querySelectorAll('.ugc-videos__card'));
+    if (cards.length === 0) {
+      root.style.display = 'none';
+      return;
+    }
+    var grid = root.querySelector('.ugc-videos__grid');
+    if (grid && cards.length === 3) {
+      grid.classList.add('ugc-videos__grid--count-3');
+    }
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function postVimeo(iframe, method, value) {
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        var msg = value === undefined ? { method: method } : { method: method, value: value };
+        iframe.contentWindow.postMessage(JSON.stringify(msg), '*');
+      } catch (e) {}
+    }
+
+    function setMuted(card, muted) {
+      var video = card.querySelector('video');
+      var iframe = card.querySelector('iframe');
+      var button = card.querySelector('.ugc-videos__sound');
+      if (!button) return;
+      if (video) {
+        video.muted = muted;
+      }
+      if (iframe) {
+        postVimeo(iframe, 'setMuted', muted);
+        postVimeo(iframe, 'setVolume', muted ? 0 : 1);
+      }
+      card.dataset.muted = muted ? 'true' : 'false';
+      button.setAttribute('aria-pressed', muted ? 'false' : 'true');
+      button.setAttribute('aria-label', muted ? 'Unmute video' : 'Mute video');
+    }
+
+    cards.forEach(function (card) {
+      var video = card.querySelector('video');
+      var iframe = card.querySelector('iframe');
+      var button = card.querySelector('.ugc-videos__sound');
+      if ((!video && !iframe) || !button) return;
+
+      card.dataset.muted = 'true';
+
+      if (reduceMotion && video) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      }
+
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        var isCurrentlyMuted = video ? video.muted : card.dataset.muted !== 'false';
+        cards.forEach(function (other) {
+          setMuted(other, true);
+        });
+        if (isCurrentlyMuted) {
+          setMuted(card, false);
+          if (video) {
+            video.play().catch(function () {});
+          } else if (iframe) {
+            postVimeo(iframe, 'play');
+          }
+        }
+      });
+    });
+
+    if ('IntersectionObserver' in window && !reduceMotion) {
+      var observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            var video = entry.target.querySelector('video');
+            if (entry.isIntersecting) {
+              if (video) video.play().catch(function () {});
+            } else {
+              if (video) video.pause();
+              setMuted(entry.target, true);
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      cards.forEach(function (card) {
+        observer.observe(card);
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "UGC videos",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Real customers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See It In Action"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        { "value": "h2", "label": "Small" },
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ],
+      "default": "h2",
+      "label": "Heading size"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Real moments from customers using it every day."
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Video badge",
+      "default": "Customer film"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "range",
+      "id": "video_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Video corner radius",
+      "default": 16
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Shopify video",
+          "info": "Optional. Select a video from Shopify Files."
+        },
+        {
+          "type": "text",
+          "id": "mp4_url",
+          "label": "Direct MP4 URL",
+          "info": "Optional direct CDN MP4 URL."
+        },
+        {
+          "type": "text",
+          "id": "vimeo_id",
+          "label": "Vimeo video ID",
+          "info": "Optional Vimeo video ID (e.g. 1133997223)."
+        },
+        {
+          "type": "text",
+          "id": "poster_url",
+          "label": "Direct poster URL",
+          "info": "Optional direct CDN poster image URL."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "UGC videos",
+      "blocks": [
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" }
+      ]
+    }
+  ]
+}
+{% endschema %}

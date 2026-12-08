@@ -1,0 +1,535 @@
+{%- style -%}
+  #FeatureAngle-{{ section.id }} {
+    --fa-accent: {{ section.settings.accent_color }};
+    --fa-ink: #1f1d24;
+    --fa-muted: #655e57;
+    --fa-surface: #fbf8f4;
+    --fa-card-bg: #ffffff;
+    --fa-border: rgba(116, 76, 38, 0.15);
+    --fa-radius: {{ section.settings.card_radius }}px;
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #FeatureAngle-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .fa-showcase__inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.6rem;
+  }
+
+  .fa-showcase__shell {
+    background: linear-gradient(145deg, #fdfbf8 0%, #f6efe6 100%);
+    border: 1px solid var(--fa-border);
+    border-radius: calc(var(--fa-radius) + 6px);
+    padding: 2.8rem 2rem;
+    box-shadow: 0 20px 50px rgba(31, 29, 36, 0.06);
+  }
+
+  @media screen and (min-width: 900px) {
+    .fa-showcase__shell {
+      padding: 4.4rem 4rem;
+    }
+  }
+
+  .fa-showcase__header {
+    text-align: center;
+    max-width: 64rem;
+    margin: 0 auto 3rem;
+  }
+
+  .fa-showcase__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0 0 1rem;
+    color: var(--fa-accent);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .fa-showcase__eyebrow::before,
+  .fa-showcase__eyebrow::after {
+    content: '';
+    width: 2.4rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .fa-showcase__heading {
+    margin: 0;
+    color: var(--fa-ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+  }
+
+  .fa-showcase__subheading {
+    margin: 1.2rem auto 0;
+    color: var(--fa-muted);
+    font-size: 1.55rem;
+    line-height: 1.6;
+    max-width: 54rem;
+  }
+
+  .fa-showcase__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.4rem;
+    align-items: stretch;
+  }
+
+  @media screen and (min-width: 900px) {
+    .fa-showcase__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: 3.2rem;
+    }
+  }
+
+  .fa-showcase__visual {
+    position: relative;
+    border-radius: var(--fa-radius);
+    overflow: hidden;
+    background: #e9e2d8;
+    min-height: 340px;
+    display: flex;
+    box-shadow:
+      0 1px 0 rgba(116, 76, 38, 0.12),
+      0 16px 36px rgba(31, 29, 36, 0.1);
+  }
+
+  .fa-showcase__visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fa-showcase__visual:hover img {
+    transform: scale(1.03);
+  }
+
+  .fa-showcase__visual-overlay {
+    position: absolute;
+    inset: auto 1.4rem 1.4rem 1.4rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(116, 76, 38, 0.18);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .fa-showcase__overlay-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .fa-showcase__overlay-label {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fa-accent);
+  }
+
+  .fa-showcase__overlay-value {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--fa-ink);
+    line-height: 1.3;
+  }
+
+  .fa-showcase__overlay-badge {
+    flex-shrink: 0;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background: var(--fa-accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fa-showcase__overlay-badge svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .fa-showcase__cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  @media screen and (min-width: 600px) {
+    .fa-showcase__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+  }
+
+  .fa-showcase__card {
+    background: var(--fa-card-bg);
+    border: 1px solid var(--fa-border);
+    border-radius: var(--fa-radius);
+    padding: 2rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.2rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-shadow: 0 6px 18px rgba(31, 29, 36, 0.04);
+  }
+
+  .fa-showcase__card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(31, 29, 36, 0.08);
+    border-color: rgba(116, 76, 38, 0.35);
+  }
+
+  .fa-showcase__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .fa-showcase__icon {
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 12px;
+    background: rgba(116, 76, 38, 0.1);
+    color: var(--fa-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .fa-showcase__icon svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .fa-showcase__pill {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    background: #f6efe6;
+    color: var(--fa-accent);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .fa-showcase__card-title {
+    margin: 0.2rem 0 0.5rem;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--fa-ink);
+    line-height: 1.3;
+  }
+
+  .fa-showcase__card-text {
+    margin: 0;
+    font-size: 1.52rem;
+    color: var(--fa-muted);
+    line-height: 1.62;
+  }
+
+  @media screen and (max-width: 749px) {
+    .fa-showcase__card,
+    .fa-showcase__card-title,
+    .fa-showcase__card-text {
+      text-align: center;
+    }
+
+    .fa-showcase__card-top {
+      justify-content: center;
+    }
+  }
+{%- endstyle -%}
+
+<section
+  id="FeatureAngle-{{ section.id }}"
+  class="fa-showcase color-{{ section.settings.color_scheme }} gradient"
+>
+  <div class="fa-showcase__inner">
+    <div class="fa-showcase__shell">
+      {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.subheading != blank -%}
+        <header class="fa-showcase__header">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="fa-showcase__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="fa-showcase__heading {{ section.settings.heading_size }}">
+              {{ section.settings.heading | escape }}
+            </h2>
+          {%- endif -%}
+          {%- if section.settings.subheading != blank -%}
+            <p class="fa-showcase__subheading">{{ section.settings.subheading | escape }}</p>
+          {%- endif -%}
+        </header>
+      {%- endif -%}
+
+      <div class="fa-showcase__grid">
+        <div class="fa-showcase__visual">
+          {%- if section.settings.image != blank -%}
+            {{
+              section.settings.image
+              | image_url: width: 1000
+              | image_tag:
+                loading: 'lazy',
+                widths: '400, 600, 800, 1000',
+                sizes: '(min-width: 900px) 440px, 100vw',
+                alt: section.settings.heading
+            }}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+
+          {%- if section.settings.badge_title != blank or section.settings.badge_subtitle != blank -%}
+            <div class="fa-showcase__visual-overlay">
+              <div class="fa-showcase__overlay-text">
+                {%- if section.settings.badge_title != blank -%}
+                  <span class="fa-showcase__overlay-label">{{ section.settings.badge_title | escape }}</span>
+                {%- endif -%}
+                {%- if section.settings.badge_subtitle != blank -%}
+                  <span class="fa-showcase__overlay-value">{{ section.settings.badge_subtitle | escape }}</span>
+                {%- endif -%}
+              </div>
+              <span class="fa-showcase__overlay-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="fa-showcase__cards">
+          {%- for block in section.blocks -%}
+            <div class="fa-showcase__card" {{ block.shopify_attributes }}>
+              <div class="fa-showcase__card-top">
+                <span class="fa-showcase__icon" aria-hidden="true">
+                  {%- case block.settings.icon -%}
+                    {%- when 'shield' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                      </svg>
+                    {%- when 'feather' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
+                        <line x1="16" y1="8" x2="2" y2="22"/>
+                        <line x1="17.5" y1="15" x2="9" y2="15"/>
+                      </svg>
+                    {%- when 'wind' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+                        <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+                        <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+                      </svg>
+                    {%- when 'clock' -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                      </svg>
+                    {%- else -%}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                      </svg>
+                  {%- endcase -%}
+                </span>
+                {%- if block.settings.pill != blank -%}
+                  <span class="fa-showcase__pill">{{ block.settings.pill | escape }}</span>
+                {%- endif -%}
+              </div>
+              <div>
+                {%- if block.settings.title != blank -%}
+                  <h3 class="fa-showcase__card-title">{{ block.settings.title | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <p class="fa-showcase__card-text">{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Selling Angle Showcase",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "DESIGNED FOR REAL PARENTS"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Carry Longer Without the Backache"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h2", "label": "Medium" },
+        { "value": "h1", "label": "Large" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Engineered to take the weight off your shoulders while keeping your baby cool, calm, and ergonomically supported."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Feature image"
+    },
+    {
+      "type": "text",
+      "id": "badge_title",
+      "label": "Image badge label",
+      "default": "Pediatric-Inspired Ergonomics"
+    },
+    {
+      "type": "text",
+      "id": "badge_subtitle",
+      "label": "Image badge text",
+      "default": "Even weight distribution · Zero neck strain"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 8,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Card corner radius",
+      "default": 16
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Benefit Card",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "feather", "label": "Feather (Lightweight)" },
+            { "value": "heart", "label": "Heart (Comfort)" },
+            { "value": "wind", "label": "Airflow (Breathable)" },
+            { "value": "clock", "label": "Clock (Quick Setup)" },
+            { "value": "shield", "label": "Shield (Safety)" }
+          ],
+          "default": "feather"
+        },
+        {
+          "type": "text",
+          "id": "pill",
+          "label": "Badge pill",
+          "default": "Pain-Free Carry"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Zero Back & Shoulder Strain"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Description",
+          "default": "Wide, cushioned straps distribute your baby’s weight evenly across your upper body instead of pulling on your neck."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Selling Angle Showcase",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}

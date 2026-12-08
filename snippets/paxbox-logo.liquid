@@ -1,0 +1,28 @@
+{%- comment -%}
+  Grabora wordmark
+  - color_text: "Grab" (default primary #AB2EFB)
+  - color_accent: "ora" (default secondary #0565FB)
+  - width: logo width (default settings.logo_width or 160)
+{%- endcomment -%}
+{%- assign logo_text_color = color_text | default: '#AB2EFB' -%}
+{%- assign logo_accent_color = color_accent | default: '#0565FB' -%}
+<svg
+  class="{{ class | default: 'grabora-wordmark' }}"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 168 40"
+  width="{{ width | default: settings.logo_width | default: 160 }}"
+  height="40"
+  role="img"
+  aria-label="Grabora"
+>
+  <text
+    x="0"
+    y="31"
+    font-family="Poppins, Helvetica, Arial, sans-serif"
+    font-size="32"
+    font-weight="700"
+    letter-spacing="-0.8"
+  >
+    <tspan fill="{{ logo_text_color }}">Grab</tspan><tspan fill="{{ logo_accent_color }}">ora</tspan>
+  </text>
+</svg>

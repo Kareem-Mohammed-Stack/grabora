@@ -1,0 +1,859 @@
+{% comment %}
+  Comparison Table 1
+  A heading, then a table: what matters down the side, a highlighted column
+  for this product with a mark on every row, one or two columns for the
+  alternatives, and a button underneath. On a product page, {title} in the
+  words becomes the product's own title.
+{% endcomment %}
+
+{%- liquid
+  assign title_word = section.settings.title_fallback
+  if product.title != blank
+    assign title_word = product.title
+  endif
+  assign heading = section.settings.heading | replace: '{title}', title_word
+  assign subheading = section.settings.subheading | replace: '{title}', title_word
+  assign ours_label = section.settings.ours_label | replace: '{title}', title_word
+  assign others_label = section.settings.others_label
+  assign others_two_label = section.settings.others_two_label
+  assign button_label = section.settings.button_label | replace: '{title}', title_word
+  assign button_link = section.settings.button_link | default: '#'
+  assign align = section.settings.head_align | default: 'center'
+
+  assign has_two = false
+  if others_two_label != blank
+    assign has_two = true
+  endif
+
+  assign live = 0
+  for block in section.blocks
+    if block.settings.label != blank
+      assign live = live | plus: 1
+    endif
+  endfor
+
+  # ─── Palette
+  assign surface = section.settings.canvas_color | default: '#FFFFFF'
+  assign bg = surface
+  if section.settings.canvas_clear
+    assign bg = 'transparent'
+  endif
+
+  assign shell_max = '1200px'
+  if section.settings.width_mode == 'wide'
+    assign shell_max = '1440px'
+  elsif section.settings.width_mode == 'full'
+    assign shell_max = '100%'
+  endif
+
+  assign root_class = 'ss-comptable ss-comptable--' | append: align | append: ' ss-comptable--ours-' | append: section.settings.ours_style | append: ' ss-comptable--marks-' | append: section.settings.mark_style
+  if section.settings.lines
+    assign root_class = root_class | append: ' ss-comptable--lines'
+  endif
+  if section.settings.button_caps
+    assign root_class = root_class | append: ' ss-comptable--caps'
+  endif
+-%}
+
+{%- capture mark_yes -%}<span class="ss-comptable__mark is-yes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 12.5l3.1 3.1 6.5-6.9"/></svg><span class="ss-comptable__sr">{{ section.settings.yes_words | escape }}</span></span>{%- endcapture -%}
+{%- capture mark_no -%}<span class="ss-comptable__mark is-no"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8"/></svg><span class="ss-comptable__sr">{{ section.settings.no_words | escape }}</span></span>{%- endcapture -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .ss-comptable {
+    --ssct-bg: {{ bg }};
+    --ssct-ink: {{ section.settings.text_color | default: '#1C1B22' }};
+    --ssct-muted: {{ section.settings.muted_color | default: '#6B6878' }};
+    --ssct-accent: {{ section.settings.accent_color | default: '#AB2EFB' }};
+    --ssct-highlight: {{ section.settings.highlight_color | default: '#F1ECFB' }};
+    --ssct-yes: {{ section.settings.yes_color | default: '#AB2EFB' }};
+    --ssct-yes-ink: {{ section.settings.yes_ink | default: '#FFFFFF' }};
+    --ssct-no: {{ section.settings.no_color | default: '#CDBEE8' }};
+    --ssct-no-ink: {{ section.settings.no_ink | default: '#FFFFFF' }};
+    --ssct-line: {{ section.settings.line_color | default: '#DCD3EE' }};
+    --ssct-btn: {{ section.settings.button_fill | default: '#AB2EFB' }};
+    --ssct-btn-ink: {{ section.settings.button_ink | default: '#FFFFFF' }};
+
+    --ssct-shell: {{ shell_max }};
+    --ssct-label-w: {{ section.settings.label_width | default: 34 }}%;
+    --ssct-row: {{ section.settings.row_height | default: 64 }}px;
+    --ssct-mark: {{ section.settings.mark_size | default: 34 }}px;
+    --ssct-hl-radius: {{ section.settings.highlight_radius | default: 16 }}px;
+    --ssct-label: {{ section.settings.label_size | default: 15 }}px;
+    --ssct-col: {{ section.settings.column_size | default: 15 }}px;
+    --ssct-head: {{ section.settings.head_size | default: 30 }}px;
+    --ssct-weight: {{ section.settings.head_weight | default: '700' }};
+    --ssct-btn-radius: {{ section.settings.button_radius | default: 8 }}px;
+    --ssct-btn-min: {{ section.settings.button_min | default: 320 }}px;
+
+    background: var(--ssct-bg);
+    color: var(--ssct-ink);
+    padding-block: {{ section.settings.pad_top | default: 64 }}px {{ section.settings.pad_bottom | default: 64 }}px;
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-comptable {
+      --ssct-head: {{ section.settings.head_size_mobile | default: 24 }}px;
+      --ssct-label-w: 38%;
+      --ssct-row: calc({{ section.settings.row_height | default: 64 }}px * .85);
+      --ssct-mark: calc({{ section.settings.mark_size | default: 34 }}px * .8);
+      --ssct-label: 13px;
+      --ssct-col: 13px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .ss-comptable__shell {
+    max-width: var(--ssct-shell);
+    margin-inline: auto;
+    padding-inline: {{ section.settings.pad_inline | default: 24 }}px;
+    box-sizing: border-box;
+  }
+
+  #shopify-section-{{ section.id }} .ss-comptable__head { max-width: 720px; margin: 0 auto 44px; text-align: center; }
+  #shopify-section-{{ section.id }} .ss-comptable--left .ss-comptable__head { margin-left: 0; text-align: left; }
+  #shopify-section-{{ section.id }} .ss-comptable__heading { margin: 0; color: inherit; font-size: var(--ssct-head); font-weight: var(--ssct-weight); line-height: 1.2; letter-spacing: normal; }
+  #shopify-section-{{ section.id }} .ss-comptable__heading em,
+  #shopify-section-{{ section.id }} .ss-comptable__heading strong { color: var(--ssct-accent); font-weight: inherit; }
+  #shopify-section-{{ section.id }} .ss-comptable__sub { margin: 14px 0 0; color: var(--ssct-muted); font-size: 15px; line-height: 1.6; }
+
+  {%- comment -%}
+    A real table, so it reads row by row aloud. Themes style bare cells, so
+    every cell here states its own padding, border and background.
+  {%- endcomment -%}
+  #shopify-section-{{ section.id }} .ss-comptable__table { width: 100%; margin: 0; border: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  #shopify-section-{{ section.id }} .ss-comptable__table col.is-label { width: var(--ssct-label-w); }
+  #shopify-section-{{ section.id }} .ss-comptable__table th,
+  #shopify-section-{{ section.id }} .ss-comptable__table td {
+    height: var(--ssct-row); margin: 0; padding: 0 12px; border: 0; background: none; box-shadow: none;
+    color: inherit; text-align: center; vertical-align: middle; letter-spacing: normal;
+  }
+  #shopify-section-{{ section.id }} .ss-comptable__table thead th { font-size: var(--ssct-col); font-weight: 600; line-height: 1.3; }
+  #shopify-section-{{ section.id }} .ss-comptable__table tbody th.ss-comptable__label { padding-left: 14px; text-align: left; font-size: var(--ssct-label); font-weight: 500; line-height: 1.35; }
+  #shopify-section-{{ section.id }} .ss-comptable--lines .ss-comptable__table tbody th,
+  #shopify-section-{{ section.id }} .ss-comptable--lines .ss-comptable__table tbody td { border-top: 1.5px solid var(--ssct-line); }
+
+  #shopify-section-{{ section.id }} .ss-comptable--ours-tinted .ss-comptable__table .is-ours { background: var(--ssct-highlight); }
+  #shopify-section-{{ section.id }} .ss-comptable--ours-framed .ss-comptable__table .is-ours { box-shadow: inset 1.5px 0 0 var(--ssct-accent), inset -1.5px 0 0 var(--ssct-accent); }
+  #shopify-section-{{ section.id }} .ss-comptable--ours-framed .ss-comptable__table thead .is-ours { box-shadow: inset 1.5px 0 0 var(--ssct-accent), inset -1.5px 0 0 var(--ssct-accent), inset 0 1.5px 0 var(--ssct-accent); }
+  #shopify-section-{{ section.id }} .ss-comptable--ours-framed .ss-comptable__table tbody tr:last-child .is-ours { box-shadow: inset 1.5px 0 0 var(--ssct-accent), inset -1.5px 0 0 var(--ssct-accent), inset 0 -1.5px 0 var(--ssct-accent); }
+  #shopify-section-{{ section.id }} .ss-comptable__table thead .is-ours { border-radius: var(--ssct-hl-radius) var(--ssct-hl-radius) 0 0; }
+  #shopify-section-{{ section.id }} .ss-comptable__table tbody tr:last-child .is-ours { border-radius: 0 0 var(--ssct-hl-radius) var(--ssct-hl-radius); }
+
+  #shopify-section-{{ section.id }} .ss-comptable__mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--ssct-mark); height: var(--ssct-mark); border-radius: 50%; vertical-align: middle;
+  }
+  #shopify-section-{{ section.id }} .ss-comptable__mark svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  #shopify-section-{{ section.id }} .ss-comptable--marks-filled .is-yes { background: var(--ssct-yes); color: var(--ssct-yes-ink); }
+  #shopify-section-{{ section.id }} .ss-comptable--marks-filled .is-no { background: var(--ssct-no); color: var(--ssct-no-ink); }
+  #shopify-section-{{ section.id }} .ss-comptable--marks-plain .is-yes { color: var(--ssct-yes); }
+  #shopify-section-{{ section.id }} .ss-comptable--marks-plain .is-no { color: var(--ssct-no); }
+  #shopify-section-{{ section.id }} .ss-comptable--marks-plain .ss-comptable__mark svg { width: 84%; height: 84%; }
+  #shopify-section-{{ section.id }} .ss-comptable__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #shopify-section-{{ section.id }} .ss-comptable__note { font-size: var(--ssct-label); font-weight: 600; line-height: 1.3; }
+
+  #shopify-section-{{ section.id }} .ss-comptable__cta { display: flex; justify-content: center; margin-top: 30px; }
+  #shopify-section-{{ section.id }} .ss-comptable--left .ss-comptable__cta { justify-content: flex-start; }
+  #shopify-section-{{ section.id }} .ss-comptable__btn {
+    display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    min-width: min(var(--ssct-btn-min), 100%); min-height: 54px; padding: 14px 30px; border-radius: var(--ssct-btn-radius);
+    background: var(--ssct-btn); color: var(--ssct-btn-ink);
+    font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none;
+    transition: filter .2s ease;
+  }
+  #shopify-section-{{ section.id }} .ss-comptable__btn:hover { filter: brightness(1.08); }
+  #shopify-section-{{ section.id }} .ss-comptable--caps .ss-comptable__btn { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  #shopify-section-{{ section.id }} .ss-comptable__hint { margin: 0; color: var(--ssct-muted); text-align: center; }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ss-comptable__head { margin-bottom: 30px; }
+    #shopify-section-{{ section.id }} .ss-comptable__table th,
+    #shopify-section-{{ section.id }} .ss-comptable__table td { padding: 0 6px; }
+    #shopify-section-{{ section.id }} .ss-comptable__table tbody th.ss-comptable__label { padding-left: 8px; }
+    #shopify-section-{{ section.id }} .ss-comptable__btn { width: 100%; }
+  }
+{%- endstyle -%}
+
+<div class="{{ root_class }}">
+  <div class="ss-comptable__shell">
+    {%- if heading != blank or subheading != blank -%}
+      <div class="ss-comptable__head">
+        {%- if heading != blank -%}<h2 class="ss-comptable__heading">{{ heading }}</h2>{%- endif -%}
+        {%- if subheading != blank -%}<p class="ss-comptable__sub">{{ subheading | escape }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if live > 0 -%}
+      <table class="ss-comptable__table">
+        <colgroup>
+          <col class="is-label">
+          <col>
+          <col>
+          {%- if has_two -%}<col>{%- endif -%}
+        </colgroup>
+        <thead>
+          <tr>
+            <td><span class="ss-comptable__sr">{{ section.settings.feature_words | escape }}</span></td>
+            <th scope="col" class="is-ours">{{ ours_label | escape }}</th>
+            <th scope="col">{{ others_label | escape }}</th>
+            {%- if has_two -%}<th scope="col">{{ others_two_label | escape }}</th>{%- endif -%}
+          </tr>
+        </thead>
+        <tbody>
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            {%- if b.label != blank -%}
+              <tr {{ block.shopify_attributes }}>
+                <th scope="row" class="ss-comptable__label">{{ b.label | escape }}</th>
+                <td class="is-ours">
+                  {%- if b.ours_note != blank -%}<span class="ss-comptable__note">{{ b.ours_note | escape }}</span>{%- elsif b.ours -%}{{ mark_yes }}{%- else -%}{{ mark_no }}{%- endif -%}
+                </td>
+                <td>
+                  {%- if b.others_note != blank -%}<span class="ss-comptable__note">{{ b.others_note | escape }}</span>{%- elsif b.others -%}{{ mark_yes }}{%- else -%}{{ mark_no }}{%- endif -%}
+                </td>
+                {%- if has_two -%}
+                  <td>
+                    {%- if b.others_two_note != blank -%}<span class="ss-comptable__note">{{ b.others_two_note | escape }}</span>{%- elsif b.others_two -%}{{ mark_yes }}{%- else -%}{{ mark_no }}{%- endif -%}
+                  </td>
+                {%- endif -%}
+              </tr>
+            {%- endif -%}
+          {%- endfor -%}
+        </tbody>
+      </table>
+    {%- elsif request.design_mode -%}
+      <p class="ss-comptable__hint">Add a Row block with a label to start the table.</p>
+    {%- endif -%}
+
+    {%- if button_label != blank -%}
+      <div class="ss-comptable__cta">
+        <a class="ss-comptable__btn" href="{{ button_link }}">{{ button_label | escape }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment -%}
+  SShop typography controls - added automatically when the section is installed.
+{%- endcomment -%}
+{%- liquid
+  assign sshop_font_source = section.settings.sshop_font_source | default: 'theme'
+  assign sshop_body_font = ''
+  assign sshop_heading_font = ''
+
+  if sshop_font_source == 'custom'
+    assign sshop_body_font = section.settings.sshop_body_font
+    assign sshop_heading_font = section.settings.sshop_heading_font
+  elsif sshop_font_source == 'theme'
+    assign sshop_body_font = settings.type_body_font | default: settings.body_font | default: settings.font_body | default: settings.base_font
+    assign sshop_heading_font = settings.type_header_font | default: settings.type_heading_font | default: settings.heading_font | default: settings.font_heading
+  endif
+
+  if sshop_heading_font == blank
+    assign sshop_heading_font = sshop_body_font
+  endif
+-%}
+{%- if sshop_body_font != blank -%}
+  {%- liquid
+    assign sshop_body_bold = sshop_body_font | font_modify: 'weight', 'bolder'
+    assign sshop_body_italic = sshop_body_font | font_modify: 'style', 'italic'
+    assign sshop_body_bold_italic = sshop_body_bold | font_modify: 'style', 'italic'
+    assign sshop_heading_bold = sshop_heading_font | font_modify: 'weight', 'bolder'
+  -%}
+  <style data-sshop-typography="{{ section.id }}">
+    {{ sshop_body_font | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold | font_face: font_display: 'swap' }}
+    {{ sshop_body_italic | font_face: font_display: 'swap' }}
+    {{ sshop_body_bold_italic | font_face: font_display: 'swap' }}
+    {{ sshop_heading_font | font_face: font_display: 'swap' }}
+    {{ sshop_heading_bold | font_face: font_display: 'swap' }}
+
+    #shopify-section-{{ section.id }} {
+      --sshop-font-body: {{ sshop_body_font.family }}, {{ sshop_body_font.fallback_families }};
+      --sshop-font-heading: {{ sshop_heading_font.family }}, {{ sshop_heading_font.fallback_families }};
+    }
+
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} :where(
+      p, a, span:not([class*="icon"]), li, dt, dd, td, th, caption,
+      label, legend, figcaption, blockquote, cite, q, small, strong, b,
+      em, u, mark, address, time, output, summary, details,
+      div:not([class*="icon"]), button, input, select, textarea, option
+    ) {
+      font-family: var(--sshop-font-body) !important;
+    }
+
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+
+    {%- comment -%}
+      A word picked out inside a heading is an em, a strong or a span, which
+      the body rule above also names — at the same specificity. Without this
+      rule, placed after it, the accent word switched to the body font.
+    {%- endcomment -%}
+    #shopify-section-{{ section.id }} :where(h1, h2, h3, h4, h5, h6) :where(*:not([class*="icon"])) {
+      font-family: var(--sshop-font-heading) !important;
+    }
+  </style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "SShop:Comparison Table 1",
+  "tag": "section",
+  "class": "sshop-comparison-table sshop-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why it <em>stands apart</em>",
+      "info": "{title} becomes the product's title on a product page. Italicise or bold a word to tint it."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "head_align",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "center",
+          "label": "Centred"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "head_weight",
+      "label": "Heading weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "title_fallback",
+      "label": "In place of {title} off a product page",
+      "default": "Ours"
+    },
+    {
+      "type": "header",
+      "content": "Columns"
+    },
+    {
+      "type": "text",
+      "id": "ours_label",
+      "label": "Highlighted column",
+      "default": "{title}"
+    },
+    {
+      "type": "text",
+      "id": "others_label",
+      "label": "Second column",
+      "default": "Others"
+    },
+    {
+      "type": "text",
+      "id": "others_two_label",
+      "label": "Third column",
+      "info": "Leave empty for two columns."
+    },
+    {
+      "type": "select",
+      "id": "ours_style",
+      "label": "Highlight",
+      "default": "tinted",
+      "options": [
+        {
+          "value": "tinted",
+          "label": "A tinted column"
+        },
+        {
+          "value": "framed",
+          "label": "A framed column"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "highlight_radius",
+      "label": "Highlight corner radius",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "label_width",
+      "label": "Width of the first column",
+      "min": 24,
+      "max": 50,
+      "step": 2,
+      "unit": "%",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "column_size",
+      "label": "Column name size",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Rows"
+    },
+    {
+      "type": "select",
+      "id": "mark_style",
+      "label": "Marks",
+      "default": "filled",
+      "options": [
+        {
+          "value": "filled",
+          "label": "In a filled circle"
+        },
+        {
+          "value": "plain",
+          "label": "On their own"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "mark_size",
+      "label": "Mark size",
+      "min": 20,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "row_height",
+      "label": "Row height",
+      "min": 44,
+      "max": 88,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "label": "Row text size",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "lines",
+      "label": "Lines between the rows",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "feature_words",
+      "label": "First column, read aloud",
+      "default": "What matters"
+    },
+    {
+      "type": "text",
+      "id": "yes_words",
+      "label": "A tick, read aloud",
+      "default": "Yes"
+    },
+    {
+      "type": "text",
+      "id": "no_words",
+      "label": "A cross, read aloud",
+      "default": "No"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Label",
+      "default": "Shop now",
+      "info": "Leave empty to hide the button."
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Link",
+      "info": "Empty, it takes the shopper back to the top of the page."
+    },
+    {
+      "type": "checkbox",
+      "id": "button_caps",
+      "label": "Capital letters",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "button_min",
+      "label": "Minimum width",
+      "min": 0,
+      "max": 480,
+      "step": 20,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "head_size",
+      "label": "Heading size (desktop)",
+      "min": 22,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "head_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "canvas_clear",
+      "label": "Transparent background",
+      "default": false,
+      "info": "Lets the page behind show through."
+    },
+    {
+      "type": "color",
+      "id": "canvas_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1C1B22"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Subheading",
+      "default": "#6B6878"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#AB2EFB",
+      "info": "Highlighted words and the framed column."
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Tinted column",
+      "default": "#F1ECFB"
+    },
+    {
+      "type": "color",
+      "id": "yes_color",
+      "label": "Ticks",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "yes_ink",
+      "label": "Tick glyph in a circle",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "no_color",
+      "label": "Crosses",
+      "default": "#CDBEE8"
+    },
+    {
+      "type": "color",
+      "id": "no_ink",
+      "label": "Cross glyph in a circle",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Lines",
+      "default": "#DCD3EE"
+    },
+    {
+      "type": "color",
+      "id": "button_fill",
+      "label": "Button",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "button_ink",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "width_mode",
+      "label": "Content width",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "pad_inline",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "pad_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "sshop_font_source",
+      "label": "Fonts",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Use my theme fonts"
+        },
+        {
+          "value": "section",
+          "label": "Use this section's original fonts"
+        },
+        {
+          "value": "custom",
+          "label": "Use custom fonts"
+        }
+      ],
+      "default": "theme",
+      "info": "Theme fonts are used by default so this section matches the rest of your store."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_heading_font",
+      "label": "Custom heading font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    },
+    {
+      "type": "font_picker",
+      "id": "sshop_body_font",
+      "label": "Custom body font",
+      "default": "assistant_n4",
+      "info": "Only applied when \"Use custom fonts\" is selected."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "What is compared",
+          "default": "A reason to choose it"
+        },
+        {
+          "type": "checkbox",
+          "id": "ours",
+          "label": "Highlighted column has it",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "ours_note",
+          "label": "Or words instead of the mark"
+        },
+        {
+          "type": "checkbox",
+          "id": "others",
+          "label": "Second column has it",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "others_note",
+          "label": "Or words instead of the mark"
+        },
+        {
+          "type": "checkbox",
+          "id": "others_two",
+          "label": "Third column has it",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "others_two_note",
+          "label": "Or words instead of the mark"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "SShop:Comparison Table 1",
+      "settings": {},
+      "blocks": [
+        {
+          "type": "row",
+          "settings": {
+            "label": "Ready to use in seconds",
+            "ours": true,
+            "others": false,
+            "others_two": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Comfortable all day",
+            "ours": true,
+            "others": false,
+            "others_two": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Plant-based ingredients",
+            "ours": true,
+            "others": false,
+            "others_two": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Free delivery and returns",
+            "ours": true,
+            "others": false,
+            "others_two": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "30-day guarantee",
+            "ours": true,
+            "others": false,
+            "others_two": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

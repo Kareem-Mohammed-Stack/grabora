@@ -1,0 +1,181 @@
+<div class="support-points section-{{ section.id }}">
+  <div class="support-points__inner">
+    <div class="support-points__media">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'lazy',
+            widths: '400, 600, 800, 1200',
+            sizes: '(min-width: 750px) 46vw, 100vw',
+            alt: section.settings.heading
+        }}
+      {%- endif -%}
+    </div>
+    <div class="support-points__copy">
+      {%- if section.settings.heading != blank -%}
+        <h2>{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        <div class="support-points__item" {{ block.shopify_attributes }}>
+          {%- if block.settings.title != blank -%}
+            <h3><span aria-hidden="true">— </span>{{ block.settings.title }}</h3>
+          {%- endif -%}
+          {%- if block.settings.text != blank -%}
+            <p>{{ block.settings.text }}</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+<style>
+  .section-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    color: #1f1d24;
+  }
+
+  .section-{{ section.id }} .support-points__inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 36px 48px;
+    align-items: center;
+  }
+
+  .section-{{ section.id }} .support-points__media img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .section-{{ section.id }} .support-points__copy h2 {
+    margin: 0 0 2.2rem;
+    font-size: calc(var(--font-heading-scale) * 2.8rem);
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  .section-{{ section.id }} .support-points__item + .support-points__item {
+    margin-top: 1.8rem;
+  }
+
+  .section-{{ section.id }} .support-points__item h3 {
+    margin: 0 0 0.6rem;
+    font-size: calc(var(--font-heading-scale) * 2rem);
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .section-{{ section.id }} .support-points__item h3 span {
+    color: {{ section.settings.accent_color }};
+  }
+
+  .section-{{ section.id }} .support-points__item p {
+    margin: 0;
+    font-size: 1.65rem;
+    line-height: 1.68;
+    color: rgba(31, 29, 36, 0.86);
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }} .support-points__copy h2 {
+      font-size: calc(var(--font-heading-scale) * 3.4rem);
+      line-height: 1.22;
+    }
+
+    .section-{{ section.id }} .support-points__item p {
+      font-size: 1.78rem;
+      line-height: 1.72;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-{{ section.id }} .support-points__inner {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Support points",
+  "tag": "section",
+  "class": "support-points-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How It Supports"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Dash color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#f4f5f7"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Point",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Targeted knee support"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Support points"
+    }
+  ]
+}
+{% endschema %}

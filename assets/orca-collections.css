@@ -1,0 +1,284 @@
+.section-collection-list,
+.orca-cats--page {
+  --orca-cat-from: #AB2EFB;
+  --orca-cat-mid: #0565FB;
+  --orca-cat-to: #0565FB;
+  --orca-cat-pedestal: #AB2EFB;
+}
+
+.orca-cats__header {
+  max-width: 46rem;
+  margin: 0 auto 3.2rem;
+  text-align: center;
+}
+
+.orca-cats__header--page {
+  max-width: none;
+  margin: 0 0 3.2rem;
+}
+
+.orca-cats__header--page .orca-cats__title {
+  margin: 0;
+}
+
+.orca-cats__header--center {
+  text-align: center;
+}
+
+.orca-cats__eyebrow {
+  display: block;
+  margin: 0 0 .8rem;
+  color: var(--orca-cat-from);
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.orca-cats__title {
+  margin: 0;
+  letter-spacing: -.04em;
+}
+
+.orca-cats__description {
+  margin: 1rem 0 0;
+  color: rgba(var(--color-foreground), .62);
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
+.orca-cats__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--orca-cats-cols, 3), minmax(0, 1fr));
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orca-cats__item {
+  min-width: 0;
+}
+
+.orca-cat-card {
+  --orca-cat-radius: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--orca-cat-radius);
+  color: #fff;
+  text-decoration: none;
+  background: #171c1f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.45), 0 4px 16px -2px rgba(171, 46, 251, 0.22);
+  transition: transform .32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .32s cubic-bezier(0.16, 1, 0.3, 1), border-color .32s ease;
+}
+
+.orca-cat-card:hover,
+.orca-cat-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(171, 46, 251, 0.45);
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.65), 0 8px 24px -2px rgba(171, 46, 251, 0.38);
+}
+
+.orca-cat-card:focus-visible {
+  outline: 2px solid #AB2EFB;
+  outline-offset: 4px;
+}
+
+.orca-cat-card__media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  overflow: hidden;
+  background-color: #171c1f;
+}
+
+.orca-cat-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orca-cat-card:hover .orca-cat-card__image,
+.orca-cat-card:focus-visible .orca-cat-card__image {
+  transform: scale(1.035);
+}
+
+.orca-cat-card__overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, transparent 40%, rgba(12, 14, 16, 0.3) 60%, rgba(12, 14, 16, 0.92) 100%);
+  transition: opacity .3s ease;
+}
+
+.orca-cat-card:hover .orca-cat-card__overlay {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, transparent 35%, rgba(12, 14, 16, 0.35) 58%, rgba(12, 14, 16, 0.95) 100%);
+}
+
+.orca-cat-card__footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem;
+  padding: 0 1.8rem 1.6rem;
+}
+
+.orca-cat-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.orca-cat-card__title {
+  font-family: var(--font-heading-family);
+  font-size: clamp(2.2rem, 2vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.orca-cat-card__count {
+  font-size: 1.4rem;
+  letter-spacing: .01em;
+  opacity: .82;
+}
+
+.orca-cat-card__go {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  background: rgba(10, 16, 32, .38);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+  transition: background-color .28s ease, transform .28s ease;
+}
+
+.orca-cat-card:hover .orca-cat-card__go,
+.orca-cat-card:focus-visible .orca-cat-card__go {
+  background: #AB2EFB;
+  box-shadow: 0 4px 14px rgba(171, 46, 251, 0.45);
+  transform: translateX(.3rem);
+}
+
+.orca-cat-card__go .orca-icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.orca-cats__all {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.8rem;
+}
+
+.orca-cats__all-link {
+  color: var(--orca-cat-from);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+
+.orca-cats__all-link:hover {
+  text-decoration: underline;
+  text-underline-offset: .3rem;
+}
+
+.orca-cats--page .pagination-wrapper {
+  margin-top: 3.2rem;
+}
+
+@media screen and (max-width: 989px) {
+  .orca-cats__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .orca-cats__grid {
+    grid-template-columns: repeat(var(--orca-cats-cols-mobile, 1), minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  .orca-cats__header,
+  .orca-cats__header--page {
+    margin-bottom: 2.4rem;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .orca-cats__slider .slider.orca-cats__grid {
+    display: flex;
+    gap: 1.2rem;
+    margin: 0 -1.5rem;
+    padding: 0.8rem 1.5rem 2.4rem;
+    background: #fff;
+  }
+
+  .orca-cats__slider .orca-cat-card {
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  .orca-cats__slider .orca-cat-card:hover,
+  .orca-cats__slider .orca-cat-card:focus-visible {
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .orca-cats__slider .slider.orca-cats__grid:after {
+    padding-left: 0.3rem;
+  }
+
+  .orca-cats__slider .slider.orca-cats__grid .orca-cats__item {
+    flex: 0 0 78%;
+    max-width: 34rem;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .orca-cats__slider .slider-buttons {
+    margin-top: -0.8rem;
+  }
+
+  .orca-cats__slider + .orca-cats__all {
+    margin-top: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orca-cat-card,
+  .orca-cat-card__go {
+    transition: none;
+  }
+  .orca-cat-card:hover,
+  .orca-cat-card:focus-visible {
+    transform: none;
+  }
+  .orca-cat-card:hover .orca-cat-card__go,
+  .orca-cat-card:focus-visible .orca-cat-card__go {
+    transform: none;
+  }
+}

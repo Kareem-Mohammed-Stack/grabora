@@ -1,0 +1,53 @@
+{%- if product.handle == 'sollora-westmore-beauty-body-coverage' -%}
+<div class="westmore-trust">
+  <div class="westmore-trust__bar">
+    <div class="westmore-trust__item">
+      <strong>Excellent</strong>
+      <span class="westmore-trust__stars" aria-hidden="true">★★★★★</span>
+    </div>
+    <div class="westmore-trust__item"><strong>Rated excellent · 1,356 reviews</strong></div>
+    <div class="westmore-trust__item"><strong>6 Radiance shades</strong></div>
+  </div>
+</div>
+<style>
+  .westmore-trust { background: #fff; padding: 1.5rem 1.5rem 0; }
+  .westmore-trust__bar {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid #ffffff;
+    background: #fff;
+    color: #1f1d24;
+    overflow: hidden;
+  }
+  .westmore-trust__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-height: 5.2rem;
+    padding: 1.2rem 1.6rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .westmore-trust__item + .westmore-trust__item { border-top: 1px solid #ffffff; }
+  .westmore-trust__stars { color: #AB2EFB; letter-spacing: 0.12em; text-transform: none; }
+  @media screen and (min-width: 750px) {
+    .westmore-trust__bar { grid-template-columns: repeat(3, 1fr); }
+    .westmore-trust__item + .westmore-trust__item { border-top: 0; border-left: 1px solid #ffffff; }
+  }
+</style>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Westmore trust bar",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [],
+  "presets": [{ "name": "Westmore trust bar" }]
+}
+{% endschema %}

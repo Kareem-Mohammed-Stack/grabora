@@ -1,0 +1,375 @@
+{%- liquid
+  assign accent = section.settings.accent_color | default: '#AB2EFB'
+  assign only_handle = section.settings.only_handle | strip
+  assign before_image = section.settings.before_image
+  assign after_image = section.settings.after_image
+-%}
+{%- if only_handle == blank or product.handle == only_handle -%}
+<div class="gg-root" id="gg-{{ section.id }}">
+  <div class="gg-section">
+    <div class="gg-wrap">
+      <div class="gg-head gg-head-center">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="gg-eyebrow2">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="gg-h2">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+      <div class="gg-compare-showcase">
+        {%- if before_image != blank and after_image != blank -%}
+          <div class="gg-compare-media">
+            <div class="gg-compare-frame" data-slider role="slider" tabindex="0" aria-label="Drag to compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <img
+                src="{{ after_image | image_url: width: 1200 }}"
+                alt="{{ after_image.alt | default: 'After' | escape }}"
+                width="{{ after_image.width }}"
+                height="{{ after_image.height }}"
+                loading="lazy"
+              >
+              <img
+                class="gg-compare-before"
+                src="{{ before_image | image_url: width: 1200 }}"
+                alt="{{ before_image.alt | default: 'Before' | escape }}"
+                width="{{ before_image.width }}"
+                height="{{ before_image.height }}"
+                loading="lazy"
+              >
+              <span class="gg-compare-tag gg-tag-before">Before</span>
+              <span class="gg-compare-tag gg-tag-after">After</span>
+              <div class="gg-compare-handle">
+                <div class="gg-compare-grip">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M7 6 3 10l4 4M13 6l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            {%- if section.settings.hint != blank -%}
+              <p class="gg-compare-hint">{{ section.settings.hint }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        <div class="gg-compare-copy">
+          {%- if section.settings.result_label != blank -%}
+            <p class="gg-result-label">{{ section.settings.result_label }}</p>
+          {%- endif -%}
+          {%- if section.settings.result_heading != blank -%}
+            <h3 class="gg-result-heading">{{ section.settings.result_heading }}</h3>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById('gg-{{ section.id }}');
+    if (!root) return;
+    var frame = root.querySelector('[data-slider]');
+    if (!frame) return;
+    var before = frame.querySelector('.gg-compare-before');
+    var handle = frame.querySelector('.gg-compare-handle');
+    if (!before || !handle) return;
+    function setPosition(value) {
+      var next = Math.max(0, Math.min(100, value));
+      before.style.clipPath = 'inset(0 ' + (100 - next) + '% 0 0)';
+      handle.style.left = next + '%';
+      frame.setAttribute('aria-valuenow', String(Math.round(next)));
+    }
+    function percentFromClientX(clientX) {
+      var rect = frame.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * 100;
+    }
+    var dragging = false;
+    frame.addEventListener('pointerdown', function (event) {
+      dragging = true;
+      frame.classList.remove('gg-nudge');
+      if (frame.setPointerCapture) frame.setPointerCapture(event.pointerId);
+      setPosition(percentFromClientX(event.clientX));
+    });
+    frame.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      setPosition(percentFromClientX(event.clientX));
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) {
+      frame.addEventListener(name, function () { dragging = false; });
+    });
+    frame.addEventListener('keydown', function (event) {
+      var current = parseFloat(frame.getAttribute('aria-valuenow')) || 50;
+      if (event.key === 'ArrowLeft') {
+        setPosition(current - 5);
+        event.preventDefault();
+      }
+      if (event.key === 'ArrowRight') {
+        setPosition(current + 5);
+        event.preventDefault();
+      }
+    });
+    setPosition(50);
+    frame.classList.add('gg-nudge');
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Results compare",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "only_handle",
+      "label": "Only show on this product handle"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Real results"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Same person. A few minutes apart."
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "Before image"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "After image"
+    },
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "Hint",
+      "default": "Drag to compare"
+    },
+    {
+      "type": "text",
+      "id": "result_label",
+      "label": "Result label",
+      "default": "A few slow passes per section"
+    },
+    {
+      "type": "text",
+      "id": "result_heading",
+      "label": "Result heading",
+      "default": "Neat, smooth, still natural."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#AB2EFB"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "Results compare"
+    }
+  ]
+}
+{% endschema %}
+
+{%- if only_handle == blank or product.handle == only_handle -%}
+{%- style -%}
+  #gg-{{ section.id }} {
+    --gg-ink: #1f1d24;
+    --gg-smoke: #5c5866;
+    --gg-accent: {{ accent }};
+    --gg-hairline: #e5dfe5;
+  }
+  #gg-{{ section.id }} .gg-section {
+    background: {{ section.settings.background_color }};
+    padding: 40px 0;
+  }
+  #gg-{{ section.id }} .gg-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+  #gg-{{ section.id }} .gg-head {
+    text-align: center;
+    margin: 0 auto 28px;
+  }
+  #gg-{{ section.id }} .gg-eyebrow2 {
+    color: var(--gg-ink);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 0 0 12px;
+  }
+  #gg-{{ section.id }} .gg-h2 {
+    color: var(--gg-ink);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto;
+    text-wrap: balance;
+  }
+  #gg-{{ section.id }} .gg-compare-showcase {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+  }
+  #gg-{{ section.id }} .gg-compare-media {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  #gg-{{ section.id }} .gg-compare-frame {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    touch-action: pan-y;
+    background: #faf5f8;
+    border: 1px solid var(--gg-hairline);
+    cursor: ew-resize;
+  }
+  #gg-{{ section.id }} .gg-compare-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  #gg-{{ section.id }} .gg-compare-before {
+    clip-path: inset(0 50% 0 0);
+  }
+  #gg-{{ section.id }} .gg-compare-tag {
+    position: absolute;
+    top: 14px;
+    z-index: 2;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: #140e18;
+    padding: 5px 11px;
+    border-radius: 100px;
+  }
+  #gg-{{ section.id }} .gg-tag-before { left: 14px; }
+  #gg-{{ section.id }} .gg-tag-after { right: 14px; }
+  #gg-{{ section.id }} .gg-compare-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    background: #fff;
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    z-index: 2;
+  }
+  #gg-{{ section.id }} .gg-compare-grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.4);
+    color: var(--gg-accent);
+    transform: translate(-50%, -50%);
+  }
+  #gg-{{ section.id }} .gg-compare-grip svg {
+    width: 19px;
+    height: 19px;
+  }
+  #gg-{{ section.id }} .gg-compare-frame.gg-nudge .gg-compare-handle {
+    animation: gg-nudge-{{ section.id }} 2.6s ease-in-out 1.2s 2;
+  }
+  @keyframes gg-nudge-{{ section.id }} {
+    0%, 100% { left: 46%; }
+    50% { left: 58%; }
+  }
+  #gg-{{ section.id }} .gg-compare-hint {
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--gg-smoke);
+    margin: 14px 0 0;
+  }
+  #gg-{{ section.id }} .gg-compare-copy {
+    text-align: center;
+    max-width: 620px;
+  }
+  #gg-{{ section.id }} .gg-result-label {
+    color: var(--gg-ink);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  #gg-{{ section.id }} .gg-result-heading {
+    color: var(--gg-accent);
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+  }
+  @media screen and (min-width: 750px) {
+    #gg-{{ section.id }} .gg-section {
+      padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+    }
+    #gg-{{ section.id }} .gg-wrap {
+      padding: 0 24px;
+    }
+    #gg-{{ section.id }} .gg-h2 {
+      font-size: 4.2rem;
+    }
+    #gg-{{ section.id }} .gg-result-label {
+      font-size: 1.4rem;
+    }
+    #gg-{{ section.id }} .gg-result-heading {
+      font-size: 2.4rem;
+    }
+  }
+{%- endstyle -%}
+{%- endif -%}
